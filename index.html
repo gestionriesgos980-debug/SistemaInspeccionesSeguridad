@@ -1640,7 +1640,9 @@ CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final 
                 </p>
             </div>
 
-            <div class="modulo" onclick="generarInformeDesdeModulo()">
+            <div class="modulo" onclick="abrirGuiaMetodologicaTECCHNEX()">
+<h3>📘 Guía metodológica</h3><p>Consultar la referencia documental para identificar, valorar y tratar los riesgos.</p></div>
+<div class="modulo" onclick="generarInformeDesdeModulo()">
                 <h3>📄 Generar informe</h3>
                 <p>
                     Generar el informe de la inspección actualmente
@@ -10011,6 +10013,9 @@ function generarInformeDesdeModulo() {
 
 
 
+
+
+
 </body></html>`);
                 ventana.document.close();
             } catch (errorVista) {
@@ -16354,6 +16359,19 @@ async function generarWordPlantillaMaestra() {
                     ["Medida de tratamiento", riesgo.tratamiento || "No registrada"],
                     ["Responsable", riesgo.responsable || "No asignado"]
                 ];
+                // Mostrar únicamente los datos de seguimiento que hayan sido registrados.
+                // Los campos vacíos no generan filas ni textos de "No registrado" en el informe.
+                const camposSeguimiento = [
+                    ["Estado de ejecución", riesgo.seguimientoEstado],
+                    ["Evidencia de ejecución", riesgo.seguimientoEvidencia],
+                    ["Fecha de verificación", riesgo.seguimientoFecha],
+                    ["Resultado de verificación de eficacia", riesgo.seguimientoResultado]
+                ];
+                for (const [aspecto, informacion] of camposSeguimiento) {
+                    if (informacion !== undefined && informacion !== null && String(informacion).trim() !== "") {
+                        detalleRiesgo.push([aspecto, String(informacion).trim()]);
+                    }
+                }
                 for (const [aspecto, informacion] of detalleRiesgo) {
                     filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(aspecto,{width:anchoDetalleEtiqueta,shading:'EEF1F4',bold:true,color:'111111',align:'left',size:'15',vAlign:'center'})}${celdaWord(informacion,{width:anchoDetalleValor,colspan:3,align:'left',size:'15',vAlign:'center'})}</w:tr>`);
                 }
@@ -16587,7 +16605,7 @@ async function generarWordPlantillaMaestra() {
         // del informe de Diagnóstico Inicial. Se conserva sin cambios en los
         // demás tipos de informe.
         if (!esDiagnosticoInicial) {
-            cuerpo += parrafoWord("Este plan reúne actividades operativas generales de la Dirección Operativa. Complementa, pero no sustituye, las medidas de tratamiento específicas registradas para cada riesgo en las fichas anteriores.", {font:"Century Gothic",size:"15",color:"555555",before:55,after:65,line:230});
+            cuerpo += parrafoWord("Este plan reúne actividades operativas generales de la Dirección Operativa. Complementa, pero no sustituye, las medidas de tratamiento específicas registradas para cada riesgo. El seguimiento de ejecución y verificación de cada medida se presenta en la ficha del riesgo cuando existen datos registrados.", {font:"Century Gothic",size:"15",color:"555555",before:55,after:65,line:230});
             cuerpo += tablaPlanTrabajoWord;
         }
         // CAM-AUDITORIA-01A — Conclusiones generales con advertencias (criterio B).
@@ -20703,7 +20721,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 </style>
 <div id="camAnalisis04Modal" role="dialog" aria-modal="true" aria-label="Análisis de riesgos">
  <div class="cam04-panel">
-  <div class="cam04-head"><div><div style="font-size:11px;opacity:.8;letter-spacing:1px">TECCHNEX · NUEVO MODELO</div><h2>🛡️ Análisis de riesgos</h2><div id="cam04Subtitulo" style="font-size:13px;opacity:.9;margin-top:4px"></div></div><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.cerrar()">✕ Cerrar</button></div>
+  <div class="cam04-head"><div><div style="font-size:11px;opacity:.8;letter-spacing:1px">TECCHNEX · NUEVO MODELO</div><h2>🛡️ Análisis de riesgos</h2><div id="cam04Subtitulo" style="font-size:13px;opacity:.9;margin-top:4px"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="cam04-btn secondary" onclick="abrirGuiaMetodologicaTECCHNEX()">📘 Consultar guía</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.cerrar()">✕ Cerrar</button></div></div>
   <div class="cam04-body">
    <div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:12px;color:#155e75;font-size:13px"><b>Modelo nuevo e independiente.</b> Los riesgos se registran desde cero para esta inspección. La lista de vulnerabilidades es un insumo de consulta; no crea riesgos ni asigna valoraciones automáticamente.</div>
    <div class="cam04-card"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo</h3>
@@ -20718,11 +20736,17 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
      <div class="cam04-field full"><label>Medida de tratamiento recomendada</label><textarea id="cam04Tratamiento" placeholder="Acción preventiva o correctiva propuesta..."></textarea></div>
      <div class="cam04-field"><label>Responsable</label><input id="cam04Responsable" placeholder="Responsable de la medida"></div>
      <div class="cam04-field"><label>Fecha prevista</label><input id="cam04Fecha" type="date"></div>
+     <div class="cam04-field full" style="border-top:1px solid #e2e8f0;padding-top:12px"><label>Seguimiento de la medida (opcional)</label></div>
+     <div class="cam04-field"><label>Estado de ejecución</label><select id="cam04SeguimientoEstado"><option value="">Sin registrar</option><option value="Pendiente">Pendiente</option><option value="En ejecución">En ejecución</option><option value="Implementada, pendiente de verificación">Implementada, pendiente de verificación</option><option value="Verificada">Verificada</option></select></div>
+     <div class="cam04-field"><label>Fecha de verificación</label><input id="cam04SeguimientoFecha" type="date"></div>
+     <div class="cam04-field full"><label>Evidencia de ejecución / soporte verificable</label><textarea id="cam04SeguimientoEvidencia" placeholder="Describa el soporte disponible o dónde se encuentra. No registre como ejecutada una acción sin evidencia."></textarea></div>
+     <div class="cam04-field full"><label>Resultado de la verificación de eficacia</label><textarea id="cam04SeguimientoResultado" placeholder="Registre el resultado de la revisión. Si aún no se ha verificado, deje este campo vacío."></textarea></div>
      <div class="cam04-field full" style="border-top:1px solid #e2e8f0;padding-top:12px"><label>Evidencia fotográfica (opcional)</label><input id="cam04Fotos" type="file" accept="image/*" multiple onchange="CAMAnalisisRiesgos04.prepararDescripciones()"><small style="color:#64748b">Puede seleccionar varias fotografías. Cada una recibirá un número consecutivo de hallazgo dentro de esta inspección.</small></div>
      <div class="cam04-field full"><label>Descripción individual de cada fotografía</label><small style="color:#64748b">Al seleccionar las imágenes aparecerá un campo independiente para describir lo observado en cada una.</small><div id="cam04DescripcionesFotos" style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px"><div style="color:#64748b;font-size:12px">Seleccione una o varias fotografías para describir cada evidencia.</div></div></div>
+     <div class="cam04-field full" id="cam04EvidenciasActualesWrap" style="display:none"><label>Evidencias ya asociadas a este riesgo</label><div id="cam04EvidenciasActuales" style="display:grid;grid-template-columns:1fr;gap:7px;margin-top:8px"></div><small style="color:#64748b">Las fotografías existentes se conservan. Puede editar sus descripciones desde aquí o agregar nuevas fotografías arriba.</small></div>
     </div>
     <div id="cam04Valoracion" style="margin-top:10px;font-weight:bold;color:#334155">Seleccione probabilidad e impacto para calcular la valoración.</div>
-    <div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
+    <div class="cam04-actions"><button id="cam04GuardarBtn" class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
    </div>
    <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#123b5d">Riesgos de esta inspección</h3><span class="cam04-pill" id="cam04Estado">En elaboración</span></div><div id="cam04Lista" style="overflow:auto;margin-top:8px">Aún no hay riesgos registrados.</div><div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardar()">Guardar análisis</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.finalizar()">Finalizar análisis</button></div></div>
    <div class="cam04-card"><h3 style="margin:0;color:#123b5d">Vista previa · Mapa de calor</h3><div style="font-size:12px;color:#64748b">Representación preliminar de los riesgos registrados en esta inspección.</div><div class="cam04-heat" id="cam04Mapa"></div></div>
@@ -20733,7 +20757,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 <script>
 (function(){
  const $=id=>document.getElementById(id);
- let indice=null, lista=[], identidadActiva=null;
+ let indice=null, lista=[], identidadActiva=null, indiceEdicionRiesgo=null;
 
  function leerInspecciones(){
   const valor=JSON.parse(localStorage.getItem('inspecciones')||'[]');
@@ -20841,7 +20865,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    }catch(e){alert(e.message);}
   },
   cerrar(){$('camAnalisis04Modal').style.display='none';},
-  limpiar(){['Area','Elemento','Nombre','Descripcion','Prob','Impacto','Consecuencias','Tratamiento','Responsable','Fecha','Fotos'].forEach(x=>{let e=$('cam04'+x);if(e)e.value='';});prepararDescripcionesFotos();actualizarValor();},
+  limpiar(){indiceEdicionRiesgo=null;['Area','Elemento','Nombre','Descripcion','Prob','Impacto','Consecuencias','Tratamiento','Responsable','Fecha','SeguimientoEstado','SeguimientoFecha','SeguimientoEvidencia','SeguimientoResultado','Fotos'].forEach(x=>{let e=$('cam04'+x);if(e)e.value='';});$('cam04EvidenciasActualesWrap').style.display='none';$('cam04EvidenciasActuales').innerHTML='';$('cam04GuardarBtn').textContent='＋ Agregar riesgo';$('cam04GuardarBtn').setAttribute('onclick','CAMAnalisisRiesgos04.agregar()');prepararDescripcionesFotos();actualizarValor();},
   async agregar(){
    let p=+$('cam04Prob').value,i=+$('cam04Impacto').value,n=$('cam04Nombre').value.trim();
    if(!n||!p||!i){alert('Ingrese el nombre del riesgo y seleccione probabilidad e impacto.');return;}
@@ -20880,75 +20904,50 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
      siguienteHallazgo++;
     }
    }catch(error){alert('No se pudieron guardar todas las fotografías en IndexedDB. El riesgo no fue agregado. Detalle: '+error.message);return;}
-   lista.push({id:crypto.randomUUID?crypto.randomUUID():'risk-'+Date.now(),area:$('cam04Area').value.trim(),elemento:$('cam04Elemento').value.trim(),nombre:n,descripcion:$('cam04Descripcion').value.trim(),p,i,consecuencias:$('cam04Consecuencias').value.trim(),tratamiento:$('cam04Tratamiento').value.trim(),responsable:$('cam04Responsable').value.trim(),fecha:$('cam04Fecha').value,evidencias,estado:'PENDIENTE',createdAt:new Date().toISOString()});
+   const datosActualizados={area:$('cam04Area').value.trim(),elemento:$('cam04Elemento').value.trim(),nombre:n,descripcion:$('cam04Descripcion').value.trim(),p,i,consecuencias:$('cam04Consecuencias').value.trim(),tratamiento:$('cam04Tratamiento').value.trim(),responsable:$('cam04Responsable').value.trim(),fecha:$('cam04Fecha').value,seguimientoEstado:$('cam04SeguimientoEstado').value,seguimientoFecha:$('cam04SeguimientoFecha').value,seguimientoEvidencia:$('cam04SeguimientoEvidencia').value.trim(),seguimientoResultado:$('cam04SeguimientoResultado').value.trim(),updatedAt:new Date().toISOString()};
+   let accionAnterior=null;
+   if(indiceEdicionRiesgo!==null){
+    const objetivo=lista[indiceEdicionRiesgo];
+    if(!objetivo){alert('El riesgo que estaba editando ya no está disponible.');return;}
+    accionAnterior={...objetivo,evidencias:[...(objetivo.evidencias||[])]};
+    Object.assign(objetivo,datosActualizados,{evidencias:[...(objetivo.evidencias||[]),...evidencias]});
+   }else{
+    lista.push({id:crypto.randomUUID?crypto.randomUUID():'risk-'+Date.now(),...datosActualizados,evidencias,estado:'PENDIENTE',createdAt:new Date().toISOString()});
+   }
+   const indiceGuardado=indiceEdicionRiesgo;
    this._siguienteHallazgo=siguienteHallazgo;
-   try{guardarLocal.call(this);}catch(error){lista.pop();alert('El riesgo no pudo persistirse en la inspección. No cierre el módulo. Detalle: '+error.message);return;}
+   try{guardarLocal.call(this);}catch(error){
+    if(indiceGuardado!==null&&accionAnterior) lista[indiceGuardado]=accionAnterior; else lista.pop();
+    alert('El riesgo no pudo persistirse en la inspección. No cierre el módulo. Detalle: '+error.message);return;
+   }
    this.limpiar();render();
   },
   editarRiesgo(indiceRiesgo){
    const riesgo=lista[indiceRiesgo];
    if(!riesgo){alert('No se encontró el riesgo que desea editar.');return;}
-   // Los valores se recogen antes de modificar el objeto para que Cancelar
-   // en cualquier campo no deje una edición parcial.
-   const campos=[
-    ['nombre','Nombre del riesgo'],
-    ['area','Área'],
-    ['elemento','Elemento / situación'],
-    ['descripcion','Descripción de la condición observada'],
-    ['p','Probabilidad (1 a 5)'],
-    ['i','Impacto (1 a 5)'],
-    ['consecuencias','Consecuencias posibles'],
-    ['tratamiento','Medida de tratamiento'],
-    ['responsable','Responsable'],
-    ['fecha','Fecha prevista (AAAA-MM-DD)']
-   ];
-   const cambios={};
-   for(const [clave,etiqueta] of campos){
-    let actual=String(riesgo[clave]??'');
-    if(clave==='fecha' && /^\d{4}-\d{2}-\d{2}$/.test(actual)){
-     const [aaaa,mm,dd]=actual.split('-');
-     actual=`${dd}/${mm}/${aaaa}`;
-    }
-    const respuesta=window.prompt(
-     clave==='fecha' ? 'Editar Fecha prevista (DD/MM/AAAA). Ejemplo: 15/12/2026. Deje vacío si no aplica:' : 'Editar '+etiqueta+':',
-     actual
-    );
-    if(respuesta===null)return;
-    cambios[clave]=respuesta.trim();
-   }
-   if(!cambios.nombre){alert('El nombre del riesgo es obligatorio.');return;}
-   const probabilidad=Number(cambios.p),impacto=Number(cambios.i);
-   if(!Number.isInteger(probabilidad)||probabilidad<1||probabilidad>5||
-      !Number.isInteger(impacto)||impacto<1||impacto>5){
-    alert('Probabilidad e impacto deben ser números enteros entre 1 y 5. No se guardaron los cambios.');return;
-   }
-   // Acepta formato colombiano DD/MM/AAAA y formato ISO AAAA-MM-DD.
-   // Normaliza a ISO para almacenamiento y valida que la fecha exista en calendario.
-   if(cambios.fecha){
-    let anio,mes,dia;
-    let m=cambios.fecha.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-    if(m){dia=Number(m[1]);mes=Number(m[2]);anio=Number(m[3]);}
-    else{
-     m=cambios.fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-     if(m){anio=Number(m[1]);mes=Number(m[2]);dia=Number(m[3]);}
-    }
-    const fechaValida=Number.isInteger(anio)&&Number.isInteger(mes)&&Number.isInteger(dia)&&
-      anio>=1900&&mes>=1&&mes<=12&&dia>=1&&dia<=new Date(anio,mes,0).getDate();
-    if(!fechaValida){
-     alert('Fecha no válida. Use DD/MM/AAAA, por ejemplo 15/12/2026. No se guardaron los cambios.');return;
-    }
-    cambios.fecha=`${String(anio).padStart(4,'0')}-${String(mes).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
-   }
-   const anterior={...riesgo};
-   Object.assign(riesgo,cambios,{p:probabilidad,i:impacto,updatedAt:new Date().toISOString()});
-   try{
-    guardarLocal.call(this);
-    render();
-    alert('Riesgo actualizado. Se conservaron su identificador y todas sus evidencias.');
-   }catch(error){
-    lista[indiceRiesgo]=anterior;
-    alert('No fue posible guardar los cambios del riesgo. '+error.message);
-   }
+   indiceEdicionRiesgo=indiceRiesgo;
+   const asignaciones={
+    Area:riesgo.area,Elemento:riesgo.elemento,Nombre:riesgo.nombre,Descripcion:riesgo.descripcion,
+    Prob:riesgo.p,Impacto:riesgo.i,Consecuencias:riesgo.consecuencias,Tratamiento:riesgo.tratamiento,
+    Responsable:riesgo.responsable,Fecha:riesgo.fecha,SeguimientoEstado:riesgo.seguimientoEstado,
+    SeguimientoFecha:riesgo.seguimientoFecha,SeguimientoEvidencia:riesgo.seguimientoEvidencia,
+    SeguimientoResultado:riesgo.seguimientoResultado
+   };
+   Object.entries(asignaciones).forEach(([campo,valor])=>{
+    const elemento=$('cam04'+campo);
+    if(elemento) elemento.value=valor===undefined||valor===null?'':String(valor);
+   });
+   $('cam04Fotos').value='';
+   prepararDescripcionesFotos();
+   const evidencias=Array.isArray(riesgo.evidencias)?riesgo.evidencias:[];
+   $('cam04EvidenciasActualesWrap').style.display=evidencias.length?'block':'none';
+   $('cam04EvidenciasActuales').innerHTML=evidencias.map((e,j)=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #dbe3eb;border-radius:8px;padding:8px;background:#f8fafc"><b>${esc(e.numero||'Evidencia')}</b><span style="flex:1;min-width:150px">${esc(e.descripcion||'Sin descripción')}</span><button type="button" class="cam04-btn secondary" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.editarEvidencia(${indiceRiesgo},${j})">Editar descripción</button></div>`).join('');
+   $('cam04GuardarBtn').textContent='Guardar cambios del riesgo';
+   $('cam04GuardarBtn').setAttribute('onclick','CAMAnalisisRiesgos04.agregar()');
+   actualizarValor();
+   const formulario=$('cam04Nombre')?.closest('.cam04-card');
+   formulario?.scrollIntoView({behavior:'smooth',block:'start'});
+   $('cam04Nombre')?.focus();
   },
   editarEvidencia(indiceRiesgo,indiceEvidencia){
    const riesgo=lista[indiceRiesgo];
@@ -20964,6 +20963,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    try{
     guardarLocal.call(this);
     render();
+    if(indiceEdicionRiesgo===indiceRiesgo) this.editarRiesgo(indiceRiesgo);
     alert('Descripción de '+String(evidencia.numero||'la evidencia')+' actualizada y guardada.');
    }catch(error){
     evidencia.descripcion=anterior;
@@ -20975,6 +20975,38 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
  };
 })();
+</script>
+
+
+<script>
+/* CAM-GUIA-ANALISTA-01 · Biblioteca metodológica TECCHNEX V1.0. Documento de consulta; no altera evaluaciones. */
+function abrirGuiaMetodologicaTECCHNEX(){
+ const old=document.getElementById('camGuiaMetodologicaModal');if(old)old.remove();
+ const m=document.createElement('div');m.id='camGuiaMetodologicaModal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');
+ m.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,.68);padding:14px;overflow:auto;box-sizing:border-box';
+ m.innerHTML=`
+ <article style="max-width:1000px;margin:10px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 18px 55px #0005;color:#1f2937">
+ <header style="background:#123b5d;color:#fff;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+ <div><div style="font-size:11px;letter-spacing:1px">TECCHNEX · REFERENCIA DOCUMENTAL</div><h2 style="margin:4px 0;font-size:22px">📘 Guía metodológica para la evaluación de riesgos</h2><div style="font-size:12px">CAM-GUIA-ANALISTA-01 · Versión 1.0</div></div>
+ <button type="button" onclick="document.getElementById('camGuiaMetodologicaModal')?.remove()" style="background:#fff;color:#123b5d;border:0;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer">Cerrar ✕</button></header>
+ <div style="padding:18px 22px;line-height:1.55;font-size:14px">
+ <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:12px 14px;border-radius:6px;margin-bottom:16px"><b>Propósito.</b> Orientar al analista en la identificación, valoración, tratamiento y seguimiento de riesgos de seguridad. Es una referencia de consulta: no asigna puntuaciones ni reemplaza el criterio técnico.</div>
+ <input id="camGuiaBuscar" type="search" placeholder="Buscar en la guía: probabilidad, impacto, evidencia..." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:7px;margin-bottom:15px">
+ <nav style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px"><a href="#g-principios">Principios</a><a href="#g-identificar">Identificación</a><a href="#g-valorar">Valoración</a><a href="#g-tratar">Tratamiento</a><a href="#g-seguir">Seguimiento</a><a href="#g-ejemplo">Ejemplo</a><a href="#g-control">Lista de control</a></nav>
+ <div id="camGuiaContenido" style="display:grid;gap:15px">
+ <section data-guia><h3 id="g-principios" style="color:#123b5d">1. Principios del analista</h3><ul><li><b>Objetividad:</b> describir condiciones verificables, sin suposiciones.</li><li><b>Trazabilidad:</b> relacionar cada riesgo con la condición observada y sus evidencias.</li><li><b>Prudencia:</b> diferenciar hechos observados de eventos que podrían ocurrir.</li><li><b>Independencia:</b> la guía orienta; la valoración responde a las circunstancias reales.</li><li><b>Conceptos:</b> vulnerabilidad es una debilidad o condición; amenaza es una fuente o evento potencial; riesgo expresa la posibilidad de consecuencias ante un evento; evidencia respalda lo observado; consecuencia describe el efecto posible.</li></ul></section>
+ <section data-guia><h3 id="g-identificar" style="color:#123b5d">2. Identificación del riesgo</h3><p><b>Área:</b> lugar o zona. <b>Elemento / situación:</b> objeto, sistema o circunstancia relacionada. <b>Riesgo identificado:</b> evento potencial, breve y claro. <b>Descripción:</b> condición realmente observada, con ubicación y características relevantes.</p><p>No registre únicamente una debilidad como si fuera el riesgo. Una malla deteriorada es una condición vulnerable; el ingreso de personas no autorizadas a través del cerramiento es un posible evento de riesgo.</p></section>
+ <section data-guia><h3 id="g-valorar" style="color:#123b5d">3. Valoración: probabilidad e impacto</h3><p>Asigne valores con base en condiciones reales, antecedentes disponibles, exposición, controles existentes y consecuencias razonablemente posibles. La justificación debe permitir comprender y revisar la valoración.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px"><div style="background:#f8fafc;padding:11px;border-radius:7px"><b>Probabilidad</b><ol><li>Rara</li><li>Improbable</li><li>Posible</li><li>Probable</li><li>Casi segura</li></ol></div><div style="background:#f8fafc;padding:11px;border-radius:7px"><b>Impacto</b><ol><li>Insignificante</li><li>Menor</li><li>Moderado</li><li>Mayor</li><li>Catastrófico</li></ol></div></div><p><b>Cálculo:</b> Probabilidad × Impacto. La escala actualmente configurada en la aplicación es: 1–4 Bajo; 5–9 Medio; 10–14 Alto; 15–25 Crítico. Es la escala implementada en el sistema, no una escala normativa universal.</p></section>
+ <section data-guia><h3 id="g-tratar" style="color:#123b5d">4. Tratamiento del riesgo</h3><p>Defina medidas concretas, realizables y relacionadas directamente con la condición. Priorice acciones que reduzcan exposición, probabilidad o impacto. Registre responsable y fecha prevista cuando estén definidos.</p><p>La medida debe responder al diagnóstico real. No recomiende reparar un elemento si la inspección no demuestra que esté deteriorado.</p></section>
+ <section data-guia><h3 id="g-seguir" style="color:#123b5d">5. Seguimiento y eficacia</h3><ul><li><b>Pendiente:</b> no se ha ejecutado; no corresponde declarar eficacia.</li><li><b>En ejecución:</b> está en desarrollo; aún no se concluye eficacia.</li><li><b>Implementada, pendiente de verificación:</b> hay ejecución reportada, falta comprobar resultado.</li><li><b>Verificada:</b> se comprobó; documente fecha, soporte y resultado.</li></ul><p>La implementación no demuestra por sí sola eficacia. Esta se determina al verificar si la medida controló o redujo la condición de riesgo. No invente información de seguimiento.</p></section>
+ <section data-guia><h3 id="g-ejemplo" style="color:#123b5d">6. Ejemplo didáctico: cerramiento perimetral</h3><p><b>Condición hipotética:</b> tramo de malla deteriorado y vegetación próxima. <b>Evento:</b> ingreso de personas no autorizadas a través del perímetro. <b>Valoración ilustrativa:</b> probabilidad 3 (posible), impacto 3 (moderado), resultado 9 (medio).</p><p><b>Tratamiento posible:</b> reparar la malla si se confirma el deterioro; controlar vegetación y revisar iluminación, CCTV y rondas según hallazgos reales. Ejemplo ilustrativo, no copiar como evaluación real sin sustento.</p></section>
+ <section data-guia><h3 id="g-control" style="color:#123b5d">7. Lista de control antes de finalizar</h3><ul><li>¿El riesgo describe un evento potencial y no solo una vulnerabilidad?</li><li>¿La condición está descrita objetivamente?</li><li>¿Las evidencias corresponden al riesgo?</li><li>¿Probabilidad e impacto tienen sustento?</li><li>¿Las consecuencias son posibles y no hechos consumados?</li><li>¿El tratamiento responde a la condición?</li><li>¿Responsable y fecha están definidos cuando corresponde?</li><li>¿El seguimiento contiene únicamente información comprobable?</li></ul><p><b>Criterio final:</b> el cliente debe comprender qué condición se encontró, qué podría ocurrir, por qué se asignó ese nivel y qué acciones se recomiendan.</p></section>
+ </div><footer style="border-top:1px solid #e2e8f0;margin-top:18px;padding-top:12px;color:#64748b;font-size:12px">TECCHNEX · CAM-GUIA-ANALISTA-01 · Versión 1.0 · Referencia documental para la evaluación de riesgos.</footer></div></article>`;
+ document.body.appendChild(m);
+ const b=m.querySelector('#camGuiaBuscar');b.addEventListener('input',()=>camGuiaFiltrar(b.value));
+ m.addEventListener('click',e=>{if(e.target===m)m.remove()});
+}
+function camGuiaFiltrar(valor){const q=String(valor||'').toLocaleLowerCase('es');document.querySelectorAll('#camGuiaContenido [data-guia]').forEach(s=>s.hidden=!!q&&!s.innerText.toLocaleLowerCase('es').includes(q));}
 </script>
 
 </body>
