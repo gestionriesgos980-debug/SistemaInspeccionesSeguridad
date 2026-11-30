@@ -8546,6 +8546,7 @@ function mostrarInspeccionesClienteOM16(indiceCliente) {
                                 <td style="padding:8px;border:1px solid #ddd;text-align:center;white-space:nowrap;">
                                     <button type="button" onclick="editarInspeccion(${item.indiceOriginal})" style="margin:2px;padding:7px 10px;border:0;border-radius:6px;background:#e5e7eb;cursor:pointer;">✏️ Editar</button>
                                     <button type="button" onclick="generarInformeInspeccion(${item.indiceOriginal})" style="margin:2px;padding:7px 10px;border:0;border-radius:6px;background:#dbeafe;color:#123b5d;cursor:pointer;">📄 Informe</button>
+                                    <button type="button" onclick="abrirAnalisisRiesgosCAM(${item.indiceOriginal})" style="margin:2px;padding:7px 10px;border:0;border-radius:6px;background:#e0f2fe;color:#075985;cursor:pointer;">🛡️ Análisis de riesgos</button>
                                 </td>
                             </tr>
                         `;
@@ -8556,6 +8557,27 @@ function mostrarInspeccionesClienteOM16(indiceCliente) {
     `;
 
     fila.style.display = "table-row";
+}
+
+// CAM-ANALISIS-DIRECTO-LAB-01 — Apertura contextual desde la ficha de inspección.
+function abrirAnalisisRiesgosCAM(indice) {
+    try {
+        const inspecciones = JSON.parse(localStorage.getItem("inspecciones") || "[]");
+        if (!Array.isArray(inspecciones)) throw new Error("El directorio local de inspecciones no tiene un formato válido.");
+        const inspeccion = inspecciones[Number(indice)];
+        if (!inspeccion) throw new Error("No se encontró la inspección seleccionada.");
+        const sourceId = String(inspeccion.idInspeccionInterno || "").trim();
+        const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+        if (!uuid.test(sourceId)) {
+            alert("Esta inspección todavía no tiene una identidad técnica UUID sincronizada. Primero debe completar su sincronización en CAM-INSPECCIONES.");
+            return;
+        }
+        const target = "https://gestionriesgos980-debug.github.io/TECCHNEX-ANALISIS-RIESGOS-SEGURIDAD/app-independiente/expediente.html?cam_inspection_id=" + encodeURIComponent(sourceId);
+        const opened = window.open(target, "_blank", "noopener");
+        if (!opened) alert("El navegador bloqueó la nueva pestaña. Permite ventanas emergentes para abrir CAM-ANÁLISIS.");
+    } catch (error) {
+        alert("No se pudo abrir CAM-ANÁLISIS: " + (error && error.message ? error.message : error));
+    }
 }
 
 // CAM-DIRECTORES-OM16-01 — Catálogo local compartido por los clientes.
