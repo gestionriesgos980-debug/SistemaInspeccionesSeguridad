@@ -1778,8 +1778,10 @@ CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final 
 
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;">
                 <!-- CAM-VULN-V6: se retira el acceso visible a la lista de chequeo tradicional; se conservan los datos históricos y la lógica interna por compatibilidad. -->
-                <button type="button" id="btnMatrizOM22" class="boton-principal" onclick="abrirMatrizRiesgosClienteOM22Activo()" disabled>📊 Matriz de riesgos</button>
-                <button type="button" id="btnHallazgosOM22" class="boton-principal" onclick="abrirHallazgos(indiceInspeccionEditando)" disabled>⚠️ Hallazgos</button>
+                <!-- CAM-ANALISIS-04: nuevo módulo limpio. Los accesos legados se conservan ocultos, sin alimentar el análisis nuevo. -->
+                <button type="button" id="btnAnalisisRiesgos04" class="boton-principal" onclick="CAMAnalisisRiesgos04.abrir()" disabled style="background:#0f766e;color:#fff;">🛡️ Análisis de riesgos</button>
+                <button type="button" id="btnMatrizOM22" class="boton-principal" onclick="abrirMatrizRiesgosClienteOM22Activo()" disabled hidden>📊 Matriz de riesgos</button>
+                <button type="button" id="btnHallazgosOM22" class="boton-principal" onclick="abrirHallazgos(indiceInspeccionEditando)" disabled hidden>⚠️ Hallazgos</button>
                 <button type="button" id="btnEditarOM22" class="boton-principal" onclick="editarInspeccion(indiceInspeccionEditando)" disabled>✏️ Editar</button>
                 <button type="button" id="btnEliminarOM22" class="boton-principal" onclick="eliminarInspeccion(indiceInspeccionEditando)" disabled style="background:#b91c1c;">🗑️ Eliminar</button>
                 <!-- CAM-VULN-MENU-02: acceso al análisis desde la inspección activa. -->
@@ -1996,6 +1998,20 @@ CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final 
 
 
 
+<!-- CAM-ANALISIS-04A: Captura descriptiva unificada para todos los sectores.
+     Los campos legados permanecen ocultos para recuperar y conservar inspecciones anteriores. -->
+<div class="seccion" id="caracteristicasInstalacionUnificadas">
+  <h3>Características de la instalación</h3>
+  <div class="campo completo" style="width:100%;">
+    <label for="caracteristicasInstalacionTexto">Descripción general de la instalación</label>
+    <textarea id="caracteristicasInstalacionTexto" rows="6" style="width:100%;"
+      placeholder="Describa libremente el tipo de instalación, distribución, torres, niveles, sótanos, viviendas, áreas, bodegas, lotes, locales, parqueaderos, accesos y demás características relevantes. No es necesario seguir un listado de preguntas."></textarea>
+  </div>
+</div>
+<style>
+  #caracteristicasResidencial, #caracteristicasIndustrial, #caracteristicasParcelacion, #caracteristicasComercial { display:none !important; }
+</style>
+
 <!-- =====================================================
      CAM-DIAGNOSTICO-CARACTERISTICAS-02
      CARACTERÍSTICAS DE LA INSTALACIÓN RESIDENCIAL
@@ -2202,6 +2218,16 @@ CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final 
 </div>
             
 
+<!-- CAM-ANALISIS-04A: Captura descriptiva unificada de CCTV. -->
+<div class="seccion" id="sistemaCCTVUnificado">
+  <h3>Sistema CCTV</h3>
+  <div class="campo completo" style="width:100%;">
+    <label for="descripcionCCTVTexto">Descripción del sistema CCTV</label>
+    <textarea id="descripcionCCTVTexto" rows="7" style="width:100%;"
+      placeholder="Describa libremente el sistema de videovigilancia: tecnología, cantidad y ubicación de cámaras, equipos de grabación, analítica de video, ubicación del rack, almacenamiento, UPS, manejo de contraseñas, cobertura, estado y observaciones técnicas. Si no dispone de CCTV, indíquelo."></textarea>
+  </div>
+</div>
+<div id="sistemaCCTVLegado" style="display:none !important;">
 <!-- SISTEMA CCTV -->
 <div class="seccion">
 
@@ -2300,6 +2326,9 @@ CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final 
 
 
             
+
+</div>
+
 <!-- HERRAMIENTAS DE SEGURIDAD -->
 <div class="seccion">
 
@@ -3017,6 +3046,7 @@ CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final 
 <script>
 (function(){
 'use strict';
+// CAM-UNIFICACION-VULN-02 · Expediente maestro como fuente canónica; dual-write temporal para compatibilidad.
 const KEY='tecchnex_lista_vulnerabilidades_multisector_v1';
 const $=id=>document.getElementById(id);
 // CAM-VULN-CATALOGO-ADICIONES-01: preguntas adicionales incorporadas desde el documento aportado. Se anexan al final de grupos existentes para conservar índices históricos de respuestas.
@@ -3133,9 +3163,9 @@ function marcaTemporalInspeccion(insp){const f=fechaInspeccion(insp);if(!f)retur
 function indiceUltimaInspeccionCliente(lista,nombre){const clave=normalizarNombreCliente(nombre);if(!clave||!Array.isArray(lista))return -1;const indices=[];lista.forEach((x,i)=>{if(nombreClienteInspeccion(x)===clave)indices.push(i)});if(!indices.length)return -1;indices.sort((a,b)=>{const ta=marcaTemporalInspeccion(lista[a]),tb=marcaTemporalInspeccion(lista[b]);if(Number.isFinite(ta)&&Number.isFinite(tb)&&ta!==tb)return tb-ta;if(Number.isFinite(ta)!==Number.isFinite(tb))return Number.isFinite(tb)?1:-1;return b-a});return indices[0]}
 function cantidadInspeccionesCliente(lista,nombre){const clave=normalizarNombreCliente(nombre);return clave&&Array.isArray(lista)?lista.filter(x=>nombreClienteInspeccion(x)===clave).length:0}
 function inspeccionSeleccionada(){try{const arr=JSON.parse(localStorage.getItem('inspecciones')||'[]');const idx=Number($('camVulnInspeccion').value);return Array.isArray(arr)&&Number.isInteger(idx)&&idx>=0?arr[idx]||null:null}catch(e){return null}}
-function readMeta(){const sel=$('camVulnInspeccion');const idx=sel.value===''?null:Number(sel.value);let inspecciones=[];try{inspecciones=JSON.parse(localStorage.getItem('inspecciones')||'[]')}catch(e){}if(!Array.isArray(inspecciones))inspecciones=[];const insp=Number.isInteger(idx)&&idx>=0?inspecciones[idx]:null;return {sector:$('camVulnSector').value,inspeccionIndice:idx,inspeccionIdControl:insp?String(insp.idControl||'').trim():'',inspeccionCliente:insp?(insp.cliente||insp.nombreCliente||insp.razonSocial||''):'',inspeccionFecha:fechaInspeccion(insp),inspeccionTipo:insp?(insp.tipo||''):'',lugar:$('camVulnLugar').value.trim(),ciudad:$('camVulnCiudad').value.trim(),inspector:$('camVulnInspector').value.trim(),fecha:$('camVulnFecha').value,jornada:$('camVulnJornada').value,observaciones:$('camVulnObservaciones').value.trim()}}
+function readMeta(){const sel=$('camVulnInspeccion');const idx=sel.value===''?null:Number(sel.value);let inspecciones=[];try{inspecciones=JSON.parse(localStorage.getItem('inspecciones')||'[]')}catch(e){}if(!Array.isArray(inspecciones))inspecciones=[];const insp=Number.isInteger(idx)&&idx>=0?inspecciones[idx]:null;return {sector:$('camVulnSector').value,inspeccionIndice:idx,inspeccionSyncId:insp?String(insp.idInspeccionInterno||'').trim():'',inspeccionIdControl:insp?String(insp.idControl||'').trim():'',inspeccionCliente:insp?(insp.cliente||insp.nombreCliente||insp.razonSocial||''):'',inspeccionFecha:fechaInspeccion(insp),inspeccionTipo:insp?(insp.tipo||''):'',lugar:$('camVulnLugar').value.trim(),ciudad:$('camVulnCiudad').value.trim(),inspector:$('camVulnInspector').value.trim(),fecha:$('camVulnFecha').value,jornada:$('camVulnJornada').value,observaciones:$('camVulnObservaciones').value.trim()}}
 function cargarInspecciones(seleccion){const sel=$('camVulnInspeccion');let arr=[];try{arr=JSON.parse(localStorage.getItem('inspecciones')||'[]')}catch(e){}if(!Array.isArray(arr))arr=[];sel.innerHTML='<option value="">Seleccione una inspección registrada</option>';arr.forEach((x,i)=>{const op=document.createElement('option');op.value=String(i);op.textContent=(x.cliente||x.nombreCliente||x.razonSocial||'Cliente sin nombre')+' — '+(x.tipo||'Inspección')+' — '+(fechaInspeccion(x)||'sin fecha')+' — #'+(i+1);sel.appendChild(op)});sel.value=seleccion!==undefined&&seleccion!==null&&arr[seleccion]?String(seleccion):''}
-function indiceAsociadoEvaluacion(d,lista){if(!d||!Array.isArray(lista))return -1;const nombre=normalizarNombreCliente(d.inspeccionCliente||d.cliente||d.nombreCliente);if(nombre){/* Si el cliente no existe, mantener la evaluación huérfana; no buscar por índice/ID que podría apuntar a otro cliente. */return indiceUltimaInspeccionCliente(lista,nombre)}const id=String(d.inspeccionIdControl||'').trim().toLowerCase();if(id){const porId=lista.findIndex(x=>String(x&&x.idControl||'').trim().toLowerCase()===id);if(porId>=0)return indiceUltimaInspeccionCliente(lista,nombreClienteInspeccion(lista[porId]))}const rawIdx=d.inspeccionIndice;if(rawIdx===null||rawIdx===undefined||String(rawIdx).trim()==='')return -1;const idx=Number(rawIdx);return Number.isInteger(idx)&&idx>=0&&idx<lista.length?idx:-1}
+function indiceAsociadoEvaluacion(d,lista){if(!d||!Array.isArray(lista))return -1;const uuid=String(d.inspeccionSyncId||'').trim();if(uuid)return lista.findIndex(x=>String(x&&x.idInspeccionInterno||'').trim()===uuid);const id=String(d.inspeccionIdControl||'').trim().toLowerCase();if(id){const coincidencias=lista.map((x,i)=>({x,i})).filter(({x})=>String(x&&x.idControl||'').trim().toLowerCase()===id);return coincidencias.length===1?coincidencias[0].i:-1}return -1}
 function loadMeta(d){$('camVulnSector').value=d.sector||'Residencial';let lista=[];try{lista=JSON.parse(localStorage.getItem('inspecciones')||'[]')}catch(e){}if(!Array.isArray(lista))lista=[];let indiceSeleccion=indiceAsociadoEvaluacion(d,lista);const tieneNombreCliente=!!normalizarNombreCliente(d.inspeccionCliente||d.cliente||d.nombreCliente);if(indiceSeleccion<0&&!tieneNombreCliente&&d.inspeccionIndice!==null&&d.inspeccionIndice!==undefined&&String(d.inspeccionIndice).trim()!==''&&Number.isInteger(Number(d.inspeccionIndice))&&Number(d.inspeccionIndice)>=0&&Number(d.inspeccionIndice)<lista.length)indiceSeleccion=Number(d.inspeccionIndice);cargarInspecciones(indiceSeleccion);$('camVulnLugar').value=d.lugar||'';$('camVulnCiudad').value=d.ciudad||'';$('camVulnInspector').value=d.inspector||'';$('camVulnFecha').value=d.fecha||new Date().toISOString().slice(0,10);$('camVulnJornada').value=d.jornada||'Diurna';$('camVulnObservaciones').value=d.observaciones||''}
 // CAM-ANALISIS-01 — mejora no bloqueante de calidad de observaciones técnicas.
 function actualizarGuiaObservacion(item,key){
@@ -3249,22 +3279,68 @@ function updateSummary(){
 }
 const RECORDS_KEY=KEY+'_registros_v2';
 function readRecords(){try{const r=JSON.parse(localStorage.getItem(RECORDS_KEY)||'[]');return Array.isArray(r)?r:[]}catch(e){return []}}
-function normalizarIdInspeccion(d){return String(d&&d.inspeccionIdControl||'').trim().toLowerCase()}
-function recordKey(d){const cliente=normalizarNombreCliente(d.inspeccionCliente||d.cliente||d.nombreCliente);const fecha=String(d.inspeccionFecha||'').slice(0,10);const id=normalizarIdInspeccion(d);const indice=d.inspeccionIndice===null||d.inspeccionIndice===undefined?'sin-inspeccion':d.inspeccionIndice;const tipo=normalizarNombreCliente(d.inspeccionTipo||d.tipo);const referencia=cliente?(fecha?'cliente:'+cliente+'|fecha:'+fecha+'|tipo:'+tipo:'cliente:'+cliente+'|sinfecha|tipo:'+tipo+'|indice:'+indice):('id:'+(id||indice));return [String(d.sector||'Residencial').trim().toLowerCase(),referencia].join('|')}
-function sameRecord(a,b){if(!a||!b)return false;const sectorA=String(a.sector||'Residencial').trim().toLowerCase(),sectorB=String(b.sector||'Residencial').trim().toLowerCase();if(sectorA!==sectorB)return false;const clienteA=normalizarNombreCliente(a.inspeccionCliente||a.cliente||a.nombreCliente),clienteB=normalizarNombreCliente(b.inspeccionCliente||b.cliente||b.nombreCliente);const fechaA=String(a.inspeccionFecha||'').slice(0,10),fechaB=String(b.inspeccionFecha||'').slice(0,10);if(clienteA&&clienteB){if(clienteA!==clienteB)return false;const tipoA=normalizarNombreCliente(a.inspeccionTipo||a.tipo),tipoB=normalizarNombreCliente(b.inspeccionTipo||b.tipo);if(tipoA&&tipoB&&tipoA!==tipoB)return false;if(fechaA&&fechaB)return fechaA===fechaB;if(fechaA||fechaB)return false;const idxA=String(a.inspeccionIndice??'sin-inspeccion'),idxB=String(b.inspeccionIndice??'sin-inspeccion');if(idxA===idxB)return true;const idA=normalizarIdInspeccion(a),idB=normalizarIdInspeccion(b);return !!(idA&&idB&&idA===idB)}const idA=normalizarIdInspeccion(a),idB=normalizarIdInspeccion(b);if(idA&&idB)return idA===idB;return String(a.inspeccionIndice??'sin-inspeccion')===String(b.inspeccionIndice??'sin-inspeccion')&&String(a.lugar||'').trim().toLowerCase()===String(b.lugar||'').trim().toLowerCase()}
+function normalizarIdInspeccion(d){return String(d&&d.inspeccionSyncId||'').trim().toLowerCase()}
+function recordKey(d){const uuid=normalizarIdInspeccion(d);if(!uuid)throw new Error('La evaluación requiere el UUID de la inspección.');return [String(d.sector||'Residencial').trim().toLowerCase(),'inspeccion:'+uuid].join('|')}
+function sameRecord(a,b){if(!a||!b)return false;const sectorA=String(a.sector||'Residencial').trim().toLowerCase(),sectorB=String(b.sector||'Residencial').trim().toLowerCase();if(sectorA!==sectorB)return false;const idA=normalizarIdInspeccion(a),idB=normalizarIdInspeccion(b);return !!(idA&&idB&&idA===idB)}
 function findSaved(meta){return readRecords().slice().reverse().find(r=>sameRecord(r,meta))||null}
-function coincideEvaluacionConUltimaInspeccion(ev,inspeccion,indice,lista){if(!ev||!inspeccion)return false;const nombreObjetivo=nombreClienteInspeccion(inspeccion);const nombreEval=normalizarNombreCliente(ev.inspeccionCliente||ev.cliente||ev.nombreCliente);const fechaObjetivo=fechaInspeccion(inspeccion);const fechaEval=String(ev.inspeccionFecha||'').slice(0,10);const idObjetivo=String(inspeccion.idControl||'').trim().toLowerCase();const idEval=normalizarIdInspeccion(ev);if(nombreObjetivo&&nombreEval&&nombreObjetivo!==nombreEval)return false;if(fechaObjetivo&&fechaEval)return !!nombreObjetivo&&!!nombreEval&&nombreObjetivo===nombreEval&&fechaObjetivo===fechaEval;if(nombreObjetivo&&nombreEval&&nombreObjetivo===nombreEval){if(idObjetivo&&idEval&&idObjetivo===idEval)return true;if(ev.inspeccionIndice!==null&&ev.inspeccionIndice!==undefined&&String(ev.inspeccionIndice).trim()!==''&&Number(ev.inspeccionIndice)===Number(indice))return true;if(cantidadInspeccionesCliente(lista,nombreObjetivo)===1)return true;return false}if(!nombreEval&&idObjetivo&&idEval&&idObjetivo===idEval)return true;return !nombreObjetivo&&!nombreEval&&Number(ev.inspeccionIndice)===Number(indice)}
+function coincideEvaluacionConUltimaInspeccion(ev,inspeccion,indice,lista){if(!ev||!inspeccion)return false;const uuid=String(inspeccion.idInspeccionInterno||'').trim();const uuidEval=String(ev.inspeccionSyncId||'').trim();if(uuid&&uuidEval)return uuid===uuidEval;/* Compatibilidad heredada: solo se acepta idControl cuando es único en el historial local. */const idObjetivo=String(inspeccion.idControl||'').trim().toLowerCase();const idEval=String(ev.inspeccionIdControl||'').trim().toLowerCase();if(!idObjetivo||!idEval||idObjetivo!==idEval)return false;return Array.isArray(lista)&&lista.filter(x=>String(x&&x.idControl||'').trim().toLowerCase()===idObjetivo).length===1}
 function persistCurrent(showMessage){
+ const claves=['inspecciones',RECORDS_KEY,KEY],anteriores={};
  try{
   const d=data();if(!state.id)state.id=d.id;
   d.id=state.id;d.claveRegistro=recordKey(d);
-  const records=readRecords();const k=recordKey(d);const pos=records.findIndex(r=>sameRecord(r,d));
+  const uuid=normalizarIdInspeccion(d);
+  if(!uuid)throw new Error('La inspección no tiene UUID interno.');
+
+  // Leer siempre la versión más reciente del expediente maestro; nunca usar una copia antigua.
+  const rawMaestro=localStorage.getItem('inspecciones');
+  const inspecciones=JSON.parse(rawMaestro||'[]');
+  if(!Array.isArray(inspecciones))throw new Error('El expediente maestro no tiene formato válido.');
+  const indice=inspecciones.findIndex(x=>String(x&&x.idInspeccionInterno||'').trim().toLowerCase()===uuid.toLowerCase());
+  if(indice<0)throw new Error('No se encontró la inspección maestra asociada al UUID '+uuid+'.');
+
+  // Guardar primero en la fuente canónica. No informar éxito hasta releer y verificar.
+  inspecciones[indice]={...inspecciones[indice],evaluacionVulnerabilidades:d};
+  claves.forEach(k=>anteriores[k]=localStorage.getItem(k));
+  const maestroSerializado=JSON.stringify(inspecciones);
+  localStorage.setItem('inspecciones',maestroSerializado);
+  const maestroVerificado=JSON.parse(localStorage.getItem('inspecciones')||'[]');
+  const registroVerificado=Array.isArray(maestroVerificado)?maestroVerificado.find(x=>String(x&&x.idInspeccionInterno||'').trim().toLowerCase()===uuid.toLowerCase()):null;
+  const evaluacionVerificada=registroVerificado&&registroVerificado.evaluacionVulnerabilidades;
+  if(!evaluacionVerificada||String(evaluacionVerificada.id||'')!==String(d.id||'')||String(evaluacionVerificada.inspeccionSyncId||'').trim().toLowerCase()!==uuid.toLowerCase()){
+    throw new Error('La lectura de verificación no encontró la evaluación dentro de la inspección seleccionada.');
+  }
+  const respuestasEsperadas=JSON.stringify(d.respuestas||{});
+  const respuestasLeidas=JSON.stringify(evaluacionVerificada.respuestas||{});
+  const observacionesEsperadas=JSON.stringify(d.observacionesPorPregunta||{});
+  const observacionesLeidas=JSON.stringify(evaluacionVerificada.observacionesPorPregunta||{});
+  const responsablesEsperados=JSON.stringify(d.responsablesGestion||{});
+  const responsablesLeidos=JSON.stringify(evaluacionVerificada.responsablesGestion||{});
+  if(respuestasEsperadas!==respuestasLeidas||observacionesEsperadas!==observacionesLeidas||responsablesEsperados!==responsablesLeidos){
+    throw new Error('La evaluación se escribió, pero sus respuestas, observaciones o responsables no coinciden al verificar.');
+  }
+
+  // Compatibilidad transitoria: actualizar almacenes antiguos solo después de verificar el maestro.
+  const records=readRecords();const pos=records.findIndex(r=>sameRecord(r,d));
   if(pos>=0)records[pos]=d;else records.push(d);
   localStorage.setItem(RECORDS_KEY,JSON.stringify(records));
   localStorage.setItem(KEY,JSON.stringify(d));
-  if(showMessage)$('camVulnMensaje').textContent='Lista guardada automáticamente en este navegador.';
+
+  // Comprobación final: las escrituras auxiliares no deben haber desplazado el expediente canónico.
+  const finalMaestro=JSON.parse(localStorage.getItem('inspecciones')||'[]');
+  const finalRegistro=Array.isArray(finalMaestro)?finalMaestro.find(x=>String(x&&x.idInspeccionInterno||'').trim().toLowerCase()===uuid.toLowerCase()):null;
+  const finalEval=finalRegistro&&finalRegistro.evaluacionVulnerabilidades;
+  if(!finalEval||String(finalEval.id||'')!==String(d.id||'')||JSON.stringify(finalEval.respuestas||{})!==respuestasEsperadas){
+    throw new Error('La evaluación no permaneció en el expediente maestro después de actualizar los respaldos compatibles.');
+  }
+  if(showMessage)$('camVulnMensaje').textContent='Guardado y verificado: '+Object.keys(d.respuestas||{}).length+' respuestas dentro del expediente maestro.';
   return true;
- }catch(e){if(showMessage)$('camVulnMensaje').textContent='No se pudo guardar. Verifique el almacenamiento disponible del navegador.';return false}
+ }catch(e){
+  claves.forEach(k=>{try{if(Object.prototype.hasOwnProperty.call(anteriores,k)){if(anteriores[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,anteriores[k]);}}catch(_){}});
+  if(showMessage)$('camVulnMensaje').textContent='No se pudo verificar el guardado: '+(e&&e.message?e.message:'verifique el almacenamiento disponible.');
+  console.error('CAM-VULN-02A persistencia verificada:',e);
+  return false;
+ }
 }
 function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
 function abrir(){
@@ -3273,7 +3349,7 @@ function abrir(){
  let listaInspecciones=[];try{listaInspecciones=JSON.parse(localStorage.getItem('inspecciones')||'[]')}catch(e){}
  if(!Array.isArray(listaInspecciones))listaInspecciones=[];
  // Priorizar la inspección que está activa en el panel; el índice guardado para informes es respaldo contextual.
- const indiceEdicionValido = (typeof indiceInspeccionEditando !== 'undefined' && Number.isInteger(Number(indiceInspeccionEditando)) && Number(indiceInspeccionEditando) >= 0 && Number(indiceInspeccionEditando) < listaInspecciones.length) ? Number(indiceInspeccionEditando) : null;
+ const indiceEdicionValido = (typeof indiceInspeccionEditando !== 'undefined' && indiceInspeccionEditando !== null && Number.isInteger(Number(indiceInspeccionEditando)) && Number(indiceInspeccionEditando) >= 0 && Number(indiceInspeccionEditando) < listaInspecciones.length) ? Number(indiceInspeccionEditando) : null;
  const indiceGuardado=localStorage.getItem('indiceInspeccionSeleccionadaInforme');
  const indiceInformeValido=indiceGuardado!==null&&Number.isInteger(Number(indiceGuardado))&&Number(indiceGuardado)>=0&&Number(indiceGuardado)<listaInspecciones.length?Number(indiceGuardado):null;
  const indiceActivo=indiceEdicionValido!==null?indiceEdicionValido:indiceInformeValido;
@@ -3282,18 +3358,19 @@ function abrir(){
  if(!nombreObjetivo&&legacy){const idxLeg=Number(legacy.inspeccionIndice);if(Number.isInteger(idxLeg)&&idxLeg>=0&&idxLeg<listaInspecciones.length)nombreObjetivo=nombreClienteInspeccion(listaInspecciones[idxLeg])}
  let indiceFuente=indiceActivo;
  if(indiceFuente===null&&legacy){const idxLeg=Number(legacy.inspeccionIndice);if(Number.isInteger(idxLeg)&&idxLeg>=0&&idxLeg<listaInspecciones.length)indiceFuente=idxLeg}
- const selected=nombreObjetivo?indiceUltimaInspeccionCliente(listaInspecciones,nombreObjetivo):indiceFuente;
+ const selected=indiceFuente;
  const inspeccionObjetivo=selected!==null&&selected>=0?listaInspecciones[selected]:null;
  cargarInspecciones(selected);
  const sectorPreferido=(inspeccionObjetivo&&inspeccionObjetivo.sectorInspeccion)||(legacy&&normalizarNombreCliente(legacy.inspeccionCliente||legacy.cliente||legacy.nombreCliente)===nombreObjetivo&&legacy.sector)||'';
  const sectoresValidos=['Residencial','Comercial','Educativo','Industrial'];
  const sector=sectoresValidos.includes(sectorPreferido)?sectorPreferido:($('camVulnSector').value||'Residencial');
  $('camVulnSector').value=sector;
- const meta={sector,inspeccionIndice:selected,inspeccionIdControl:inspeccionObjetivo?String(inspeccionObjetivo.idControl||'').trim():'',inspeccionCliente:inspeccionObjetivo?(inspeccionObjetivo.cliente||inspeccionObjetivo.nombreCliente||inspeccionObjetivo.razonSocial||''):'',inspeccionFecha:fechaInspeccion(inspeccionObjetivo),inspeccionTipo:inspeccionObjetivo?(inspeccionObjetivo.tipo||''):'',lugar:(legacy&&normalizarNombreCliente(legacy.inspeccionCliente||legacy.cliente||legacy.nombreCliente)===nombreObjetivo&&legacy.lugar)||''};
+ const meta={sector,inspeccionIndice:selected,inspeccionSyncId:inspeccionObjetivo?String(inspeccionObjetivo.idInspeccionInterno||'').trim():'',inspeccionIdControl:inspeccionObjetivo?String(inspeccionObjetivo.idControl||'').trim():'',inspeccionCliente:inspeccionObjetivo?(inspeccionObjetivo.cliente||inspeccionObjetivo.nombreCliente||inspeccionObjetivo.razonSocial||''):'',inspeccionFecha:fechaInspeccion(inspeccionObjetivo),inspeccionTipo:inspeccionObjetivo?(inspeccionObjetivo.tipo||''):'',lugar:(legacy&&normalizarNombreCliente(legacy.inspeccionCliente||legacy.cliente||legacy.nombreCliente)===nombreObjetivo&&legacy.lugar)||''};
  let d=null;
  if(inspeccionObjetivo){
-   d=readRecords().slice().reverse().find(r=>String(r.sector||'Residencial').trim().toLowerCase()===String(sector||'Residencial').trim().toLowerCase()&&coincideEvaluacionConUltimaInspeccion(r,inspeccionObjetivo,selected,listaInspecciones))||null;
-   if(!d&&coincideEvaluacionConUltimaInspeccion(inspeccionObjetivo.evaluacionVulnerabilidades,inspeccionObjetivo,selected,listaInspecciones))d=inspeccionObjetivo.evaluacionVulnerabilidades;
+   // CAM-VULN-02A: prioridad de lectura y verificación sobre el expediente maestro identificado por UUID.
+   if(coincideEvaluacionConUltimaInspeccion(inspeccionObjetivo.evaluacionVulnerabilidades,inspeccionObjetivo,selected,listaInspecciones))d=inspeccionObjetivo.evaluacionVulnerabilidades;
+   if(!d)d=readRecords().slice().reverse().find(r=>String(r.sector||'Residencial').trim().toLowerCase()===String(sector||'Residencial').trim().toLowerCase()&&coincideEvaluacionConUltimaInspeccion(r,inspeccionObjetivo,selected,listaInspecciones))||null;
  }
  // La clave heredada solo se reutiliza si coincide con el cliente y la última visita.
  if(!d&&legacy&&legacy.schema==='TECCHNEX-VULNERABILIDADES-1'&&inspeccionObjetivo&&String(legacy.sector||'Residencial').trim().toLowerCase()===String(sector||'Residencial').trim().toLowerCase()&&coincideEvaluacionConUltimaInspeccion(legacy,inspeccionObjetivo,selected,listaInspecciones)){
@@ -3307,7 +3384,7 @@ function abrir(){
  if(d)loadRecord({...d,...meta, id:d.id, respuestas:d.respuestas||{}, observacionesPorPregunta:d.observacionesPorPregunta||{}});else loadRecord({...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});
  render();
  const fueRedirigida=indiceFuente!==null&&selected!==null&&indiceFuente!==selected;
- $('camVulnMensaje').textContent=!inspeccionObjetivo?'Seleccione una inspección de un cliente para iniciar la evaluación.':(fueRedirigida?'Regla TECCHNEX: se seleccionó la última inspección registrada de este cliente. La evaluación anterior se conserva y no se reutiliza si corresponde a otra visita.':(d?'Evaluación recuperada para la última inspección del cliente.':'No existe una evaluación guardada para la última inspección de este cliente. Puede iniciarla sin recuperar respuestas de visitas anteriores.'));
+ $('camVulnMensaje').textContent=!inspeccionObjetivo?'Seleccione una inspección de un cliente para iniciar la evaluación.':(fueRedirigida?'Regla TECCHNEX: se seleccionó la última inspección registrada de este cliente. La evaluación anterior se conserva y no se reutiliza si corresponde a otra visita.':(d?'Evaluación recuperada desde el expediente maestro de la inspección.':'No existe una evaluación guardada en esta inspección. Puede iniciar una nueva sin mezclar otras visitas.'));
 }
 function cerrar(){persistCurrent(false);$('camVulnOverlay').style.display='none'}
 function guardar(){const pendientes=Object.entries(state.answers).filter(([key,valor])=>(valor==='NC'||valor==='P')&&!normalizarResponsables(state.responsibles[key]).length).map(([key])=>key);if(pendientes.length){const primero=pendientes[0].split('-').map(Number);const secciones=allSections();const pregunta=secciones[primero[0]]&&secciones[primero[0]][1][primero[1]];const item=Array.from(document.querySelectorAll('#camVulnPreguntas .cam-v-item')).find(el=>el.querySelector('[data-responsible="'+pendientes[0]+'"]'));if(item){item.scrollIntoView({behavior:'smooth',block:'center'});item.querySelector('input[type=checkbox][data-responsible]').focus();} $('camVulnMensaje').textContent='No se puede completar el guardado: seleccione uno o varios Responsables de la gestión para cada pregunta marcada Parcial o No cumple. Pendientes: '+pendientes.length+(pregunta?' · Primera pregunta: '+pregunta:'')+'.';return;}if(persistCurrent(true)){updateSummary();TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR('camVulnOverlay')}}
@@ -3315,7 +3392,7 @@ function nueva(){if(!confirm('¿Crear una nueva evaluación? La evaluación actu
 function exportarJSON(){const d=data(),blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TECCHNEX_Vulnerabilidades_'+(d.sector||'sector')+'_'+(d.fecha||'sin-fecha')+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function exportarTexto(){const d=data(),sections=allSections();let out='TECCHNEX — ANÁLISIS DE VULNERABILIDADES\nSector: '+d.sector+'\nEstablecimiento: '+d.lugar+'\nCiudad: '+d.ciudad+'\nAnalista de Riesgos: '+d.inspector+'\nFecha: '+d.fecha+'\nJornada: '+d.jornada+'\n\n';sections.forEach((g,gi)=>{out+=g[0]+'\n';g[1].forEach((q,ii)=>{const k=gi+'-'+ii;out+=(gi+1)+'.'+(ii+1)+' '+q+'\nEstado: '+(state.answers[k]||'Pendiente')+'\nResponsables de la gestión: '+(textoResponsables(state.responsibles[k])||'No asignado')+'\nObservación: '+(state.notes[k]||'—')+'\n'})});out+='Observaciones generales: '+d.observaciones;const blob=new Blob([out],{type:'text/plain;charset=utf-8'});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(()=>$('camVulnMensaje').textContent='Resumen copiado.').catch(()=>downloadText(out))}else downloadText(out);function downloadText(t){const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='TECCHNEX_Resumen_Vulnerabilidades.txt';a.click();URL.revokeObjectURL(u)}}
 $('camVulnSector').addEventListener('change',()=>{const meta=readMeta();const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=d?'Evaluación recuperada para el cliente y la última inspección seleccionada.':'Sector actualizado. No se reutilizarán respuestas de una visita anterior.'});
-$('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSON.parse(localStorage.getItem('inspecciones')||'[]')}catch(e){}if(!Array.isArray(lista))lista=[];const elegido=Number($('camVulnInspeccion').value);const insp=Number.isInteger(elegido)&&elegido>=0?lista[elegido]:null;if(!insp){loadRecord(null);render();$('camVulnMensaje').textContent='Seleccione una inspección registrada.';return}const cliente=nombreClienteInspeccion(insp);const ultimo=indiceUltimaInspeccionCliente(lista,cliente);const fueRedirigida=ultimo>=0&&ultimo!==elegido;if(ultimo>=0)$('camVulnInspeccion').value=String(ultimo);const meta=readMeta();const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=fueRedirigida?'Este cliente tiene varias inspecciones; por regla TECCHNEX se cargó la última.':'Se cargó la última inspección de este cliente.'});
+$('camVulnInspeccion').addEventListener('change',()=>{const meta=readMeta();if(!meta.inspeccionSyncId){loadRecord(null);render();$('camVulnMensaje').textContent='La inspección seleccionada no tiene UUID interno. Debe regularizarse su identidad antes de guardar una evaluación.';return}const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=d?'Evaluación recuperada para esta inspección.':'Inspección seleccionada. Puede iniciar su evaluación sin mezclar otras visitas.'});
 ['camVulnLugar','camVulnCiudad','camVulnInspector','camVulnFecha','camVulnJornada','camVulnObservaciones'].forEach(id=>{const el=$(id);el.addEventListener('change',()=>persistCurrent(false));el.addEventListener('input',()=>persistCurrent(false))});
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
@@ -4973,6 +5050,9 @@ if (typeof imagenEarthParaGuardar === "string" && /^data:image\//i.test(imagenEa
                 fechaActualizacion: calcularFechaActualizacion(document.getElementById("fecha").value),
 
                 sectorInspeccion: document.getElementById("sectorInspeccion").value,
+                // CAM-ANALISIS-04A: textos descriptivos unificados; los campos legados se conservan aparte.
+                caracteristicasInstalacionTexto: document.getElementById("caracteristicasInstalacionTexto")?.value || "",
+                descripcionCCTVTexto: document.getElementById("descripcionCCTVTexto")?.value || "",
 
                 tipoInstalacionIndustrial:
     document.getElementById("tipoInstalacionIndustrial").value,
@@ -5162,6 +5242,28 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
         alert("No se puede guardar esta edición: ya existe otra inspección con el mismo puesto y fecha. Verifique la identidad antes de continuar. No se modificaron los datos almacenados.");
         return;
     }
+    // CAM-UNIFICACION-VULN-03: al editar la ficha se construye un objeto nuevo.
+    // Conservar la evaluación integrada únicamente si sigue siendo la misma identidad UUID.
+    // Si la identidad cambió, no trasladar una evaluación histórica a otra inspección.
+    const evaluacionVulnerabilidadesAnterior = inspeccionAnteriorEdicion?.evaluacionVulnerabilidades;
+    const mismaIdentidadUUID = String(inspeccionAnteriorEdicion?.idInspeccionInterno || '').trim() &&
+        String(inspeccionAnteriorEdicion.idInspeccionInterno).trim() ===
+        String(inspeccion.idInspeccionInterno || '').trim();
+    if (mismaIdentidadUUID && evaluacionVulnerabilidadesAnterior &&
+        !inspeccion.evaluacionVulnerabilidades) {
+        inspeccion.evaluacionVulnerabilidades = evaluacionVulnerabilidadesAnterior;
+    }
+
+    // CAM-ANALISIS-04C-FIX-01: preservar el análisis de riesgos y sus referencias
+    // fotográficas al reconstruir la ficha general durante una edición.
+    // Solo se conserva cuando el UUID interno permanece idéntico; si cambia la
+    // identidad, el análisis anterior no se traslada a la nueva inspección.
+    const analisisRiesgos04Anterior = inspeccionAnteriorEdicion?.analisisRiesgos04;
+    if (mismaIdentidadUUID && analisisRiesgos04Anterior &&
+        !inspeccion.analisisRiesgos04) {
+        inspeccion.analisisRiesgos04 = analisisRiesgos04Anterior;
+    }
+
     inspecciones[indiceEdicionValidar] = inspeccion;
 
     // CAMBIO OM-08 — Mantener activa la inspección que se está editando.
@@ -5840,7 +5942,7 @@ async function guardarMediaEnBoveda(foto) {
         solicitud.onerror = () => reject(solicitud.error || new Error("No fue posible consultar la fotografía."));
     });
 
-    if (existente) {
+    if (existente && !foto.noDeduplicate) {
         // CAM-FOTOGRAFIAS-ORIGINALES-01:
         // Si la evidencia sellada ya existía sin original, completar el registro
         // sin reemplazar el Blob sellado ni alterar referencias históricas.
@@ -6605,33 +6707,23 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
         const matricesClientesTodas = JSON.parse(localStorage.getItem("matricesRiesgosClientes") || "[]");
         const resultadosTodos = JSON.parse(localStorage.getItem("resultadosChecklistCategorias") || "{}");
 
-        // CAM-TRAZABILIDAD-02: exportar la evaluación técnica solo si esta es la última inspección del cliente.
-        // El nombre normalizado + fecha de visita son la referencia primaria; el ID queda como dato auxiliar.
+        // CAM-TRAZABILIDAD-03: recuperar evaluación por UUID exacto de la inspección; no se limita a la última visita del cliente.
         const claveEvaluacionesVuln = "tecchnex_lista_vulnerabilidades_multisector_v1_registros_v2";
         const claveEvaluacionVulnActual = "tecchnex_lista_vulnerabilidades_multisector_v1";
         let evaluacionesVulnTodas = [], evaluacionVulnActual = null;
         try { const guardadas = JSON.parse(localStorage.getItem(claveEvaluacionesVuln) || "[]"); if (Array.isArray(guardadas)) evaluacionesVulnTodas = guardadas; } catch (_) {}
         try { evaluacionVulnActual = JSON.parse(localStorage.getItem(claveEvaluacionVulnActual) || "null"); } catch (_) {}
-        const inspeccionKey = String(inspeccion.idControl || "").trim().toLowerCase();
-        const nombreClienteExport = String(inspeccion.cliente || inspeccion.nombreCliente || inspeccion.razonSocial || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
-        const fechaInspeccionExport = String(inspeccion.fecha || inspeccion.fechaInspeccion || "").slice(0,10);
-        const datosClienteExport = inspecciones.map((x,i)=>({x,i})).filter(({x})=>String(x.cliente||x.nombreCliente||x.razonSocial||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ")===nombreClienteExport);
-        const fechaOrdExport = v => { const f=String(v||"").slice(0,10);const t=Date.parse(f+"T12:00:00");return Number.isFinite(t)?t:NaN; };
-        const indiceUltimaExport = datosClienteExport.slice().sort((a,b)=>{const da=fechaOrdExport(a.x.fecha||a.x.fechaInspeccion),db=fechaOrdExport(b.x.fecha||b.x.fechaInspeccion);if(Number.isFinite(da)&&Number.isFinite(db)&&da!==db)return db-da;if(Number.isFinite(da)!==Number.isFinite(db))return Number.isFinite(db)?1:-1;return b.i-a.i})[0]?.i;
-        const esUltimaInspeccionExport = !nombreClienteExport || indiceUltimaExport === indice;
+        const inspeccionSyncIdExport = String(inspeccion.idInspeccionInterno || '').trim();
+        // CAM-TRAZABILIDAD-03A: definir la fecha desde el registro seleccionado.
+        // Evita referencias a una variable inexistente durante la exportación individual.
+        const fechaInspeccionExport = String(inspeccion.fecha || inspeccion.fechaInspeccion || '').trim();
         const coincideEvaluacionExport = ev => {
-            if (!ev || !esUltimaInspeccionExport) return false;
-            const clienteEv = String(ev.inspeccionCliente || ev.cliente || ev.nombreCliente || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
-            const fechaEv = String(ev.inspeccionFecha || "").slice(0,10);
-            const idEv = String(ev.inspeccionIdControl || "").trim().toLowerCase();
-            if (nombreClienteExport && clienteEv && nombreClienteExport !== clienteEv) return false;
-            if (nombreClienteExport && clienteEv && fechaInspeccionExport && fechaEv) return nombreClienteExport === clienteEv && fechaInspeccionExport === fechaEv;
-            if (nombreClienteExport && clienteEv && nombreClienteExport === clienteEv) {
-                if (inspeccionKey && idEv && inspeccionKey === idEv) return true;
-                if (ev.inspeccionIndice !== null && ev.inspeccionIndice !== undefined && String(ev.inspeccionIndice).trim() !== "" && Number(ev.inspeccionIndice) === indice) return true;
-                return datosClienteExport.length === 1;
-            }
-            return !clienteEv && !!(inspeccionKey && idEv && inspeccionKey === idEv);
+            if (!ev || !inspeccionSyncIdExport) return false;
+            const uuidEval = String(ev.inspeccionSyncId || '').trim();
+            if (uuidEval) return uuidEval === inspeccionSyncIdExport;
+            const idEv = String(ev.inspeccionIdControl || '').trim().toLowerCase();
+            const idActual = String(inspeccion.idControl || '').trim().toLowerCase();
+            return !!idActual && idEv === idActual && inspecciones.filter(x => String(x && x.idControl || '').trim().toLowerCase() === idActual).length === 1;
         };
         const evaluacionVulnerabilidades = (inspeccion.evaluacionVulnerabilidades && coincideEvaluacionExport(inspeccion.evaluacionVulnerabilidades) ? inspeccion.evaluacionVulnerabilidades : null)
             || evaluacionesVulnTodas.slice().reverse().find(coincideEvaluacionExport)
@@ -6639,6 +6731,7 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
         const evaluacionVulnerabilidadesExportar = evaluacionVulnerabilidades ? {
             ...evaluacionVulnerabilidades,
             inspeccionIndice: indice,
+            inspeccionSyncId: inspeccionSyncIdExport,
             inspeccionCliente: inspeccion.cliente || inspeccion.nombreCliente || inspeccion.razonSocial || evaluacionVulnerabilidades.inspeccionCliente || "",
             inspeccionFecha: fechaInspeccionExport,
             inspeccionTipo: evaluacionVulnerabilidades.inspeccionTipo || inspeccion.tipo || "",
@@ -10023,6 +10116,7 @@ function actualizarPanelModularInspeccionOM22(indice) {
     const botones = [
         "btnMatrizOM22",
         "btnHallazgosOM22",
+        "btnAnalisisRiesgos04",
         "btnEditarOM22",
         "btnEliminarOM22",
         // CAM-VULN-BTN-FIX-01: habilitar el análisis cuando hay inspección guardada.
@@ -10264,6 +10358,11 @@ document.getElementById("bicicleteros").value =
     
    document.getElementById("sectorInspeccion").value =
     inspeccion.sectorInspeccion || "";
+const campoCaracteristicasUnificadas = document.getElementById("caracteristicasInstalacionTexto");
+if (campoCaracteristicasUnificadas) campoCaracteristicasUnificadas.value = inspeccion.caracteristicasInstalacionTexto || "";
+const campoCCTVUnificado = document.getElementById("descripcionCCTVTexto");
+if (campoCCTVUnificado) campoCCTVUnificado.value = inspeccion.descripcionCCTVTexto || "";
+
 // CAM-DIAGNOSTICO-CARACTERISTICAS-01: al recuperar una inspección,
 // disparar el mismo cambio de sector que controla la visibilidad del formulario.
 document.getElementById("sectorInspeccion").dispatchEvent(new Event("change", { bubbles: true }));
@@ -15066,6 +15165,22 @@ async function generarWordPlantillaMaestra() {
     );
     const matrizParaInforme = matrizCliente.length ? matrizCliente : matrizInspeccion;
 
+    // CAM-ANALISIS-05: el informe preventivo consulta primero el nuevo análisis
+    // guardado dentro de la inspección. Si existe el contenedor del modelo nuevo,
+    // no mezcla matrices ni hallazgos legados con el análisis actual.
+    const analisisRiesgosNuevo05 = inspeccion.analisisRiesgos04 && typeof inspeccion.analisisRiesgos04 === "object"
+        ? inspeccion.analisisRiesgos04
+        : null;
+    const riesgosNuevo05 = Array.isArray(analisisRiesgosNuevo05?.riesgos)
+        ? analisisRiesgosNuevo05.riesgos
+        : [];
+    const usaNuevoAnalisisRiesgos05 = !!analisisRiesgosNuevo05;
+    const nivelRiesgoNuevo05 = riesgo => {
+        const puntuacion = Number(riesgo?.p || 0) * Number(riesgo?.i || 0);
+        return puntuacion >= 15 ? "Crítico" : puntuacion >= 10 ? "Alto" : puntuacion >= 5 ? "Medio" : "Bajo";
+    };
+    const idRiesgoNuevo05 = indiceRiesgo => "R-" + String(indiceRiesgo + 1).padStart(3, "0");
+
     const coincidencias = obtenerRegistrosDeInspeccion(checklists, inspeccion, indice);
     const checklist = coincidencias.length ? coincidencias[coincidencias.length - 1] : null;
     const datosChecklist = checklist && checklist.datos ? checklist.datos : {};
@@ -15092,7 +15207,7 @@ async function generarWordPlantillaMaestra() {
         function parrafoWord(valor="", opciones={}) {
             const p=[];
             if(opciones.align) p.push(`<w:jc w:val="${opciones.align}"/>`);
-            p.push(`<w:spacing w:before="${opciones.before||0}" w:after="${opciones.after||0}" w:line="${opciones.line||240}" w:lineRule="auto"/>`);
+            p.push(`<w:spacing w:before="${opciones.before||0}" w:after="${opciones.after??65}" w:line="${opciones.line||260}" w:lineRule="auto"/>`);
             if(opciones.keepNext) p.push("<w:keepNext/>");
             return `<w:p><w:pPr>${p.join('')}</w:pPr>${runWord(valor,opciones)}</w:p>`;
         }
@@ -15154,16 +15269,50 @@ async function generarWordPlantillaMaestra() {
             return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${bordesSinLinea}</w:tblPr><w:tblGrid><w:gridCol w:w="${ANCHO_TABLA_MAESTRA}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/>${margenesCeldaCero}<w:vAlign w:val="center"/></w:tcPr>${contenido}</w:tc></w:tr></w:tbl>`;
         }
 
-        const ANCHO_ETIQUETA_2COL = 2679;
-        const ANCHO_VALOR_2COL = 8095;
+        // CAM-VISUAL-01: galería de evidencias en dos columnas.
+        // Cada pie permanece dentro de la misma celda que su fotografía.
+        function tablaEvidenciasDosColumnasWord(items){
+            const anchoColumna=Math.floor(ANCHO_TABLA_MAESTRA/2);
+            const anchoUltima=ANCHO_TABLA_MAESTRA-anchoColumna;
+            const filas=[];
+            for(let i=0;i<items.length;i+=2){
+                const ultimoImpar=(i===items.length-1 && items.length%2===1);
+                const par=ultimoImpar?[items[i]]:[items[i],items[i+1]||null];
+                const celdas=par.map((item,j)=>{
+                    const ancho=ultimoImpar?ANCHO_TABLA_MAESTRA:(j===0?anchoColumna:anchoUltima);
+                    const contenido=item
+                        ? `${parrafoWord(item.caption,{font:'Century Gothic',size:'15',bold:true,color:'111111',align:ultimoImpar?'center':'left',after:65,line:230,keepNext:true})}${item.image || parrafoWord('Fotografía no disponible',{font:'Century Gothic',size:'14',color:'B91C1C',after:45})}`
+                        : '<w:p/>';
+                    const span=ultimoImpar?'<w:gridSpan w:val="2"/>':'';
+                    return `<w:tc><w:tcPr><w:tcW w:w="${ancho}" w:type="dxa"/>${span}<w:tcMar><w:top w:w="125" w:type="dxa"/><w:left w:w="115" w:type="dxa"/><w:bottom w:w="145" w:type="dxa"/><w:right w:w="115" w:type="dxa"/></w:tcMar><w:vAlign w:val="center"/></w:tcPr>${contenido}</w:tc>`;
+                }).join('');
+                filas.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdas}</w:tr>`);
+            }
+            return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="D9E2EA"/><w:left w:val="single" w:sz="4" w:color="D9E2EA"/><w:bottom w:val="single" w:sz="4" w:color="D9E2EA"/><w:right w:val="single" w:sz="4" w:color="D9E2EA"/><w:insideH w:val="single" w:sz="4" w:color="D9E2EA"/><w:insideV w:val="single" w:sz="4" w:color="D9E2EA"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoColumna}"/><w:gridCol w:w="${anchoUltima}"/></w:tblGrid>${filas.join('')}</w:tbl><w:p/>`;
+        }
+
+        // CAM-VISUAL-01: franja de indicadores ejecutivos en cuatro tarjetas.
+        function tablaIndicadoresVisualesWord(items){
+            const ancho=Math.floor(ANCHO_TABLA_MAESTRA/4);
+            const anchos=[ancho,ancho,ancho,ANCHO_TABLA_MAESTRA-ancho*3];
+            const celdas=items.map((item,i)=>`<w:tc><w:tcPr><w:tcW w:w="${anchos[i]}" w:type="dxa"/><w:shd w:fill="EEF3F8"/><w:tcMar><w:top w:w="130" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="130" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tcMar><w:tcBorders><w:bottom w:val="single" w:sz="24" w:color="F4C400"/></w:tcBorders><w:vAlign w:val="center"/></w:tcPr>${parrafoWord(item[0],{font:'Century Gothic',size:'13',bold:true,color:'526579',align:'center',after:35,line:190})}${parrafoWord(item[1],{font:'Century Gothic',size:'25',bold:true,color:'111111',align:'center',after:10,line:250})}</w:tc>`).join('');
+            return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="single" w:sz="8" w:color="FFFFFF"/></w:tblBorders></w:tblPr><w:tblGrid>${anchos.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${celdas}</w:tr></w:tbl><w:p/>`;
+        }
+
+        const ANCHO_ETIQUETA_2COL = 2920;
+        const ANCHO_VALOR_2COL = 7854;
 
         function fila2(label,value,opts={}) {
             // CAM-WORD-TEXTO-POSICION-01: permitir alineación específica del valor
             // sin alterar las filas existentes que no envían opts.align.
-            return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(label,{width:ANCHO_ETIQUETA_2COL,shading:'EEF1F4',bold:true,color:'111111'})}${celdaWord(value,{width:ANCHO_VALOR_2COL,size:opts.size||'18',align:opts.align||'center',vAlign:opts.vAlign||'center'})}</w:tr>`;
+            const anchoEtiqueta = opts.labelWidth || ANCHO_ETIQUETA_2COL;
+            const anchoValor = ANCHO_TABLA_MAESTRA - anchoEtiqueta;
+            return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(label,{width:anchoEtiqueta,shading:'EEF1F4',bold:true,color:'111111'})}${celdaWord(value,{width:anchoValor,size:opts.size||'18',align:opts.align||'center',vAlign:opts.vAlign||'center'})}</w:tr>`;
         }
-        function tabla2(filas) {
-            return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${ANCHO_ETIQUETA_2COL}"/><w:gridCol w:w="${ANCHO_VALOR_2COL}"/></w:tblGrid>${filas}</w:tbl>`;
+        function tabla2(filas, opts={}) {
+            const anchoEtiqueta = opts.labelWidth || ANCHO_ETIQUETA_2COL;
+            const anchoValor = ANCHO_TABLA_MAESTRA - anchoEtiqueta;
+            return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoEtiqueta}"/><w:gridCol w:w="${anchoValor}"/></w:tblGrid>${filas}</w:tbl>`;
         }
 
         // CAM-WORD-VISUAL-03 — V12: resumen ejecutivo justificado y contenido tabular centrado.
@@ -15212,12 +15361,13 @@ async function generarWordPlantillaMaestra() {
         // Solo cambia la presentación del contenido generado; no toca la plantilla maestra.
         function titulo(texto,nivel=1){
             if(nivel===1){
-                return `<w:p><w:pPr><w:spacing w:before="180" w:after="110" w:line="270" w:lineRule="auto"/><w:keepNext/><w:shd w:fill="F2C500"/><w:ind w:left="100"/><w:pBdr><w:bottom w:val="single" w:sz="18" w:space="1" w:color="F2C500"/></w:pBdr></w:pPr>${runWord(texto,{font:'Century Gothic',size:'24',bold:true,color:'333333'})}</w:p>`;
+                // CAM-VISUAL-01: identidad TECCHNEX mixta; azul corporativo con acento amarillo.
+                return `<w:p><w:pPr><w:spacing w:before="190" w:after="120" w:line="280" w:lineRule="auto"/><w:keepNext/><w:shd w:fill="111111"/><w:ind w:left="120"/><w:pBdr><w:bottom w:val="single" w:sz="24" w:space="1" w:color="F4C400"/></w:pBdr></w:pPr>${runWord(texto,{font:'Century Gothic',size:'24',bold:true,color:'FFFFFF'})}</w:p>`;
             }
-            return parrafoWord(texto,{font:'Century Gothic',size:'21',bold:true,color:'000000',before:130,after:80,line:250,keepNext:true});
+            return `<w:p><w:pPr><w:spacing w:before="150" w:after="85" w:line="250" w:lineRule="auto"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="3" w:color="F4C400"/></w:pBdr></w:pPr>${runWord(texto,{font:'Century Gothic',size:'21',bold:true,color:'111111'})}</w:p>`;
         }
-        function tablaCabeceras(headers,widths,vAlign) {
-            return `<w:tr><w:trPr><w:tblHeader/></w:trPr>${headers.map((h,i)=>celdaWord(h,{width:widths[i]||2200,shading:'000000',bold:true,color:'FFFFFF',align:'center',size:'16',vAlign:vAlign||undefined})).join('')}</w:tr>`;
+        function tablaCabeceras(headers,widths,vAlign,fontSize='16') {
+            return `<w:tr><w:trPr><w:tblHeader/></w:trPr>${headers.map((h,i)=>celdaWord(h,{width:widths[i]||2200,shading:'111111',bold:true,color:'FFFFFF',align:'center',size:fontSize,vAlign:vAlign||undefined})).join('')}</w:tr>`;
         }
         function tablaGenerica(headers,rows,widths,centrarTodas=false) {
             const cols=headers.length;
@@ -15233,6 +15383,7 @@ async function generarWordPlantillaMaestra() {
             const esTablaResumenIndicadores = h[0] === 'INDICADOR' && h.includes('RESULTADO') && h.includes('LECTURA');
             const esTablaResumenPrioridades = h[0] === 'RIESGO / HALLAZGO' && h.includes('NIVEL') && h.includes('TRATAMIENTO / RECOMENDACIÓN');
             const esTablaMatrizRiesgos = h[0] === '#' && h.includes('ÁREA') && h.includes('ELEMENTO / PELIGRO') && h.includes('PROBABILIDAD') && h.includes('PUNTUACIÓN') && h.includes('NIVEL') && h.includes('TRATAMIENTO');
+            const esTablaMatrizRiesgosNuevo = h[0] === 'ID' && h.includes('ÁREA') && h.includes('RIESGO / ELEMENTO') && h.includes('PROB.') && h.includes('IMPACTO') && h.includes('P × I') && h.includes('NIVEL');
             const alineaciones = (() => {
                 // CAM-WORD-VISUAL-05 — centrar solo las tablas de dispositivos de seguridad
                 // cuando el generador lo solicita explícitamente; el resto conserva sus reglas.
@@ -15246,6 +15397,7 @@ async function generarWordPlantillaMaestra() {
                 // CAM-WORD-VISUAL-07 — matriz de riesgos: centrar las columnas de datos;
                 // Tratamiento queda alineado a la izquierda para facilitar la lectura.
                 if (esTablaMatrizRiesgos) return [...Array(Math.max(0, cols - 1)).fill('center'), 'left'];
+                if (esTablaMatrizRiesgosNuevo) return ['center','left','left','center','center','center','center','left'];
                 if (h[0] === 'ASPECTO / CATEGORÍA') return ['both','center','center'];
                 if (h[0] === 'PERFIL') return ['both','center','center','both'];
                 if (h[0] === '#' && h.includes('TRATAMIENTO')) return Array(cols).fill('center');
@@ -15263,7 +15415,7 @@ async function generarWordPlantillaMaestra() {
                     if (texto === 'parcial' || texto === 'regular') return { shading: 'FFFF00', color: '111111' };
                     if (texto === 'no cumple' || texto === 'malo') return { shading: 'FF0000', color: 'FFFFFF' };
                     if (texto === 'no aplica') return { shading: 'E5E7EB', color: '374151' };
-                    if (texto === 'no verificado') return { shading: 'DCEAF7', color: '123B5D' };
+                    if (texto === 'no verificado') return { shading: 'DCEAF7', color: '111111' };
                     if (texto === 'pendiente' || texto === 'sin respuesta') return { shading: 'E5E7EB', color: '374151' };
                 }
                 if (tipo === 'nivel') {
@@ -15275,23 +15427,24 @@ async function generarWordPlantillaMaestra() {
                 return {};
             };
             const body=rows.length ? rows.map(row=>`<w:tr><w:trPr><w:cantSplit/></w:trPr>${row.map((v,i)=>{
-                const tipoSemaforo = esTablaDetalleChecklist && i === 2 ? 'resultado' : (esTablaMatrizRiesgos && i === 6 ? 'nivel' : '');
+                const tipoSemaforo = esTablaDetalleChecklist && i === 2 ? 'resultado' : ((esTablaMatrizRiesgos || esTablaMatrizRiesgosNuevo) && i === 6 ? 'nivel' : '');
                 const estiloSemaforo = tipoSemaforo ? colorSemaforoTabla(v, tipoSemaforo) : {};
                 return celdaWord(v,{
                     width:anchos[i]||Math.floor(ANCHO_TABLA_MAESTRA/cols),
                     size:'16',
                     align:alineaciones[i]||'both',
                     // CAM-WORD-TEXTO-POSICION-03: centrado vertical uniforme en las tablas objetivo.
-                    vAlign:(esTablaDetalleChecklist || esTablaResumenIndicadores || esTablaResumenPrioridades || esTablaMatrizRiesgos) ? 'center' : undefined,
-                    shading:estiloSemaforo.shading,
-                    color:estiloSemaforo.color,
+                    vAlign:(esTablaDetalleChecklist || esTablaResumenIndicadores || esTablaResumenPrioridades || esTablaMatrizRiesgos || esTablaMatrizRiesgosNuevo) ? 'center' : undefined,
+                    shading: estiloSemaforo.shading || (esTablaResumenIndicadores && i === 0 ? 'EEF3F8' : (esTablaResumenIndicadores && i === 1 ? 'E8F2F8' : undefined)),
+                    color: estiloSemaforo.color || (esTablaResumenIndicadores && i === 1 ? '111111' : undefined),
+                    bold: esTablaResumenIndicadores && (i === 0 || i === 1),
                     // CAM-WORD-TABLAS-V6: márgenes compactos exclusivos del detalle de checklist.
                     margins: esTablaDetalleChecklist
                         ? `<w:tcMar><w:top w:w="55" w:type="dxa"/><w:left w:w="75" w:type="dxa"/><w:bottom w:w="55" w:type="dxa"/><w:right w:w="75" w:type="dxa"/></w:tcMar>`
                         : undefined
                 });
             }).join('')}</w:tr>`).join('') : `<w:tr>${celdaWord('No se registró información.',{width:ANCHO_TABLA_MAESTRA,colspan:cols,align:'center',color:'666666'})}</w:tr>`;
-            return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid>${anchos.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${tablaCabeceras(headers,anchos,esTablaDetalleChecklist ? 'center' : undefined)}${body}</w:tbl>`;
+            return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid>${anchos.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${tablaCabeceras(headers,anchos,esTablaDetalleChecklist ? 'center' : undefined,esTablaMatrizRiesgosNuevo ? '14' : '16')}${body}</w:tbl>`;
         }
         // CAM-MAPA-CALOR-REF-01 — Mapa de calor Word basado en la referencia visual aprobada.
         // La matriz conserva datos de riesgo dinámicos; las etiquetas y convenciones replican el documento MAPA DE CALOR.
@@ -15314,7 +15467,7 @@ async function generarWordPlantillaMaestra() {
             const encabezados=tablaCabeceras(["PROBABILIDAD / IMPACTO","1","2","3","4","5"],anchos);
             const filas=[];
             for(let probabilidad=5;probabilidad>=1;probabilidad--){
-                const celdasFila=[celdaWord(String(probabilidad),{width:anchos[0],shading:"123B5D",bold:true,color:"FFFFFF",align:"center",size:"16"})];
+                const celdasFila=[celdaWord(String(probabilidad),{width:anchos[0],shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"16"})];
                 for(let impacto=1;impacto<=5;impacto++){
                     const puntuacion=probabilidad*impacto;
                     const ids=celdas[`${probabilidad}-${impacto}`]||[];
@@ -15324,7 +15477,7 @@ async function generarWordPlantillaMaestra() {
                         width:anchos[impacto],
                         shading:colorCeldaMapaCalor(puntuacion),
                         bold:ids.length>0,
-                        color:"123B5D",
+                        color:"111111",
                         align:"center",
                         size:ids.length ? "13" : "16"
                     }));
@@ -15341,7 +15494,7 @@ async function generarWordPlantillaMaestra() {
                 ["CRÍTICO (15–25)","D32F2F"]
             ];
             const widths=[2694,2693,2693,2694];
-            const celdas=items.map((item,i)=>celdaWord(item[0],{width:widths[i],shading:item[1],bold:true,color:"123B5D",align:"center",size:"15"})).join("");
+            const celdas=items.map((item,i)=>celdaWord(item[0],{width:widths[i],shading:item[1],bold:true,color:"111111",align:"center",size:"15"})).join("");
             return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="A6A6A6"/><w:left w:val="single" w:sz="4" w:color="A6A6A6"/><w:bottom w:val="single" w:sz="4" w:color="A6A6A6"/><w:right w:val="single" w:sz="4" w:color="A6A6A6"/><w:insideV w:val="single" w:sz="4" w:color="FFFFFF"/></w:tblBorders></w:tblPr><w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid><w:tr>${celdas}</w:tr></w:tbl>`;
         }
 
@@ -15585,34 +15738,64 @@ async function generarWordPlantillaMaestra() {
             : porcentajeChecklistResumen >= 51 ? "SUFICIENTE"
             : porcentajeChecklistResumen >= 26 ? "REGULAR" : "DÉBIL";
         const datosDiagnosticoResumen = inspeccion.om26 || {};
-        const riesgosConNivel = matrizParaInforme.filter(r => limpio(r.nivel)).length;
-        const riesgosConTratamiento = matrizParaInforme.filter(r => limpio(r.tratamiento)).length;
-        const riesgosAltosCriticos = matrizParaInforme.filter(r => /cr[ií]tico|alto/i.test(String(r.nivel || ""))).length;
-        const hallazgosAltosCriticos = hallazgosVariables.filter(h => /cr[ií]tico|alto/i.test(String(h.nivel || ""))).length;
+        // CAM-ANALISIS-05A: el resumen ejecutivo usa el mismo origen del nuevo modelo
+        // que los puntos 9, 10 y 11; los datos históricos no se mezclan en inspecciones nuevas.
+        const evidenciasNuevo05 = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05.flatMap(r => Array.isArray(r.evidencias) ? r.evidencias : [])
+            : [];
+        const riesgosConNivel = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05.filter(r => Number(r.p) > 0 && Number(r.i) > 0).length
+            : matrizParaInforme.filter(r => limpio(r.nivel)).length;
+        const riesgosConTratamiento = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05.filter(r => limpio(r.tratamiento)).length
+            : matrizParaInforme.filter(r => limpio(r.tratamiento)).length;
+        const riesgosSinValoracion = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05.filter(r => !(Number(r.p) > 0 && Number(r.i) > 0)).length
+            : matrizParaInforme.filter(r => !limpio(r.nivel) && !(Number(r.puntuacion) > 0)).length;
+        const riesgosAltosCriticos = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05.filter(r => /cr[ií]tico|alto/i.test(nivelRiesgoNuevo05(r))).length
+            : matrizParaInforme.filter(r => /cr[ií]tico|alto/i.test(String(r.nivel || ""))).length;
+        const hallazgosResumen05 = usaNuevoAnalisisRiesgos05 ? evidenciasNuevo05 : hallazgosVariables;
+        const hallazgosAltosCriticos = usaNuevoAnalisisRiesgos05
+            ? 0
+            : hallazgosVariables.filter(h => /cr[ií]tico|alto/i.test(String(h.nivel || ""))).length;
+        const cantidadRiesgosResumen05 = usaNuevoAnalisisRiesgos05 ? riesgosNuevo05.length : matrizParaInforme.length;
         const nivelResumen = esDiagnosticoInicial
             ? textoDisponible(datosDiagnosticoResumen.nivelRiesgo, "No registrado")
-            : (matrizParaInforme.length ? `${riesgosConNivel} de ${matrizParaInforme.length} riesgos con nivel consignado` : "No hay matriz de riesgos registrada");
+            : (usaNuevoAnalisisRiesgos05
+                ? (riesgosNuevo05.length ? `${riesgosConNivel} de ${riesgosNuevo05.length} riesgos valorados` : "No hay riesgos registrados en el nuevo análisis")
+                : (matrizParaInforme.length ? `${riesgosConNivel} de ${matrizParaInforme.length} riesgos con nivel consignado` : "No hay matriz de riesgos registrada"));
         const filasResumenISO = [
             ["Tipo de inspección", textoDisponible(inspeccion.tipo, "No registrado"), "Alcance indicado en el registro de inspección."],
-            [evaluacionTecnicaAsociadaResumen ? "Cumplimiento del análisis de vulnerabilidades" : "Resultado del checklist", evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "Sin base verificable" : `${metricasVulnerabilidadesResumen.porcentajeCumplimiento}%`) : (porcentajeChecklistResumen === null ? (esDiagnosticoInicial ? "No aplica" : "No vinculada / verificar asociación") : `${porcentajeChecklistResumen}% — ${perfilChecklistResumen}`), evaluacionTecnicaAsociadaResumen ? `Cumple: ${metricasVulnerabilidadesResumen.C}; Parcial: ${metricasVulnerabilidadesResumen.P}; No cumple: ${metricasVulnerabilidadesResumen.NC}. Fórmula: Cumple / (Cumple + Parcial + No cumple). Cobertura: ${metricasVulnerabilidadesResumen.cobertura}%; No verificado: ${metricasVulnerabilidadesResumen.NV}; No aplica excluido.` : "Se presenta por separado; no equivale al nivel global de riesgo."],
-            [esDiagnosticoInicial ? "Nivel evidenciado durante la visita" : "Riesgos registrados en la matriz", esDiagnosticoInicial ? nivelResumen : String(matrizParaInforme.length), esDiagnosticoInicial ? textoDisponible(datosDiagnosticoResumen.observaciones, "No se registró observación sustentadora.") : `${riesgosConNivel} con nivel consignado; ${riesgosConTratamiento} con tratamiento registrado.`],
-            ["Riesgos altos o críticos registrados", esDiagnosticoInicial ? "No aplica a esta modalidad" : String(riesgosAltosCriticos), "Conteo basado únicamente en la clasificación escrita en la matriz."],
-            ["Hallazgos documentados", String(hallazgosVariables.length), `${hallazgosAltosCriticos} con nivel Alto o Crítico consignado.`]
+            [evaluacionTecnicaAsociadaResumen ? "Cumplimiento del análisis de vulnerabilidades" : "Resultado del checklist", evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "Sin base verificable" : `${metricasVulnerabilidadesResumen.porcentajeCumplimiento}%`) : (porcentajeChecklistResumen === null ? (esDiagnosticoInicial ? "No aplica" : "No vinculada / verificar asociación") : `${porcentajeChecklistResumen}% — ${perfilChecklistResumen}`), evaluacionTecnicaAsociadaResumen ? `Cumple: ${metricasVulnerabilidadesResumen.C}; Parcial: ${metricasVulnerabilidadesResumen.P}; No cumple: ${metricasVulnerabilidadesResumen.NC}. Fórmula: Cumple / (Cumple + Parcial + No cumple). No aplica excluido del cálculo.` : "Se presenta por separado; no equivale al nivel global de riesgo."],
+            ...(evaluacionTecnicaAsociadaResumen ? [["Cobertura de evaluación", `${metricasVulnerabilidadesResumen.cobertura}% (${metricasVulnerabilidadesResumen.respondidas} de ${metricasVulnerabilidadesResumen.aplicables})`, `${metricasVulnerabilidadesResumen.pendientes} pregunta(s) aplicable(s) pendiente(s); ${metricasVulnerabilidadesResumen.NV} marcada(s) No verificado. La cobertura mide respuestas registradas, no cumplimiento.`]] : []),
+            [esDiagnosticoInicial ? "Nivel evidenciado durante la visita" : (usaNuevoAnalisisRiesgos05 ? "Riesgos registrados en el análisis" : "Riesgos registrados en la matriz"), esDiagnosticoInicial ? nivelResumen : String(cantidadRiesgosResumen05), esDiagnosticoInicial ? textoDisponible(datosDiagnosticoResumen.observaciones, "No se registró observación sustentadora.") : `${riesgosConNivel} con valoración consignada; ${riesgosConTratamiento} con tratamiento registrado.`],
+            ["Riesgos altos o críticos registrados", esDiagnosticoInicial ? "No aplica a esta modalidad" : String(riesgosAltosCriticos), usaNuevoAnalisisRiesgos05 ? "Clasificación calculada con la escala de valoración del nuevo análisis." : "Conteo basado únicamente en la clasificación escrita en la matriz."],
+            [usaNuevoAnalisisRiesgos05 ? "Evidencias fotográficas registradas" : "Hallazgos documentados", String(hallazgosResumen05.length), usaNuevoAnalisisRiesgos05 ? "Las evidencias fotográficas se presentan vinculadas al riesgo correspondiente dentro de esta inspección." : `${hallazgosAltosCriticos} con nivel Alto o Crítico consignado.`]
         ];
-        filasResumenISO.push(["Recomendaciones permanentes integradas", String(CAM14_RECOMENDACIONES_PERMANENTES.length), "Apartados de referencia SG-SST y planeación; se presentan separados de los hallazgos registrados."]);
-        const riesgosPrioritariosResumen = matrizParaInforme
-            .filter(r => limpio(r.riesgo) || limpio(r.peligro))
-            .slice()
-            .sort((a,b) => (Number(b.puntuacion) || 0) - (Number(a.puntuacion) || 0))
-            .slice(0,3);
+        const riesgosPrioritariosResumen = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05
+                .filter(r => Number(r.p) > 0 && Number(r.i) > 0)
+                .map((r, indiceOriginal) => ({ riesgo: r, indiceOriginal, puntuacion: Number(r.p) * Number(r.i) }))
+                .sort((a,b) => b.puntuacion - a.puntuacion || a.indiceOriginal - b.indiceOriginal)
+                .slice(0,3)
+            : matrizParaInforme.filter(r => limpio(r.riesgo) || limpio(r.peligro)).slice().sort((a,b) => (Number(b.puntuacion) || 0) - (Number(a.puntuacion) || 0)).slice(0,3);
         const filasPrioridadesResumen = riesgosPrioritariosResumen.length
-            ? riesgosPrioritariosResumen.map(r => [textoDisponible(r.peligro) || textoDisponible(r.riesgo) || "Riesgo registrado", textoDisponible(r.nivel, "Nivel no consignado"), textoDisponible(r.tratamiento, "Tratamiento no consignado")])
-            : hallazgos.slice(0,3).map(h => [textoDisponible(h.hallazgo) || textoDisponible(h.descripcion) || textoDisponible(h.observacion) || "Hallazgo registrado", textoDisponible(h.nivel, "Nivel no consignado"), textoDisponible(h.accion) || textoDisponible(h.accionPreventiva) || textoDisponible(h.recomendacion) || "Recomendación no consignada"]);
+            ? (usaNuevoAnalisisRiesgos05
+                ? riesgosPrioritariosResumen.map(item => {
+                    const r = item.riesgo;
+                    const codigo = idRiesgoNuevo05(item.indiceOriginal);
+                    return [`${codigo} · ${textoDisponible(r.nombre, "Riesgo registrado")}`, `${item.puntuacion} · ${nivelRiesgoNuevo05(r)}`, textoDisponible(r.tratamiento, "Tratamiento no consignado")];
+                })
+                : riesgosPrioritariosResumen.map(r => [textoDisponible(r.peligro) || textoDisponible(r.riesgo) || "Riesgo registrado", textoDisponible(r.nivel, "Nivel no consignado"), textoDisponible(r.tratamiento, "Tratamiento no consignado")]))
+            : (usaNuevoAnalisisRiesgos05 ? [] : hallazgos.slice(0,3).map(h => [textoDisponible(h.hallazgo) || textoDisponible(h.descripcion) || textoDisponible(h.observacion) || "Hallazgo registrado", textoDisponible(h.nivel, "Nivel no consignado"), textoDisponible(h.accion) || textoDisponible(h.accionPreventiva) || textoDisponible(h.recomendacion) || "No consignada"]));
         if (!filasPrioridadesResumen.length) filasPrioridadesResumen.push(["No hay riesgos ni hallazgos registrados para resumir.", "No disponible", "Completar los registros correspondientes, si aplica."]);
         const clienteResumen = textoDisponible(inspeccion.cliente, "la organización");
         const textoResumenEjecutivo = esDiagnosticoInicial
-            ? `El diagnóstico inicial de ${clienteResumen} registra el nivel de riesgo evidenciado como “${nivelResumen}”. La observación que sustenta la calificación se presenta en los indicadores anteriores. Se integran además ${CAM14_RECOMENDACIONES_PERMANENTES.length} recomendaciones permanentes de SG-SST y planeación en una sección diferenciada. Este diagnóstico no incorpora resultado de checklist ni matriz de riesgos, salvo que esos datos estén registrados por separado.`
-            : `La inspección de ${clienteResumen} registra ${hallazgosVariables.length} hallazgo(s) y ${matrizParaInforme.length} riesgo(s) en la matriz disponible. ${CAM14_RECOMENDACIONES_PERMANENTES.length} recomendaciones permanentes de SG-SST y planeación se integran en una sección diferenciada. ${evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "El análisis de vulnerabilidades está asociado, pero aún no hay respuestas Cumple, Parcial o No cumple suficientes para calcular el porcentaje de cumplimiento." : `El análisis de vulnerabilidades registra un cumplimiento observado del ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% y una cobertura de evaluación del ${metricasVulnerabilidadesResumen.cobertura}%.`) : (porcentajeChecklistResumen === null ? "No se pudo vincular automáticamente el resultado del instrumento preventivo; verificar la asociación por ID de inspección antes de emitir conclusiones." : `El checklist tradicional registra ${porcentajeChecklistResumen}% (${perfilChecklistResumen}).`)} La priorización debe basarse en los niveles consignados en la matriz y en las evidencias registradas; el porcentaje de cumplimiento no representa por sí solo el nivel global de riesgo.`;
+            ? `El diagnóstico inicial de ${clienteResumen} registra el nivel de riesgo evidenciado como “${nivelResumen}”. La observación que sustenta la calificación se presenta en los indicadores anteriores. Este diagnóstico no incorpora resultado de checklist ni matriz de riesgos, salvo que esos datos estén registrados por separado.`
+            : usaNuevoAnalisisRiesgos05
+                ? `La inspección de ${clienteResumen} registra ${hallazgosResumen05.length} ${hallazgosResumen05.length === 1 ? "evidencia fotográfica asociada" : "evidencias fotográficas asociadas"} a ${riesgosNuevo05.length} ${riesgosNuevo05.length === 1 ? "riesgo" : "riesgos"} en el nuevo análisis. ${evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "El análisis de vulnerabilidades está asociado, pero aún no hay respuestas Cumple, Parcial o No cumple suficientes para calcular el porcentaje de cumplimiento." : `El cumplimiento observado es ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% sobre las respuestas Cumple, Parcial y No cumple; la cobertura de evaluación es ${metricasVulnerabilidadesResumen.cobertura}% (${metricasVulnerabilidadesResumen.respondidas} de ${metricasVulnerabilidadesResumen.aplicables} preguntas aplicables).`) : "El resultado del análisis de vulnerabilidades no está vinculado; verificar la asociación antes de emitir conclusiones."} La priorización se basa en la valoración de probabilidad e impacto y en las medidas registradas. El porcentaje de cumplimiento y la cobertura describen el instrumento de vulnerabilidades; no representan por sí solos el nivel global de riesgo.`
+                : `La inspección de ${clienteResumen} registra ${hallazgosVariables.length} hallazgo(s) y ${matrizParaInforme.length} riesgo(s) en la matriz disponible. ${evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "El análisis de vulnerabilidades está asociado, pero aún no hay respuestas Cumple, Parcial o No cumple suficientes para calcular el porcentaje de cumplimiento." : `El análisis de vulnerabilidades registra un cumplimiento observado del ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% y una cobertura de evaluación del ${metricasVulnerabilidadesResumen.cobertura}%.`) : (porcentajeChecklistResumen === null ? "No se pudo vincular automáticamente el resultado del instrumento preventivo; verificar la asociación por ID de inspección antes de emitir conclusiones." : `El checklist tradicional registra ${porcentajeChecklistResumen}% (${perfilChecklistResumen}).`)} La priorización debe basarse en los niveles consignados en la matriz y en las evidencias registradas; el porcentaje de cumplimiento no representa por sí solo el nivel global de riesgo.`;
 
         // CAM-WORD-FECHA-ELABORACION-03 — Solo fecha de elaboración.
         // Se elimina toda fecha de vigencia/renovación para no comprometer al emisor
@@ -15622,7 +15805,7 @@ async function generarWordPlantillaMaestra() {
         const fechaElaboracionWord = new Intl.DateTimeFormat("es-CO", {
             day: "2-digit", month: "long", year: "numeric"
         }).format(fechaGeneracionWord);
-        const franjaFechaElaboracionWord = `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="5387"/><w:gridCol w:w="5387"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("FECHA DE ELABORACIÓN",{width:5387,shading:"000000",bold:true,color:"FFFFFF",align:"center",size:"16"})}${celdaWord(fechaElaboracionWord,{width:5387,align:"center",size:"18"})}</w:tr></w:tbl>`;
+        const franjaFechaElaboracionWord = `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="5387"/><w:gridCol w:w="5387"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("FECHA DE ELABORACIÓN",{width:5387,shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"16"})}${celdaWord(fechaElaboracionWord,{width:5387,align:"center",size:"18"})}</w:tr></w:tbl>`;
 
         const objetivoDiagnosticoInicial="Establecer una línea base de las condiciones actuales de seguridad de la instalación, mediante la identificación de las características del entorno, los recursos y controles existentes, las vulnerabilidades observadas y los hallazgos evidenciados durante la visita, con el propósito de determinar las necesidades de intervención y formular recomendaciones que orienten el fortalecimiento del sistema de seguridad.";
         let cuerpo = franjaFechaElaboracionWord
@@ -15636,18 +15819,27 @@ async function generarWordPlantillaMaestra() {
         // En diagnóstico inicial no se imprimen los cuadros de indicadores ni de
         // riesgos prioritarios: el resumen se limita al nivel y su observación sustentadora.
         if (!esDiagnosticoInicial) {
-            cuerpo += tablaGenerica(["INDICADOR", "RESULTADO", "LECTURA"], filasResumenISO, [2450, 1750, 4838])
+            const cumplimientoKPI = evaluacionTecnicaAsociadaResumen && metricasVulnerabilidadesResumen.porcentajeCumplimiento !== null
+                ? `${metricasVulnerabilidadesResumen.porcentajeCumplimiento}%`
+                : (porcentajeChecklistResumen === null ? "N/D" : `${porcentajeChecklistResumen}%`);
+            cuerpo += tablaIndicadoresVisualesWord([
+                ["RIESGOS IDENTIFICADOS", String(cantidadRiesgosResumen05)],
+                ["ALTOS / CRÍTICOS", String(riesgosAltosCriticos)],
+                ["EVIDENCIAS", String(hallazgosResumen05.length)],
+                ["CUMPLIMIENTO", cumplimientoKPI]
+            ])
+                + tablaGenerica(["INDICADOR", "RESULTADO", "LECTURA"], filasResumenISO, [2450, 1750, 4838])
                 + titulo("Riesgos prioritarios y medidas registradas", 2)
-                + tablaGenerica(["RIESGO / HALLAZGO", "NIVEL", "TRATAMIENTO / RECOMENDACIÓN"], filasPrioridadesResumen, [3600, 1300, 4138]);
+                + tablaGenerica([usaNuevoAnalisisRiesgos05 ? "RIESGO" : "RIESGO / HALLAZGO", "NIVEL", usaNuevoAnalisisRiesgos05 ? "MEDIDA DE TRATAMIENTO" : "TRATAMIENTO / RECOMENDACIÓN"], filasPrioridadesResumen, [3600, 1300, 4138]);
         }
         if (!esDiagnosticoInicial) {
             cuerpo += titulo("Marco de lectura — proceso de gestión del riesgo", 2)
                 + parrafoWord("La organización del informe toma como referencia metodológica las etapas de gestión del riesgo descritas en ISO 31000:2018. Esta referencia no constituye certificación ni declaración de conformidad integral con la norma.", {font:"Century Gothic",size:"17",after:80,line:250})
                 + tablaGenerica(["ETAPA", "APLICACIÓN EN ESTE INFORME"], [
                     ["Contexto y criterios", "Objetivo, alcance, características observadas y metodología."],
-                    ["Identificación", "Hallazgos, elementos o peligros registrados y evidencias disponibles."],
+                    ["Identificación", (usaNuevoAnalisisRiesgos05 ? "Riesgos identificados, condiciones observadas y evidencias disponibles." : "Hallazgos, elementos o peligros registrados y evidencias disponibles.")],
                     ["Análisis y evaluación", "Probabilidad, impacto, nivel consignado en la matriz y mapa de calor, cuando existen registros."],
-                    ["Tratamiento", "Acciones preventivas y recomendaciones registradas para los riesgos y hallazgos."],
+                    ["Tratamiento", (usaNuevoAnalisisRiesgos05 ? "Medidas de tratamiento registradas para los riesgos identificados." : "Acciones preventivas y recomendaciones registradas para los riesgos y hallazgos.")],
                     ["Seguimiento", "Plan de trabajo y revisión posterior de las acciones implementadas."]
                 ], [2600, 6438]);
         }
@@ -15662,11 +15854,11 @@ async function generarWordPlantillaMaestra() {
         ]);
         cuerpo += titulo("1. Información general de la inspección",1)+tabla4(info,{perfil:"informacionGeneral"});
         if (esDiagnosticoInicial) {
-            cuerpo+=tabla2([fila2("Objetivo",objetivoDiagnosticoInicial,{size:'18',align:'left'})]);
+            cuerpo+=tabla2([fila2("Objetivo",objetivoDiagnosticoInicial,{size:'18',align:'left',labelWidth:2100})],{labelWidth:2100});
         } else if(limpio(inspeccion.objetivo)) {
-            cuerpo+=tabla2([fila2("Objetivo",inspeccion.objetivo,{size:'18',align:'left'})]);
+            cuerpo+=tabla2([fila2("Objetivo",inspeccion.objetivo,{size:'18',align:'left',labelWidth:2100})],{labelWidth:2100});
         }
-        if(limpio(inspeccion.entorno)) cuerpo+=tabla2([fila2("Descripción del entorno",inspeccion.entorno,{size:'18',align:'left'})]);
+        if(limpio(inspeccion.entorno)) cuerpo+=tabla2([fila2("Descripción del entorno",inspeccion.entorno,{size:'18',align:'left',labelWidth:2100})],{labelWidth:2100});
 
         // CAM-FOTOGRAFIAS-01 — Registro común de imágenes en el DOCX.
         // Se comparte entre georreferenciación, foto de contexto y hallazgos.
@@ -15757,7 +15949,7 @@ async function generarWordPlantillaMaestra() {
         // 05. HERRAMIENTAS DE SEGURIDAD
         function serviciosRows(arr){ return (Array.isArray(arr)?arr:[]).map(s=>[s.servicio||"",s.horario||"",s.jornada||"",s.dias||"",s.modalidad||""]); }
         if((inspeccion.seguridadActual||[]).length || (inspeccion.seguridadSugerida||[]).length){
-            cuerpo+=titulo("5. Herramientas de seguridad",1);
+            cuerpo+=titulo("2. Herramientas de seguridad",1);
             if((inspeccion.seguridadActual||[]).length) cuerpo+=titulo("Dispositivo de Seguridad actual",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadActual),[2400,1500,1400,1800,1738],true);
             if((inspeccion.seguridadSugerida||[]).length) cuerpo+=titulo("Dispositivo de Seguridad sugerido",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadSugerida),[2400,1500,1400,1800,1738],true);
         }
@@ -15778,7 +15970,7 @@ async function generarWordPlantillaMaestra() {
                 + bloqueTexto("Objetivo del diagnóstico",objetivoGeneral)
                 + bloqueTexto("Metodología",metodologiaDiagnostico);
         } else {
-            cuerpo+=titulo("6. Contexto, objetivos y metodología del análisis preventivo",1)
+            cuerpo+=titulo("3. Contexto, objetivos y metodología del análisis preventivo",1)
                 + bloqueTexto("Objetivo General",objetivoGeneral)
                 + titulo("Objetivos Específicos",2)
                 + listaParrafos(objetivos)
@@ -15850,7 +16042,7 @@ async function generarWordPlantillaMaestra() {
             }).join("");
             cuerpo += titulo("6. Riesgos identificados y calificación inicial",1)
                 + parrafoWord("Riesgos identificados durante la visita y nivel de calificación registrado. Esta síntesis no reemplaza una matriz de riesgos.",{font:"Century Gothic",size:"16",after:70,line:240})
-                + `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B8B8B8"/><w:left w:val="single" w:sz="5" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="5" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="4" w:color="D5DDE5"/><w:insideV w:val="single" w:sz="4" w:color="D5DDE5"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="7961"/><w:gridCol w:w="2813"/></w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${celdaWord("RIESGO IDENTIFICADO",{width:7961,shading:"123B5D",bold:true,color:"FFFFFF",align:"center",size:"16"})}${celdaWord("CALIFICACIÓN",{width:2813,shading:"123B5D",bold:true,color:"FFFFFF",align:"center",size:"16"})}</w:tr>${filasXML}</w:tbl>`
+                + `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B8B8B8"/><w:left w:val="single" w:sz="5" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="5" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="4" w:color="D5DDE5"/><w:insideV w:val="single" w:sz="4" w:color="D5DDE5"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="7961"/><w:gridCol w:w="2813"/></w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${celdaWord("RIESGO IDENTIFICADO",{width:7961,shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"16"})}${celdaWord("CALIFICACIÓN",{width:2813,shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"16"})}</w:tr>${filasXML}</w:tbl>`
                 + titulo("Calificación inicial de seguridad de la copropiedad",2)
                 + tabla2([fila2("Resultado",calificacion,{size:"20",bold:true}),fila2("Indicador de exposición",promedio === null ? "No disponible" : `${promedio.toFixed(2).replace(".",",")} / 4,00`,{size:"18"}),fila2("Lectura",lectura,{size:"16"})]);
         }
@@ -15876,7 +16068,7 @@ async function generarWordPlantillaMaestra() {
                 : [];
             const etiquetaEv = {C:"Cumple",P:"Parcial",NC:"No cumple",NA:"No aplica",NV:"No verificado"};
             if (!todosEv.length) {
-                cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
+                cuerpo += titulo("4. Análisis técnico de riesgos y vulnerabilidades",1)
                     + parrafoWord("No se pudo cargar el catálogo de preguntas correspondiente a la evaluación. Verifique la versión del módulo antes de emitir el informe.",{font:"Century Gothic",size:"17",after:80,line:250});
             } else {
             const filasEv = [];
@@ -16023,19 +16215,19 @@ async function generarWordPlantillaMaestra() {
 
             // CAM-INFORME-APARIENCIA-02: metadata del informe en líneas independientes.
             // Solo modifica el contenido generado; la plantilla Word maestra permanece intacta.
-            cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
+            cuerpo += titulo("4. Análisis técnico de riesgos y vulnerabilidades",1)
                 + parrafoWord(`Sector evaluado: ${ev.sector || "No consignado"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
                 + parrafoWord(`Establecimiento: ${ev.lugar || ev.inspeccionCliente || inspeccion.cliente || "No consignado"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
                 + parrafoWord(`Ciudad: ${ev.ciudad || inspeccion.ciudad || "No consignada"}. Fecha: ${ev.fecha || inspeccion.fecha || "No consignada"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
                 + parrafoWord(`Analista de Riesgos: ${ev.inspector || inspeccion.inspector || "No consignado"}.`,{font:"Century Gothic",size:"17",after:70,line:250})
                 + parrafoWord(`Se registraron ${totalEv-pendientesEv} respuestas de ${totalEv}; ${ncEv} condiciones No cumple y ${parcialEv} condiciones Parcial; ${pendientesEv} preguntas permanecen pendientes. Estos conteos describen respuestas y no representan por sí solos un nivel de riesgo.`,{font:"Century Gothic",size:"17",after:45,line:250})
-                + parrafoWord(`Cumplimiento observado: ${(() => { const base = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>["C","P","NC"].includes(respuestasEv[gi+"-"+ii]||"")).length,0); const cumple = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>(respuestasEv[gi+"-"+ii]||"")==="C").length,0); return base ? Math.round(cumple/base)+"%" : "No calculable (sin respuestas verificables)"; })()}. Fórmula: Cumple / (Cumple + Parcial + No cumple). No aplica, No verificado y preguntas pendientes se excluyen de este porcentaje.`,{font:"Century Gothic",size:"17",after:35,line:250})
+                + parrafoWord(`Cumplimiento observado: ${metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "No calculable (sin respuestas verificables)" : metricasVulnerabilidadesResumen.porcentajeCumplimiento + "%"}. Fórmula: Cumple / (Cumple + Parcial + No cumple). Conteo utilizado: Cumple ${metricasVulnerabilidadesResumen.C}, Parcial ${metricasVulnerabilidadesResumen.P}, No cumple ${metricasVulnerabilidadesResumen.NC}. No aplica, No verificado y preguntas pendientes se excluyen de este porcentaje.`,{font:"Century Gothic",size:"17",after:35,line:250})
                 + parrafoWord(`Cobertura de evaluación: ${(() => { const total = todosEv.reduce((n,g)=>n+g[1].length,0); const estados = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>["C","P","NC","NV","NA"].includes(respuestasEv[gi+"-"+ii]||"")).length,0); const na = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>(respuestasEv[gi+"-"+ii]||"")==="NA").length,0); const aplicables=Math.max(0,total-na); return aplicables ? Math.round((estados-na)/aplicables*100)+"%" : "No calculable"; })()}. Se excluye No aplica del denominador; No verificado cuenta como respuesta para cobertura, pero no como cumplimiento.`,{font:"Century Gothic",size:"17",after:45,line:250})
                 + titulo("Resumen visual por áreas evaluadas",2)
                 + parrafoWord("El siguiente panel permite comparar la distribución de respuestas y los indicadores de cumplimiento y cobertura por área. Sus porcentajes describen la lista de chequeo y no sustituyen la valoración de riesgos.",{font:"Century Gothic",size:"15",after:35,line:230})
                 + (dashboardAreasImagenWord ? tablaContenedoraImagenAlineadaWord(dashboardAreasImagenWord) : parrafoWord("El resumen visual no estuvo disponible en esta generación. Revise la evaluación y vuelva a generar el informe.",{font:"Century Gothic",size:"15",color:"666666",after:45,line:230}))
                 + titulo("Detalle de la lista de chequeo",2)
-                + tablaGenerica(["ÁREA","ASPECTO EVALUADO","RESULTADO","RESPONSABLE DE LA GESTIÓN","OBSERVACIÓN / EVIDENCIA"],filasEv,[1050,3150,950,1650,2188])
+                + tablaGenerica(["ÁREA","ASPECTO EVALUADO","RESULTADO","RESPONSABLE DE LA GESTIÓN","OBSERVACIÓN / EVIDENCIA"],filasEv,[950,3000,1250,1650,2188])
                 // CAM-VULN-OBS-GENERALES-WORD-01: imprimir las observaciones generales
                 // guardadas en la evaluación asociada, después de la tabla y antes del criterio.
                 // Se modifica solo el contenido generado; no se altera la plantilla maestra Word.
@@ -16047,21 +16239,30 @@ async function generarWordPlantillaMaestra() {
                 + parrafoWord("Las condiciones registradas deben analizarse en relación con los activos expuestos, las amenazas pertinentes, los controles existentes, la posibilidad de ocurrencia y las consecuencias potenciales. La valoración y priorización se documentan en la matriz de riesgos con la metodología vigente de TECCHNEX; una respuesta NC o Parcial no asigna automáticamente un nivel de riesgo.",{font:"Century Gothic",size:"17",after:80,line:250});
             }
         } else {
-            cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
+            cuerpo += titulo("4. Análisis técnico de riesgos y vulnerabilidades",1)
                 + parrafoWord("No hay una evaluación técnica de vulnerabilidades asociada a esta evaluación. La lista de chequeo tradicional no se presenta como sustituto del análisis preventivo. Abra el módulo Análisis de vulnerabilidades, vincule la evaluación correspondiente y guárdela antes de generar el informe.",{font:"Century Gothic",size:"17",after:80,line:250});
         }
 
 
-        // 09. MATRIZ DE RIESGOS
-        if(matrizParaInforme.length){
-            cuerpo+=titulo("9. Análisis y evaluación de riesgos — matriz",1)+tablaGenerica(["#","Área","Elemento / Peligro","Probabilidad","Impacto","Puntuación","Nivel","Tratamiento"],matrizParaInforme.map((r,i)=>[String(i+1),r.area||"",r.peligro||"",r.probabilidad||"",r.impacto||"",r.puntuacion||"",r.nivel||"",r.tratamiento||""]),[500,1100,1900,900,800,900,900,1838]);
+        // 09. ANÁLISIS Y EVALUACIÓN DE RIESGOS.
+        if (usaNuevoAnalisisRiesgos05) {
+            const filasRiesgosNuevo05 = riesgosNuevo05.map((r, i) => {
+                const puntuacion = Number(r.p || 0) * Number(r.i || 0);
+                return [idRiesgoNuevo05(i), r.area || "", r.elemento || r.nombre || "", String(r.p || ""), String(r.i || ""), String(puntuacion), nivelRiesgoNuevo05(r), r.tratamiento || ""];
+            });
+            cuerpo += titulo("5. Análisis y evaluación de riesgos", 1)
+                + (filasRiesgosNuevo05.length
+                    ? tablaGenerica(["ID", "Área", "Riesgo / elemento", "Prob.", "Impacto", "P × I", "Nivel", "Medida de tratamiento"], filasRiesgosNuevo05, [650, 1100, 2100, 700, 900, 650, 800, 2040])
+                    : parrafoWord("No se han registrado riesgos en el nuevo análisis de esta inspección.", {font:"Century Gothic",size:"17",color:"666666",after:80,line:250}));
+        } else if(matrizParaInforme.length){
+            cuerpo+=titulo("5. Análisis y evaluación de riesgos — matriz",1)+tablaGenerica(["#","Área","Elemento / Peligro","Probabilidad","Impacto","Puntuación","Nivel","Tratamiento"],matrizParaInforme.map((r,i)=>[String(i+1),r.area||"",r.peligro||"",r.probabilidad||"",r.impacto||"",r.puntuacion||"",r.nivel||"",r.tratamiento||""]),[500,1100,1900,900,800,900,900,1838]);
         }
 
         // CAM-MAPA-CALOR-IMAGEN-01: mapa renderizado a PNG para preservar la apariencia al exportar a Word.
         async function crearImagenMapaCalorWord(celdas){
             const ancho=1400, x0=8, y0=8, colEtiqueta=180, anchoCelda=240, altoCabecera=62, altoFila=82, altoLeyenda=72;
             const alto=y0+altoCabecera+5*altoFila+altoLeyenda+8;
-            const colores={bajo:"#66BB6A",medio:"#FBC02D",alto:"#F57C00",critico:"#D32F2F",azul:"#123B5D"};
+            const colores={bajo:"#66BB6A",medio:"#FBC02D",alto:"#F57C00",critico:"#D32F2F",azul:"#111111"};
             const colorPuntaje=p=>p>=15?colores.critico:p>=10?colores.alto:p>=5?colores.medio:colores.bajo;
             const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
             let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${ancho}" height="${alto}" viewBox="0 0 ${ancho} ${alto}"><rect width="100%" height="100%" fill="#FFFFFF"/>`;
@@ -16069,19 +16270,19 @@ async function generarWordPlantillaMaestra() {
             for(let imp=1;imp<=5;imp++){const x=x0+colEtiqueta+(imp-1)*anchoCelda;svg+=`<rect x="${x}" y="${y0}" width="${anchoCelda}" height="${altoCabecera}" fill="#000000" stroke="#FFFFFF" stroke-width="2"/><text x="${x+anchoCelda/2}" y="${y0+38}" font-family="Arial,sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#FFFFFF">${imp}</text>`;}
             for(let prob=5;prob>=1;prob--){
                 const row=5-prob,y=y0+altoCabecera+row*altoFila;
-                svg+=`<rect x="${x0}" y="${y}" width="${colEtiqueta}" height="${altoFila}" fill="#123B5D" stroke="#FFFFFF" stroke-width="2"/><text x="${x0+colEtiqueta/2}" y="${y+altoFila/2+7}" font-family="Arial,sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#FFFFFF">${prob}</text>`;
+                svg+=`<rect x="${x0}" y="${y}" width="${colEtiqueta}" height="${altoFila}" fill="#111111" stroke="#FFFFFF" stroke-width="2"/><text x="${x0+colEtiqueta/2}" y="${y+altoFila/2+7}" font-family="Arial,sans-serif" font-size="21" font-weight="bold" text-anchor="middle" fill="#FFFFFF">${prob}</text>`;
                 for(let imp=1;imp<=5;imp++){
                     const x=x0+colEtiqueta+(imp-1)*anchoCelda,punt=prob*imp,ids=celdas[`${prob}-${imp}`]||[];
-                    svg+=`<rect x="${x}" y="${y}" width="${anchoCelda}" height="${altoFila}" fill="${colorPuntaje(punt)}" stroke="#FFFFFF" stroke-width="2"/><text x="${x+anchoCelda/2}" y="${ids.length?y+20:y+altoFila/2+7}" font-family="Arial,sans-serif" font-size="19" font-weight="${ids.length?'bold':'normal'}" text-anchor="middle" fill="#123B5D">${punt}</text>`;
+                    svg+=`<rect x="${x}" y="${y}" width="${anchoCelda}" height="${altoFila}" fill="${colorPuntaje(punt)}" stroke="#FFFFFF" stroke-width="2"/><text x="${x+anchoCelda/2}" y="${ids.length?y+20:y+altoFila/2+7}" font-family="Arial,sans-serif" font-size="19" font-weight="${ids.length?'bold':'normal'}" text-anchor="middle" fill="#111111">${punt}</text>`;
                     if(ids.length){
                         const pillW=58,pillH=22,gapX=8,gapY=3,perRow=3,countRows=Math.ceil(ids.length/perRow);
                         const firstY=y+29+Math.max(0,(altoFila-29-(countRows*pillH+(countRows-1)*gapY))/2);
-                        ids.forEach((id,i)=>{const rowTag=Math.floor(i/perRow),colTag=i%perRow,countThisRow=Math.min(perRow,ids.length-rowTag*perRow),totalW=countThisRow*pillW+(countThisRow-1)*gapX,startX=x+(anchoCelda-totalW)/2,px=startX+colTag*(pillW+gapX),py=firstY+rowTag*(pillH+gapY);svg+=`<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="11" ry="11" fill="#FFFFFF" stroke="#123B5D" stroke-width="3"/><text x="${px+pillW/2}" y="${py+15}" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#123B5D">${esc("R-"+id)}</text>`;});
+                        ids.forEach((id,i)=>{const rowTag=Math.floor(i/perRow),colTag=i%perRow,countThisRow=Math.min(perRow,ids.length-rowTag*perRow),totalW=countThisRow*pillW+(countThisRow-1)*gapX,startX=x+(anchoCelda-totalW)/2,px=startX+colTag*(pillW+gapX),py=firstY+rowTag*(pillH+gapY);svg+=`<rect x="${px}" y="${py}" width="${pillW}" height="${pillH}" rx="11" ry="11" fill="#FFFFFF" stroke="#111111" stroke-width="3"/><text x="${px+pillW/2}" y="${py+15}" font-family="Arial,sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#111111">${esc("R-"+id)}</text>`;});
                     }
                 }
             }
             const leyY=y0+altoCabecera+5*altoFila+12,leyW=(ancho-2*x0)/4,leyenda=[["BAJO (1–4)",colores.bajo],["MEDIO (5–9)",colores.medio],["ALTO (10–14)",colores.alto],["CRÍTICO (15–25)",colores.critico]];
-            leyenda.forEach((it,i)=>{const x=x0+i*leyW;svg+=`<rect x="${x}" y="${leyY}" width="${leyW}" height="38" fill="${it[1]}" stroke="#FFFFFF" stroke-width="2"/><text x="${x+leyW/2}" y="${leyY+25}" font-family="Arial,sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#123B5D">${it[0]}</text>`;});
+            leyenda.forEach((it,i)=>{const x=x0+i*leyW;svg+=`<rect x="${x}" y="${leyY}" width="${leyW}" height="38" fill="${it[1]}" stroke="#FFFFFF" stroke-width="2"/><text x="${x+leyW/2}" y="${leyY+25}" font-family="Arial,sans-serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#111111">${it[0]}</text>`;});
             svg+="</svg>";
             const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
             try{
@@ -16092,27 +16293,100 @@ async function generarWordPlantillaMaestra() {
             }finally{URL.revokeObjectURL(url);}
         }
 
-        // 10. MAPA DE CALOR — matriz coloreada y leyenda por nivel de riesgo.
-        if(matrizParaInforme.length){
+        // 10. MAPA DE CALOR — utiliza el mismo origen de datos que el punto 9.
+        const fuenteMapaCalor05 = usaNuevoAnalisisRiesgos05
+            ? riesgosNuevo05.map(r => ({probabilidad:r.p, impacto:r.i}))
+            : matrizParaInforme;
+        if(fuenteMapaCalor05.length){
             const celdas={};
-            matrizParaInforme.forEach((r,i)=>{
+            fuenteMapaCalor05.forEach((r,i)=>{
                 const p=Number(r.probabilidad),imp=Number(r.impacto);
                 if(Number.isInteger(p)&&p>=1&&p<=5&&Number.isInteger(imp)&&imp>=1&&imp<=5){
                     const k=`${p}-${imp}`;
-                    (celdas[k]||(celdas[k]=[])).push(String(i+1));
+                    (celdas[k]||(celdas[k]=[])).push(usaNuevoAnalisisRiesgos05 ? idRiesgoNuevo05(i) : String(i+1));
                 }
             });
             const mapaCalorDataUrl=await crearImagenMapaCalorWord(celdas);
             const mapaCalorImagen=await agregarImagenWord(mapaCalorDataUrl,"mapa_calor","Mapa de calor de riesgos",17.2,8.2);
-            cuerpo+=titulo("10. Mapa de calor — distribución de riesgos",1)
+            cuerpo+=titulo("6. Mapa de calor — distribución de riesgos",1)
                 +(mapaCalorImagen ? tablaContenedoraImagenAlineadaWord(mapaCalorImagen) : tablaMapaCalorWord(celdas))
                 +parrafoWord("El valor principal corresponde a probabilidad × impacto. Los códigos R- identifican los riesgos de la matriz. Las filas representan probabilidad y las columnas impacto.",{font:'Century Gothic',size:'16',color:'666666',before:60,after:60})
-                +leyendaMapaCalorWord()
-                +parrafoWord("La clasificación visual corresponde al producto de probabilidad por impacto: riesgo bajo 1–4, moderado 5–9, alto 10–14 y extremo 15–25.",{font:'Century Gothic',size:'15',color:'C00000',bold:true,before:40,after:80});
+                +parrafoWord("La clasificación visual corresponde al producto de probabilidad por impacto: riesgo bajo 1–4, medio 5–9, alto 10–14 y crítico 15–25.",{font:'Century Gothic',size:'15',color:'555555',before:40,after:80});
         }
 
         } // Diagnóstico inicial: no imprime los apartados independientes 7 y 8.
 
+        // CAM-ANALISIS-05 — Punto 11 del nuevo modelo: análisis, evidencias y tratamiento
+        // agrupados por riesgo. Las imágenes se leen por mediaId desde IndexedDB.
+        if (usaNuevoAnalisisRiesgos05) {
+            cuerpo += titulo("7. Análisis, evidencias y medidas de tratamiento", 1)
+                + parrafoWord("Las fotografías documentan condiciones visibles registradas durante la inspección. Su interpretación se limita a lo que puede observarse en cada imagen y debe leerse junto con la descripción del analista; por sí solas no acreditan la ocurrencia de un evento delictivo ni la falla de un dispositivo.", {font:"Century Gothic",size:"16",color:"555555",after:75,line:245})
+                + parrafoWord("Las medidas, responsables y fechas que se presentan corresponden a la información registrada en el análisis. Su inclusión no significa que la acción ya haya sido ejecutada o verificada. Este informe presenta la valoración registrada al momento de la inspección; no calcula riesgo residual posterior a la implementación de medidas.", {font:"Century Gothic",size:"16",color:"555555",after:90,line:245});
+            if (!riesgosNuevo05.length) {
+                cuerpo += parrafoWord("No se han registrado riesgos ni evidencias en el nuevo análisis de esta inspección.", {font:"Century Gothic",size:"17",color:"666666",after:80,line:250});
+            }
+            for (const [indiceRiesgo, riesgo] of riesgosNuevo05.entries()) {
+                const idRiesgo = idRiesgoNuevo05(indiceRiesgo);
+                const puntuacion = Number(riesgo.p || 0) * Number(riesgo.i || 0);
+                const tituloRiesgoWord = titulo(`${idRiesgo}. ${riesgo.nombre || "Riesgo identificado"}`, 2);
+                cuerpo += indiceRiesgo > 0
+                    ? tituloRiesgoWord.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>")
+                    : tituloRiesgoWord;
+                // CAM-AUDITORIA-01F — recupera ficha compacta 01D e conserva evidencias integradas 01E.
+                // Una sola tabla exterior por riesgo: datos generales en cuatro columnas,
+                // descripción/tratamiento en filas amplias y galería fotográfica al final.
+                const anchoFicha = [1450, 2969, 1450, 2969];
+                const anchoDetalleEtiqueta = 1750;
+                const anchoDetalleValor = ANCHO_TABLA_MAESTRA - anchoDetalleEtiqueta;
+                const filasFichaRiesgo = [];
+                filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("ASPECTO",{width:anchoFicha[0],shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"15"})}${celdaWord("INFORMACIÓN",{width:anchoFicha[1],shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"15"})}${celdaWord("ASPECTO",{width:anchoFicha[2],shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"15"})}${celdaWord("INFORMACIÓN",{width:anchoFicha[3],shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"15"})}</w:tr>`);
+                const datosCompactos = [
+                    ["Área", riesgo.area || "No registrada", "Elemento / situación", riesgo.elemento || "No registrado"],
+                    ["Probabilidad", String(riesgo.p || "No registrada"), "Impacto", String(riesgo.i || "No registrado")],
+                    ["Valoración registrada (P × I)", `${puntuacion} · ${nivelRiesgoNuevo05(riesgo)}`, "Fecha prevista", riesgo.fecha || "No definida"]
+                ];
+                for (const [a1,v1,a2,v2] of datosCompactos) {
+                    filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(a1,{width:anchoFicha[0],shading:'EEF1F4',bold:true,color:'111111',align:'left',size:'15',vAlign:'center'})}${celdaWord(v1,{width:anchoFicha[1],align:'left',size:'15',vAlign:'center'})}${celdaWord(a2,{width:anchoFicha[2],shading:'EEF1F4',bold:true,color:'111111',align:'left',size:'15',vAlign:'center'})}${celdaWord(v2,{width:anchoFicha[3],align:'left',size:'15',vAlign:'center'})}</w:tr>`);
+                }
+                const detalleRiesgo = [
+                    ["Descripción y condición observada", riesgo.descripcion || "No registrada"],
+                    ["Consecuencias potenciales", riesgo.consecuencias || "No registradas"],
+                    ["Medida de tratamiento", riesgo.tratamiento || "No registrada"],
+                    ["Responsable", riesgo.responsable || "No asignado"]
+                ];
+                for (const [aspecto, informacion] of detalleRiesgo) {
+                    filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(aspecto,{width:anchoDetalleEtiqueta,shading:'EEF1F4',bold:true,color:'111111',align:'left',size:'15',vAlign:'center'})}${celdaWord(informacion,{width:anchoDetalleValor,colspan:3,align:'left',size:'15',vAlign:'center'})}</w:tr>`);
+                }
+                const evidencias = Array.isArray(riesgo.evidencias) ? riesgo.evidencias : [];
+                if (evidencias.length) {
+                    filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("EVIDENCIAS FOTOGRÁFICAS",{width:ANCHO_TABLA_MAESTRA,colspan:4,shading:'111111',bold:true,color:'FFFFFF',align:'center',size:'16',vAlign:'center'})}</w:tr>`);
+                    const itemsGaleria=[];
+                    for (const evidencia of evidencias) {
+                        const numero = String(evidencia.numero || "Hallazgo");
+                        const descripcion = String(evidencia.descripcion || "Sin descripción registrada");
+                        let dataUrlEvidencia = "";
+                        try {
+                            dataUrlEvidencia = await obtenerDataUrlMedia(evidencia);
+                        } catch (error) {
+                            console.warn("No fue posible recuperar la evidencia " + numero + " para el informe.", error);
+                        }
+                        const ultimaImpar = evidencias.length % 2 === 1 && evidencia === evidencias[evidencias.length-1];
+                        const imagenEvidencia = dataUrlEvidencia
+                            ? await agregarImagenWord(dataUrlEvidencia, `evidencia_${indiceRiesgo+1}_${numero}`, `${numero} — ${riesgo.nombre || "Riesgo"}`, ultimaImpar ? 10.5 : 7.3, ultimaImpar ? 7.0 : 4.9)
+                            : "";
+                        itemsGaleria.push({
+                            caption: `${numero} · Referencia / descripción registrada: ${descripcion}`,
+                            image: imagenEvidencia
+                        });
+                    }
+                    const galeriaIntegrada = tablaEvidenciasDosColumnasWord(itemsGaleria);
+                    filasFichaRiesgo.push(`<w:tr>${celdaWordContenido(`<w:p/>${galeriaIntegrada}`,{width:ANCHO_TABLA_MAESTRA,colspan:4,vAlign:'center'})}</w:tr>`);
+                } else {
+                    filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("Este riesgo no tiene evidencias fotográficas registradas.",{width:ANCHO_TABLA_MAESTRA,colspan:4,align:'left',size:'15',color:'666666'})}</w:tr>`);
+                }
+                cuerpo += `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoFicha[0]}"/><w:gridCol w:w="${anchoFicha[1]}"/><w:gridCol w:w="${anchoFicha[2]}"/><w:gridCol w:w="${anchoFicha[3]}"/></w:tblGrid>${filasFichaRiesgo.join('')}</w:tbl><w:p/>`;
+            }
+        } else {
         // CAM-INFORME-ESTILO-05 — HALLAZGOS WORD: 3 columnas + franja de área + fotografías 7,5x5 / 3,8x2,6 cm.
         // 11. HALLAZGOS — tabla Word alineada con el informe aprobado.
         // En diagnóstico inicial se imprimen los hallazgos registrados, sin mezclarlos con recomendaciones permanentes.
@@ -16282,6 +16556,8 @@ async function generarWordPlantillaMaestra() {
             cuerpo += titulo(esDiagnosticoInicial ? "7. Hallazgos, evidencias y medidas de tratamiento" : "11. Hallazgos, evidencias y medidas de tratamiento",1) + tablaHallazgosWord;
         }
 
+        } // Fin de la ruta histórica de hallazgos; el nuevo modelo usa el punto 11 agrupado por riesgo.
+
         // Guardar las relaciones y tipos de contenido de imágenes dentro del mismo
         // ámbito donde se declara imageIndex y se agregan las imágenes.
         if(imageIndex>0){
@@ -16300,7 +16576,7 @@ async function generarWordPlantillaMaestra() {
         ];
         const anchosPlan = [650, 5050, ANCHO_TABLA_MAESTRA - 5700];
         const bordesPlan = '<w:tblBorders><w:top w:val="single" w:sz="6" w:color="A6A6A6"/><w:left w:val="single" w:sz="6" w:color="A6A6A6"/><w:bottom w:val="single" w:sz="6" w:color="A6A6A6"/><w:right w:val="single" w:sz="6" w:color="A6A6A6"/><w:insideH w:val="single" w:sz="6" w:color="A6A6A6"/><w:insideV w:val="single" w:sz="6" w:color="A6A6A6"/></w:tblBorders>';
-        const filaTituloPlan = `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("PLAN DE ACCIÓN Y SEGUIMIENTO — DIRECCIÓN OPERATIVA", {width:ANCHO_TABLA_MAESTRA,colspan:3,shading:"FFC000",bold:true,align:"center",color:"333333",size:"16"})}</w:tr>`;
+        const filaTituloPlan = `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("PLAN OPERATIVO GENERAL Y SEGUIMIENTO — DIRECCIÓN OPERATIVA", {width:ANCHO_TABLA_MAESTRA,colspan:3,shading:"FFC000",bold:true,align:"center",color:"333333",size:"16"})}</w:tr>`;
         const filaCabeceraPlan = `<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${["No.","ACTIVIDAD","OBJETIVO"].map((v,i)=>celdaWord(v,{width:anchosPlan[i],shading:"000000",bold:true,align:"center",color:"FFFFFF",size:"15"})).join("")}</w:tr>`;
         // CAM-PLAN-TRABAJO-02 — alinear el contenido de No., Actividad y Objetivo al centro.
         // Cambio limitado a esta tabla; cada celda queda centrada horizontal y verticalmente.
@@ -16311,10 +16587,53 @@ async function generarWordPlantillaMaestra() {
         // del informe de Diagnóstico Inicial. Se conserva sin cambios en los
         // demás tipos de informe.
         if (!esDiagnosticoInicial) {
+            cuerpo += parrafoWord("Este plan reúne actividades operativas generales de la Dirección Operativa. Complementa, pero no sustituye, las medidas de tratamiento específicas registradas para cada riesgo en las fichas anteriores.", {font:"Century Gothic",size:"15",color:"555555",before:55,after:65,line:230});
             cuerpo += tablaPlanTrabajoWord;
         }
+        // CAM-AUDITORIA-01A — Conclusiones generales con advertencias (criterio B).
+        // Se redactan a partir de los datos existentes; no asignan un nivel global
+        // ni afirman que las medidas estén ejecutadas o que la evaluación sea completa.
+        if (!esDiagnosticoInicial) {
+            const cantidadRiesgosConclusiones = cantidadRiesgosResumen05;
+            const cantidadValoradosConclusiones = riesgosConNivel;
+            const cantidadAltosConclusiones = riesgosAltosCriticos;
+            const cantidadTratamientosConclusiones = riesgosConTratamiento;
+            const prioridadConclusiones = riesgosPrioritariosResumen[0] || null;
+            const puntuacionPrioridadConclusiones = prioridadConclusiones && usaNuevoAnalisisRiesgos05
+                ? prioridadConclusiones.puntuacion
+                : null;
+            const riesgosEmpatadosPrioridad = prioridadConclusiones && usaNuevoAnalisisRiesgos05
+                ? riesgosNuevo05
+                    .map((riesgo, indiceOriginal) => ({ riesgo, indiceOriginal, puntuacion: Number(riesgo.p) * Number(riesgo.i) }))
+                    .filter(item => Number(item.riesgo.p) > 0 && Number(item.riesgo.i) > 0 && item.puntuacion === puntuacionPrioridadConclusiones)
+                : [];
+            const textoPrioridadConclusiones = prioridadConclusiones
+                ? (usaNuevoAnalisisRiesgos05
+                    ? (riesgosEmpatadosPrioridad.length > 1
+                        ? `La mayor valoración registrada es compartida por ${riesgosEmpatadosPrioridad.map(item => `${idRiesgoNuevo05(item.indiceOriginal)} (${textoDisponible(item.riesgo.nombre,"riesgo registrado")})`).join(" y ")}, con ${puntuacionPrioridadConclusiones} puntos y nivel ${nivelRiesgoNuevo05(prioridadConclusiones.riesgo)}. Comparten prioridad de valoración; el orden de intervención debe definirse considerando la exposición, las consecuencias y la viabilidad de las medidas.`
+                        : `La mayor valoración registrada corresponde a ${idRiesgoNuevo05(prioridadConclusiones.indiceOriginal)}, ${textoDisponible(prioridadConclusiones.riesgo.nombre,"riesgo registrado")}, con ${puntuacionPrioridadConclusiones} puntos y nivel ${nivelRiesgoNuevo05(prioridadConclusiones.riesgo)}.`)
+                    : `La matriz identifica como prioridad el riesgo ${textoDisponible(prioridadConclusiones.riesgo || prioridadConclusiones.peligro,"registrado")}, con nivel ${textoDisponible(prioridadConclusiones.nivel,"no consignado")}.`)
+                : "No hay riesgos con valoración completa para establecer una prioridad. Los registros pendientes deben valorarse antes de asignarles una posición.";
+            const textoVulnerabilidadesConclusiones = evaluacionTecnicaAsociadaResumen
+                ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null
+                    ? `La evaluación de vulnerabilidades está asociada, pero no cuenta con respuestas suficientes para calcular el cumplimiento. La cobertura registrada es ${metricasVulnerabilidadesResumen.cobertura}% (${metricasVulnerabilidadesResumen.respondidas} de ${metricasVulnerabilidadesResumen.aplicables} preguntas aplicables).`
+                    : `El instrumento de vulnerabilidades registra ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% de cumplimiento observado y ${metricasVulnerabilidadesResumen.cobertura}% de cobertura (${metricasVulnerabilidadesResumen.respondidas} de ${metricasVulnerabilidadesResumen.aplicables} preguntas aplicables). Estos resultados son parciales y deben interpretarse según las preguntas efectivamente respondidas.`)
+                : "No se dispone de una evaluación de vulnerabilidades vinculada y verificable para esta inspección; por tanto, no se formula una conclusión global sobre ese componente.";
+            cuerpo += titulo("8. Conclusiones generales y prioridades de intervención",1);
+            cuerpo += parrafoWord(
+                `La inspección registra ${cantidadRiesgosConclusiones} ${cantidadRiesgosConclusiones === 1 ? "riesgo" : "riesgos"}: ${cantidadValoradosConclusiones} ${cantidadValoradosConclusiones === 1 ? "cuenta" : "cuentan"} con valoración completa${riesgosSinValoracion ? ` y ${riesgosSinValoracion === 1 ? "1 riesgo permanece pendiente" : `${riesgosSinValoracion} riesgos permanecen pendientes`} de valoración` : ""}. ${cantidadAltosConclusiones} ${cantidadAltosConclusiones === 1 ? "se clasifica" : "se clasifican"} como ${cantidadAltosConclusiones === 1 ? "alto o crítico" : "altos o críticos"}. Se registran ${hallazgosResumen05.length} ${usaNuevoAnalisisRiesgos05 ? (hallazgosResumen05.length === 1 ? "evidencia fotográfica" : "evidencias fotográficas") : (hallazgosResumen05.length === 1 ? "hallazgo" : "hallazgos")} y ${cantidadTratamientosConclusiones} ${cantidadTratamientosConclusiones === 1 ? "riesgo cuenta" : "riesgos cuentan"} con una medida de tratamiento registrada. El registro de una medida no acredita su ejecución ni su eficacia; estas deben verificarse por separado. Los datos describen el alcance y los registros disponibles, y no constituyen por sí solos una certificación de seguridad ni una valoración global de todas las condiciones del establecimiento.`,
+                {font:"Century Gothic",size:"16",align:"both",after:75,line:245}
+            );
+            cuerpo += titulo("8.1. Prioridad identificada",2);
+            cuerpo += parrafoWord(textoPrioridadConclusiones,{font:"Century Gothic",size:"16",align:"both",after:65,line:240});
+            cuerpo += titulo("8.2. Alcance y limitaciones de la evaluación",2);
+            cuerpo += parrafoWord(textoVulnerabilidadesConclusiones,{font:"Century Gothic",size:"16",align:"both",after:55,line:240});
+            cuerpo += parrafoWord("Las conclusiones se limitan a la información, áreas, elementos y evidencias registrados durante la inspección. Las condiciones no observadas, no verificadas o no incluidas en el alcance requieren evaluación complementaria; la ausencia de un registro no demuestra ausencia de vulnerabilidad o de riesgo.",{font:"Century Gothic",size:"16",align:"both",after:65,line:240});
+            cuerpo += titulo("8.3. Recomendación de gestión",2);
+            cuerpo += parrafoWord("Se recomienda que la administración convierta las medidas de tratamiento registradas en un plan de seguimiento, confirme responsables y fechas previstas, documente el estado de ejecución y conserve soportes verificables. Una medida solo deberá reportarse como implementada después de revisar sus evidencias; su eficacia deberá evaluarse antes de actualizar la valoración del riesgo. Este informe no calcula riesgo residual ni declara medidas cumplidas cuando no existe verificación registrada.",{font:"Century Gothic",size:"16",align:"both",after:90,line:240});
+        }
         cuerpo += parrafoWord("La información antes descrita no implica que todos los riesgos hayan sido identificados o que no existan otros riesgos.", {font:"Century Gothic",size:"16",after:60,line:230});
-        cuerpo += parrafoWord("Las imágenes de referencia son tomadas de GOOGLE MAPS / GOOGLE EARTH / BUSCADOR EN LA RED o fotografías con drones, cámaras o equipos móviles. No representan el estado real del predio.", {font:"Century Gothic",size:"16",after:60,line:230});
+        cuerpo += parrafoWord("Las fotografías identificadas con códigos H corresponden a archivos asociados a las evidencias registradas en esta inspección. Las imágenes externas de referencia —por ejemplo, de Google Maps, Google Earth o buscadores— son ilustrativas y no deben interpretarse como evidencia fotográfica del estado del predio.", {font:"Century Gothic",size:"16",after:60,line:230});
         cuerpo += parrafoWord("Todas las recomendaciones aquí enunciadas deben ser implementadas por personal especializado, y el acatamiento de cualquiera de ellas no implica responsabilidad alguna por parte de COTRASER C.T.A. o sus funcionarios.", {font:"Century Gothic",size:"16",after:60,line:230});
         cuerpo += parrafoWord("Este informe es confidencial y es dirigido exclusivamente a un destinatario, se restringe la copia o publicación a otras personas o entidades.", {font:"Century Gothic",size:"16",bold:true,color:"C00000",after:120,line:230});
 
@@ -16322,7 +16641,7 @@ async function generarWordPlantillaMaestra() {
         // Analista de riesgos + nombre; Director Operativo + nombre.
         // Se elimina la etiqueta anterior "Responsable del cliente".
         // El cambio afecta únicamente a la tabla de responsables del contenido generado.
-        cuerpo+=titulo(esDiagnosticoInicial ? "8. Responsables" : "12. Responsables",1)+tabla4([
+        cuerpo+=titulo(esDiagnosticoInicial ? "8. Responsables" : "9. Responsables",1)+tabla4([
             ["Analista de riesgos",inspeccion.inspector||""],
             ["Director Operativo",inspeccion.director||""]
         ]);
@@ -16690,7 +17009,7 @@ const hallazgos = obtenerRegistrosDeInspeccion(
 );
 
 const hallazgosVariablesPDF = obtenerHallazgosInformeCAM14(hallazgos, false);
-const hallazgosParaInformePDF = [...hallazgosVariablesPDF, ...CAM14_RECOMENDACIONES_PERMANENTES];
+const hallazgosParaInformePDF = [...hallazgosVariablesPDF];
 
 const matriz =
     todasLasMatrices.filter(
@@ -16746,8 +17065,13 @@ console.log(
    CARACTERÍSTICAS SEGÚN SECTOR
 ========================= */
     let caracteristicasInstalacionHTML = "";
-    
-if (inspeccion.sectorInspeccion === "Residencial") {
+
+if (String(inspeccion.caracteristicasInstalacionTexto || "").trim()) {
+    caracteristicasInstalacionHTML = `
+      <h3 style="color:#123b5d;">Características de la instalación</h3>
+      <div style="border:1px solid #999;padding:10px;margin-bottom:20px;white-space:pre-wrap;">${escapar(inspeccion.caracteristicasInstalacionTexto)}</div>
+    `;
+} else if (inspeccion.sectorInspeccion === "Residencial") {
 
     const camposResidenciales = [
         ["Tipo de instalación", inspeccion.tipoInstalacion],
@@ -17526,8 +17850,7 @@ matrizParaInforme.forEach((riesgo, indice) => {
         <tr><th>Instrumento preventivo</th><td>${evaluacionTecnicaDisponiblePDF ? "Análisis técnico de vulnerabilidades asociado" : "Evaluación técnica no vinculada o incompleta"} <span class="nota-resumen">(la valoración del riesgo se consulta en la matriz)</span></td></tr>
         <tr><th>Riesgos registrados en la matriz</th><td>${matrizParaInforme.length}; ${riesgosConNivelResumenPDF} con nivel consignado.</td></tr>
         <tr><th>Riesgos altos o críticos</th><td>${riesgosAltosCriticosResumenPDF} según el nivel escrito en la matriz.</td></tr>
-        <tr><th>Hallazgos documentados</th><td>${hallazgosVariablesPDF.length}; ${hallazgosAltosCriticosResumenPDF} con nivel Alto o Crítico consignado.</td></tr>` +
-        `<tr><th>Recomendaciones permanentes integradas</th><td>${CAM14_RECOMENDACIONES_PERMANENTES.length} apartados de referencia SG-SST y planeación, diferenciados de los hallazgos registrados.</td></tr>`;
+        <tr><th>Hallazgos documentados</th><td>${hallazgosVariablesPDF.length}; ${hallazgosAltosCriticosResumenPDF} con nivel Alto o Crítico consignado.</td></tr>`;
     const filasPrioridadesPDF = matrizParaInforme
         .filter(r => String(r.riesgo || r.peligro || "").trim())
         .slice()
@@ -17539,7 +17862,7 @@ matrizParaInforme.forEach((riesgo, indice) => {
     const resumenEjecutivoHTML = `
         <section class="bloque-pdf resumen-ejecutivo-pdf">
             <h2>Resumen ejecutivo</h2>
-            <p>El análisis preventivo de seguridad de <strong>${escapar(inspeccion.cliente || "la organización")}</strong> corresponde a <strong>${escapar(inspeccion.tipo || "un alcance no registrado")}</strong>. Se resumen los hallazgos registrados y, en un bloque diferenciado, se integran las recomendaciones permanentes de SG-SST y planeación. La priorización debe leerse junto con las evidencias y los niveles consignados; las respuestas del instrumento preventivo no constituyen por sí solas un nivel global de riesgo.</p>
+            <p>El análisis preventivo de seguridad de <strong>${escapar(inspeccion.cliente || "la organización")}</strong> corresponde a <strong>${escapar(inspeccion.tipo || "un alcance no registrado")}</strong>. Se resumen los hallazgos y riesgos documentados durante la inspección. La priorización debe leerse junto con las evidencias y los niveles consignados; las respuestas del instrumento preventivo no constituyen por sí solas un nivel global de riesgo.</p>
             <table class="datos tabla-resumen-ejecutivo"><tbody>${filasResumenPDF}</tbody></table>
             <h3>Riesgos prioritarios y medidas registradas</h3>
             <table class="tabla-resumen-prioridades"><thead><tr><th>Riesgo / hallazgo</th><th>Nivel</th><th>Tratamiento / recomendación</th></tr></thead><tbody>${filasPrioridadesPDF}</tbody></table>
@@ -18880,6 +19203,9 @@ ${caracteristicasInstalacionHTML}
     Sistema CCTV
 </h3>
 
+${String(inspeccion.descripcionCCTVTexto || "").trim() ? `
+<div style="border:1px solid #999;padding:10px;margin-bottom:20px;white-space:pre-wrap;">${escapar(inspeccion.descripcionCCTVTexto)}</div>
+` : `
 <table style="
     width:100%;
     border-collapse:collapse;
@@ -18964,6 +19290,7 @@ ${caracteristicasInstalacionHTML}
     </tr>
 
 </table>
+`}
 </div>
 
 <div class="bloque-pdf inicio-seccion-pdf" style="
@@ -20368,5 +20695,287 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 <script src="./cam-inspecciones-sync-package-v1-8.js"></script>
 <script src="./cam-inspecciones-sync-package-ui-v1-8.js?v=1.12"></script>
 <!-- FIN puerta comercial LAB -->
+
+<style>
+#camAnalisis04Modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:99999;overflow:auto;padding:22px 12px;font-family:Arial,sans-serif}
+#camAnalisis04Modal .cam04-panel{max-width:1100px;margin:20px auto;background:#f8fafc;border-radius:16px;box-shadow:0 20px 60px #0005;overflow:hidden}
+.cam04-head{background:#123b5d;color:white;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.cam04-head h2{margin:0;font-size:22px}.cam04-body{padding:20px}.cam04-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cam04-field{display:flex;flex-direction:column;gap:5px}.cam04-field.full{grid-column:1/-1}.cam04-field label{font-weight:700;color:#334155;font-size:13px}.cam04-field input,.cam04-field select,.cam04-field textarea{padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}.cam04-field textarea{min-height:78px;resize:vertical}.cam04-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.cam04-btn{border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer;background:#0f766e;color:white}.cam04-btn.secondary{background:#475569}.cam04-btn.danger{background:#b91c1c}.cam04-card{background:white;border:1px solid #dbe3ea;border-radius:12px;padding:14px;margin-top:14px}.cam04-table{width:100%;border-collapse:collapse;font-size:13px}.cam04-table th,.cam04-table td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left}.cam04-pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:700}.cam04-heat{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}.cam04-heat span{padding:10px 3px;text-align:center;border-radius:5px;background:#dcfce7;font-size:11px;font-weight:bold}.cam04-heat span:nth-child(n+9):nth-child(-n+17){background:#fef3c7}.cam04-heat span:nth-child(n+18){background:#fee2e2}@media(max-width:650px){.cam04-grid{grid-template-columns:1fr}.cam04-field.full{grid-column:auto}.cam04-body{padding:12px}.cam04-table{font-size:11px}}
+</style>
+<div id="camAnalisis04Modal" role="dialog" aria-modal="true" aria-label="Análisis de riesgos">
+ <div class="cam04-panel">
+  <div class="cam04-head"><div><div style="font-size:11px;opacity:.8;letter-spacing:1px">TECCHNEX · NUEVO MODELO</div><h2>🛡️ Análisis de riesgos</h2><div id="cam04Subtitulo" style="font-size:13px;opacity:.9;margin-top:4px"></div></div><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.cerrar()">✕ Cerrar</button></div>
+  <div class="cam04-body">
+   <div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:12px;color:#155e75;font-size:13px"><b>Modelo nuevo e independiente.</b> Los riesgos se registran desde cero para esta inspección. La lista de vulnerabilidades es un insumo de consulta; no crea riesgos ni asigna valoraciones automáticamente.</div>
+   <div class="cam04-card"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo</h3>
+    <div class="cam04-grid">
+     <div class="cam04-field"><label>Área</label><input id="cam04Area" placeholder="Ej. Cerramiento perimetral"></div>
+     <div class="cam04-field"><label>Elemento / situación</label><input id="cam04Elemento" placeholder="Ej. Puerta peatonal"></div>
+     <div class="cam04-field full"><label>Riesgo identificado</label><input id="cam04Nombre" placeholder="Nombre breve del riesgo"></div>
+     <div class="cam04-field full"><label>Descripción y condición observada</label><textarea id="cam04Descripcion" placeholder="Describa la situación de riesgo identificada..."></textarea></div>
+     <div class="cam04-field"><label>Probabilidad</label><select id="cam04Prob"><option value="">Seleccione</option><option value="1">1 · Rara</option><option value="2">2 · Improbable</option><option value="3">3 · Posible</option><option value="4">4 · Probable</option><option value="5">5 · Casi segura</option></select></div>
+     <div class="cam04-field"><label>Impacto</label><select id="cam04Impacto"><option value="">Seleccione</option><option value="1">1 · Insignificante</option><option value="2">2 · Menor</option><option value="3">3 · Moderado</option><option value="4">4 · Mayor</option><option value="5">5 · Catastrófico</option></select></div>
+     <div class="cam04-field full"><label>Consecuencias posibles</label><textarea id="cam04Consecuencias" placeholder="¿Qué podría suceder si se materializa el riesgo?"></textarea></div>
+     <div class="cam04-field full"><label>Medida de tratamiento recomendada</label><textarea id="cam04Tratamiento" placeholder="Acción preventiva o correctiva propuesta..."></textarea></div>
+     <div class="cam04-field"><label>Responsable</label><input id="cam04Responsable" placeholder="Responsable de la medida"></div>
+     <div class="cam04-field"><label>Fecha prevista</label><input id="cam04Fecha" type="date"></div>
+     <div class="cam04-field full" style="border-top:1px solid #e2e8f0;padding-top:12px"><label>Evidencia fotográfica (opcional)</label><input id="cam04Fotos" type="file" accept="image/*" multiple onchange="CAMAnalisisRiesgos04.prepararDescripciones()"><small style="color:#64748b">Puede seleccionar varias fotografías. Cada una recibirá un número consecutivo de hallazgo dentro de esta inspección.</small></div>
+     <div class="cam04-field full"><label>Descripción individual de cada fotografía</label><small style="color:#64748b">Al seleccionar las imágenes aparecerá un campo independiente para describir lo observado en cada una.</small><div id="cam04DescripcionesFotos" style="display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px"><div style="color:#64748b;font-size:12px">Seleccione una o varias fotografías para describir cada evidencia.</div></div></div>
+    </div>
+    <div id="cam04Valoracion" style="margin-top:10px;font-weight:bold;color:#334155">Seleccione probabilidad e impacto para calcular la valoración.</div>
+    <div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
+   </div>
+   <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#123b5d">Riesgos de esta inspección</h3><span class="cam04-pill" id="cam04Estado">En elaboración</span></div><div id="cam04Lista" style="overflow:auto;margin-top:8px">Aún no hay riesgos registrados.</div><div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardar()">Guardar análisis</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.finalizar()">Finalizar análisis</button></div></div>
+   <div class="cam04-card"><h3 style="margin:0;color:#123b5d">Vista previa · Mapa de calor</h3><div style="font-size:12px;color:#64748b">Representación preliminar de los riesgos registrados en esta inspección.</div><div class="cam04-heat" id="cam04Mapa"></div></div>
+   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-04 LAB · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ let indice=null, lista=[], identidadActiva=null;
+
+ function leerInspecciones(){
+  const valor=JSON.parse(localStorage.getItem('inspecciones')||'[]');
+  if(!Array.isArray(valor)) throw new Error('La lista de inspecciones no tiene un formato válido.');
+  return valor;
+ }
+ function resolverIndiceActivo(){
+  const a=leerInspecciones();
+  if(identidadActiva){
+   const porUuid=a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva);
+   if(porUuid>=0){indice=porUuid;return indice;}
+  }
+  const candidatos=[
+   (typeof indiceInspeccionEditando!=='undefined'?indiceInspeccionEditando:null),
+   localStorage.getItem('indiceInspeccionSeleccionadaInforme')
+  ];
+  for(const candidato of candidatos){
+   if(candidato===null||candidato===undefined||candidato==='') continue;
+   const n=Number(candidato);
+   if(Number.isInteger(n)&&n>=0&&n<a.length){indice=n;identidadActiva=String(a[n]?.idInspeccionInterno||'').trim()||null;return indice;}
+  }
+  throw new Error('No se pudo identificar la inspección activa. Seleccione nuevamente la inspección antes de abrir el análisis.');
+ }
+ function leer(){
+  const a=leerInspecciones();
+  if(identidadActiva){
+   const encontrado=a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva);
+   if(encontrado>=0){indice=encontrado;return a[indice];}
+  }
+  if(Number.isInteger(indice)&&indice>=0&&indice<a.length){
+   const ins=a[indice];
+   if(!identidadActiva) identidadActiva=String(ins?.idInspeccionInterno||'').trim()||null;
+   return ins;
+  }
+  return null;
+ }
+ function guardarLocal(){
+  const a=leerInspecciones();
+  let destino=-1;
+  if(identidadActiva) destino=a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva);
+  if(destino<0&&Number.isInteger(indice)&&indice>=0&&indice<a.length){
+   const uuid=String(a[indice]?.idInspeccionInterno||'').trim();
+   if(!identidadActiva||!uuid||uuid===identidadActiva) destino=indice;
+  }
+  if(destino<0) throw new Error('La inspección activa cambió o ya no existe. El análisis no se guardó para evitar asociarlo a otro cliente.');
+  const anterior=a[destino]?.analisisRiesgos04||{};
+  a[destino].analisisRiesgos04={
+   schema:'TECCHNEX-CAM-ANALISIS-RIESGOS-04-1.0',
+   estado:anterior.estado||'EN_ELABORACION',
+   riesgos:JSON.parse(JSON.stringify(lista)),
+   siguienteHallazgo:Math.max(Number(this._siguienteHallazgo)||1,Number(anterior.siguienteHallazgo)||1),
+   updatedAt:new Date().toISOString(),
+   ...(anterior.finalizedAt?{finalizedAt:anterior.finalizedAt}:{})
+  };
+  localStorage.setItem('inspecciones',JSON.stringify(a));
+  indice=destino;
+ }
+ function score(p,i){let n=p*i;return {n,nivel:n>=15?'Crítico':n>=10?'Alto':n>=5?'Medio':'Bajo'};}
+ function prepararDescripcionesFotos(){
+  const archivos=Array.from($('cam04Fotos').files||[]);
+  const contenedor=$('cam04DescripcionesFotos');
+  if(!archivos.length){
+   contenedor.innerHTML='<div style="color:#64748b;font-size:12px">Seleccione una o varias fotografías para describir cada evidencia.</div>';
+   return;
+  }
+  contenedor.innerHTML=archivos.map((archivo,i)=>{
+   const numero='H-'+String((Number(window.CAMAnalisisRiesgos04?._siguienteHallazgo)||1)+i).padStart(3,'0');
+   const nombre=esc(archivo.name||('Fotografía '+(i+1)));
+   return `<div style="border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc"><label for="cam04DescFoto${i}" style="display:block;font-weight:700;margin-bottom:5px">${numero} · ${nombre}</label><textarea id="cam04DescFoto${i}" data-cam04-desc-foto="${i}" rows="2" placeholder="Describa lo observado específicamente en esta fotografía..." style="width:100%;box-sizing:border-box"></textarea></div>`;
+  }).join('');
+ }
+ function actualizarValor(){let p=+$('cam04Prob').value,i=+$('cam04Impacto').value;$('cam04Valoracion').textContent=p&&i?`Valoración calculada: ${p*i} · ${score(p,i).nivel}`:'Seleccione probabilidad e impacto para calcular la valoración.';}
+ ['cam04Prob','cam04Impacto'].forEach(id=>$(id).addEventListener('change',actualizarValor));
+ function render(){
+  const actual=leer();
+  $('cam04Estado').textContent=(actual?.analisisRiesgos04?.estado||'EN_ELABORACION').replaceAll('_',' ');
+  if(!lista.length){$('cam04Lista').textContent='Aún no hay riesgos registrados.';}
+  else{$('cam04Lista').innerHTML='<table class="cam04-table"><thead><tr><th>ID</th><th>Área</th><th>Riesgo</th><th>P×I</th><th>Nivel</th><th>Evidencias</th><th></th></tr></thead><tbody>'+lista.map((r,i)=>`<tr><td>R-${String(i+1).padStart(3,'0')}</td><td>${esc(r.area)}</td><td>${esc(r.nombre)}</td><td>${r.p*r.i}</td><td><b>${score(r.p,r.i).nivel}</b></td><td>${(r.evidencias||[]).length?((r.evidencias||[]).map((e,j)=>`<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0;padding:3px 0"><img data-cam04-media="${esc(e.mediaId||'')}" alt="${esc(e.numero)}" style="display:none;width:54px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #cbd5e1"><span style="min-width:130px;flex:1"><b>${esc(e.numero)}</b>: ${esc(e.descripcion)}</span><button class="cam04-btn secondary" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.editarEvidencia(${i},${j})">Editar</button></div>`).join('')):'—'}</td><td style="white-space:nowrap"><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.editarRiesgo(${i})">Editar riesgo</button> <button class="cam04-btn danger" onclick="CAMAnalisisRiesgos04.eliminar(${i})">Eliminar</button></td></tr>`).join('')+'</tbody></table>'; cargarMiniaturas();}
+  $('cam04Mapa').innerHTML=Array.from({length:25},(_,k)=>{let p=Math.floor(k/5)+1,i=k%5+1;let count=lista.filter(r=>Number(r.p)===p&&Number(r.i)===i).length;return `<span title="Probabilidad ${p} · Impacto ${i}">${count?count+' riesgo(s)':'·'}</span>`}).join('');
+ }
+ async function cargarMiniaturas(){
+  const imagenes=Array.from(document.querySelectorAll('#cam04Lista img[data-cam04-media]'));
+  for(const img of imagenes){
+   const mediaId=img.getAttribute('data-cam04-media');
+   if(!mediaId) continue;
+   try{
+    const registro=await leerMediaPorId(mediaId);
+    if(!registro?.blob||registro.blob.size<=0) continue;
+    const url=await dataUrlDesdeBlob(registro.blob);
+    if(/^data:image\//i.test(url)){img.src=url;img.style.display='block';}
+   }catch(error){console.warn('No fue posible recuperar la miniatura '+mediaId,error);}
+  }
+ }
+ function esc(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ window.CAMAnalisisRiesgos04={
+  prepararDescripciones:prepararDescripcionesFotos,
+  abrir(){
+   try{
+    resolverIndiceActivo();const ins=leer();if(!ins)throw new Error('No se encontró la inspección seleccionada.');
+    lista=JSON.parse(JSON.stringify(ins.analisisRiesgos04?.riesgos||[]));
+    const mayorNumero=Math.max(0,...lista.flatMap(r=>(r.evidencias||[]).map(e=>parseInt(String(e.numero||'').replace(/\D/g,''),10)||0)));
+    this._siguienteHallazgo=Math.max(Number(ins.analisisRiesgos04?.siguienteHallazgo)||1,mayorNumero+1);
+    $('cam04Subtitulo').textContent=ins.nombrePuesto||ins.puesto||ins.cliente||'Inspección seleccionada';
+    $('camAnalisis04Modal').style.display='block';render();
+   }catch(e){alert(e.message);}
+  },
+  cerrar(){$('camAnalisis04Modal').style.display='none';},
+  limpiar(){['Area','Elemento','Nombre','Descripcion','Prob','Impacto','Consecuencias','Tratamiento','Responsable','Fecha','Fotos'].forEach(x=>{let e=$('cam04'+x);if(e)e.value='';});prepararDescripcionesFotos();actualizarValor();},
+  async agregar(){
+   let p=+$('cam04Prob').value,i=+$('cam04Impacto').value,n=$('cam04Nombre').value.trim();
+   if(!n||!p||!i){alert('Ingrese el nombre del riesgo y seleccione probabilidad e impacto.');return;}
+   const archivos=Array.from($('cam04Fotos').files||[]);
+   const descripcionesEvidencias=archivos.map((archivo,index)=>($('cam04DescFoto'+index)?.value||'').trim());
+   if(archivos.length&&descripcionesEvidencias.some(descripcion=>!descripcion)){
+    alert('Describa individualmente lo observado en cada fotografía antes de agregar el riesgo.');return;
+   }
+   if(archivos.some(f=>!String(f.type||'').startsWith('image/'))){alert('Seleccione únicamente archivos de imagen.');return;}
+   if(!leer()){alert('No se encontró la inspección activa.');return;}
+   let siguienteHallazgo=Math.max(Number(this._siguienteHallazgo)||1,Number(leer()?.analisisRiesgos04?.siguienteHallazgo)||1);
+   const evidencias=[];
+   try{
+    for(const archivo of archivos){
+     const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error('No se pudo leer una fotografía.'));reader.readAsDataURL(archivo);});
+     if(typeof dataUrl!=='string'||!/^data:image\//i.test(dataUrl)) throw new Error('El archivo '+(archivo.name||'seleccionado')+' no produjo una imagen válida.');
+     const numero='H-'+String(siguienteHallazgo).padStart(3,'0');
+     const inspeccionActual=leer();
+     if(!inspeccionActual) throw new Error('La inspección activa dejó de estar disponible.');
+     const ref=await guardarMediaEnBoveda({
+      dataUrl,
+      originalBlob:archivo.slice(0,archivo.size,archivo.type||'application/octet-stream'),
+      originalName:archivo.name||numero,
+      originalType:archivo.type||'application/octet-stream',
+      originalSize:archivo.size,
+      timestamp:new Date().toISOString(),
+      idControl:inspeccionActual.idControl||inspeccionActual.idInspeccionInterno||'',
+      hallazgo:numero,
+      noDeduplicate:true
+     });
+     const mediaId=ref?.mediaId||ref?.id||'';
+     if(!mediaId) throw new Error('IndexedDB no devolvió el identificador de '+numero+'.');
+     const verificacion=await leerMediaPorId(mediaId);
+     if(!verificacion?.blob||!(verificacion.blob instanceof Blob)||verificacion.blob.size<=0) throw new Error('La fotografía '+numero+' no superó la verificación de lectura en IndexedDB.');
+     evidencias.push({id:'evidence-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+siguienteHallazgo),numero,mediaId,descripcion:descripcionesEvidencias[evidencias.length],nombreArchivo:archivo.name||numero,timestamp:verificacion.timestamp||new Date().toISOString(),idControl:inspeccionActual.idControl||inspeccionActual.idInspeccionInterno||''});
+     siguienteHallazgo++;
+    }
+   }catch(error){alert('No se pudieron guardar todas las fotografías en IndexedDB. El riesgo no fue agregado. Detalle: '+error.message);return;}
+   lista.push({id:crypto.randomUUID?crypto.randomUUID():'risk-'+Date.now(),area:$('cam04Area').value.trim(),elemento:$('cam04Elemento').value.trim(),nombre:n,descripcion:$('cam04Descripcion').value.trim(),p,i,consecuencias:$('cam04Consecuencias').value.trim(),tratamiento:$('cam04Tratamiento').value.trim(),responsable:$('cam04Responsable').value.trim(),fecha:$('cam04Fecha').value,evidencias,estado:'PENDIENTE',createdAt:new Date().toISOString()});
+   this._siguienteHallazgo=siguienteHallazgo;
+   try{guardarLocal.call(this);}catch(error){lista.pop();alert('El riesgo no pudo persistirse en la inspección. No cierre el módulo. Detalle: '+error.message);return;}
+   this.limpiar();render();
+  },
+  editarRiesgo(indiceRiesgo){
+   const riesgo=lista[indiceRiesgo];
+   if(!riesgo){alert('No se encontró el riesgo que desea editar.');return;}
+   // Los valores se recogen antes de modificar el objeto para que Cancelar
+   // en cualquier campo no deje una edición parcial.
+   const campos=[
+    ['nombre','Nombre del riesgo'],
+    ['area','Área'],
+    ['elemento','Elemento / situación'],
+    ['descripcion','Descripción de la condición observada'],
+    ['p','Probabilidad (1 a 5)'],
+    ['i','Impacto (1 a 5)'],
+    ['consecuencias','Consecuencias posibles'],
+    ['tratamiento','Medida de tratamiento'],
+    ['responsable','Responsable'],
+    ['fecha','Fecha prevista (AAAA-MM-DD)']
+   ];
+   const cambios={};
+   for(const [clave,etiqueta] of campos){
+    let actual=String(riesgo[clave]??'');
+    if(clave==='fecha' && /^\d{4}-\d{2}-\d{2}$/.test(actual)){
+     const [aaaa,mm,dd]=actual.split('-');
+     actual=`${dd}/${mm}/${aaaa}`;
+    }
+    const respuesta=window.prompt(
+     clave==='fecha' ? 'Editar Fecha prevista (DD/MM/AAAA). Ejemplo: 15/12/2026. Deje vacío si no aplica:' : 'Editar '+etiqueta+':',
+     actual
+    );
+    if(respuesta===null)return;
+    cambios[clave]=respuesta.trim();
+   }
+   if(!cambios.nombre){alert('El nombre del riesgo es obligatorio.');return;}
+   const probabilidad=Number(cambios.p),impacto=Number(cambios.i);
+   if(!Number.isInteger(probabilidad)||probabilidad<1||probabilidad>5||
+      !Number.isInteger(impacto)||impacto<1||impacto>5){
+    alert('Probabilidad e impacto deben ser números enteros entre 1 y 5. No se guardaron los cambios.');return;
+   }
+   // Acepta formato colombiano DD/MM/AAAA y formato ISO AAAA-MM-DD.
+   // Normaliza a ISO para almacenamiento y valida que la fecha exista en calendario.
+   if(cambios.fecha){
+    let anio,mes,dia;
+    let m=cambios.fecha.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if(m){dia=Number(m[1]);mes=Number(m[2]);anio=Number(m[3]);}
+    else{
+     m=cambios.fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+     if(m){anio=Number(m[1]);mes=Number(m[2]);dia=Number(m[3]);}
+    }
+    const fechaValida=Number.isInteger(anio)&&Number.isInteger(mes)&&Number.isInteger(dia)&&
+      anio>=1900&&mes>=1&&mes<=12&&dia>=1&&dia<=new Date(anio,mes,0).getDate();
+    if(!fechaValida){
+     alert('Fecha no válida. Use DD/MM/AAAA, por ejemplo 15/12/2026. No se guardaron los cambios.');return;
+    }
+    cambios.fecha=`${String(anio).padStart(4,'0')}-${String(mes).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+   }
+   const anterior={...riesgo};
+   Object.assign(riesgo,cambios,{p:probabilidad,i:impacto,updatedAt:new Date().toISOString()});
+   try{
+    guardarLocal.call(this);
+    render();
+    alert('Riesgo actualizado. Se conservaron su identificador y todas sus evidencias.');
+   }catch(error){
+    lista[indiceRiesgo]=anterior;
+    alert('No fue posible guardar los cambios del riesgo. '+error.message);
+   }
+  },
+  editarEvidencia(indiceRiesgo,indiceEvidencia){
+   const riesgo=lista[indiceRiesgo];
+   const evidencia=riesgo?.evidencias?.[indiceEvidencia];
+   if(!evidencia){alert('No se encontró la evidencia que desea editar.');return;}
+   const anterior=String(evidencia.descripcion||'');
+   const nueva=window.prompt('Editar descripción de '+String(evidencia.numero||'la evidencia')+':',anterior);
+   if(nueva===null)return;
+   const descripcion=nueva.trim();
+   if(!descripcion){alert('La descripción de la evidencia no puede quedar vacía.');return;}
+   if(descripcion===anterior.trim())return;
+   evidencia.descripcion=descripcion;
+   try{
+    guardarLocal.call(this);
+    render();
+    alert('Descripción de '+String(evidencia.numero||'la evidencia')+' actualizada y guardada.');
+   }catch(error){
+    evidencia.descripcion=anterior;
+    alert('No fue posible guardar la modificación. '+error.message);
+   }
+  },
+  eliminar(i){if(confirm('¿Eliminar este riesgo del análisis de prueba?')){const eliminado=lista.splice(i,1);try{guardarLocal.call(this);render();}catch(e){lista.splice(i,0,...eliminado);alert(e.message);}}},
+  guardar(){try{guardarLocal.call(this);render();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
+  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
+ };
+})();
+</script>
+
 </body>
 </html>
