@@ -3071,7 +3071,7 @@ const shared=[
 '¿Las áreas restringidas están identificadas y su acceso está limitado a personal autorizado?',
 '¿Las salidas y rutas de evacuación permanecen accesibles y sin obstrucciones?',
 '¿Se verifica la identidad y autorización de personas, vehículos, paquetes y elementos que ingresan según el nivel de riesgo?',
-'¿Se controlan llaves, tarjetas, códigos, credenciales y su devolución cuando se retira una autorización?',
+'¿Existe control sobre la asignación, custodia, uso, devolución y desactivación de llaves, tarjetas, códigos y demás credenciales de acceso, incluyendo las entregadas al personal propio, de vigilancia, aseo, mantenimiento y contratistas?',
 '¿Se dispone de un procedimiento para visitantes no anunciados, entregas, contratistas y situaciones excepcionales?']],
 ['Vigilancia y operación',[
 '¿Los procedimientos de vigilancia, rondas y respuesta están documentados?',
@@ -3079,7 +3079,7 @@ const shared=[
 '¿El personal conoce los procedimientos de escalamiento y atención de incidentes?',
 '¿Se revisan incidentes anteriores y se verifican las acciones correctivas?',
 '¿El personal y los usuarios reciben orientación sobre autocuidado, prevención de hurtos, manejo de información y reporte de situaciones sospechosas?',
-'¿Existen pautas para proteger pertenencias, documentos, equipos y activos críticos según el contexto?',
+'¿Existen procedimientos y medidas de protección para las pertenencias personales, documentos, equipos, información y activos críticos, que permitan prevenir pérdidas, hurtos, daños o accesos no autorizados, de acuerdo con las características de la organización?',
 '¿Se promueven prácticas de prevención sin exponer a las personas a confrontaciones o intervenciones inseguras?']],
 ['Seguridad electrónica',[
 '¿Los sistemas de CCTV cubren los accesos, perímetros y demás áreas de interés identificadas en el análisis de riesgos?',
@@ -3123,7 +3123,7 @@ Residencial:[
 '¿La portería controla y verifica la identidad y autorización de ingreso de residentes, visitantes y domiciliarios?',
 '¿Existe un procedimiento para menores extraviados y personas vulnerables?',
 '¿Las piscinas, gimnasios, salones sociales y demás zonas comunes tienen controles de acceso y uso acordes con sus condiciones?',
-'¿Se gestionan parqueaderos, bicicletas y bienes comunes para prevenir hurtos?',
+'¿Existen controles para la identificación, custodia, ingreso, salida y protección de vehículos, bicicletas y demás bienes propios o de terceros que permanecen en las instalaciones?',
 '¿Se valida que los visitantes y domiciliarios se dirijan a la unidad residencial o persona que autorizó su ingreso?',
 '¿Se cuenta con un procedimiento para reportar y atender personas sospechosas, intentos de suplantación o comportamientos inusuales?',
 '¿Existen procedimientos para reportar y atender riñas, amenazas, violencia o alteraciones graves de convivencia?',
@@ -3132,22 +3132,57 @@ Residencial:[
 '¿Las rondas cubren perímetro, parqueaderos y zonas de baja afluencia?',
 '¿Se registran los puntos de ronda y las novedades relevantes?',
 '¿Los cuartos técnicos, cubiertas, depósitos y áreas de mantenimiento están protegidos frente al ingreso de personas no autorizadas?',
-'¿Las bicicletas, depósitos y demás bienes comunes o de uso compartido cuentan con controles de protección y custodia?',
+null /* CAM-TRASLADO-01: espacio reservado para conservar el índice histórico; el criterio ahora está en Seguridad y autocuidado de usuarios. */,
 '¿Se encuentran identificadas las zonas de baja afluencia y los horarios en los que requieren mayor supervisión?',
-'¿Se documentan y analizan los incidentes recurrentes que afectan la seguridad de residentes y bienes comunes?']]
+'¿Se documentan y analizan los incidentes recurrentes que afectan la seguridad de residentes y bienes comunes?']],
+['Seguridad y autocuidado de usuarios',[
+'¿Los usuarios conocen y aplican medidas para proteger sus pertenencias personales y evitar pérdidas o hurtos?',
+'¿Los usuarios evitan compartir llaves, tarjetas, códigos o credenciales de acceso con personas no autorizadas?',
+'¿Los usuarios verifican la identidad y autorización de las personas antes de permitirles el ingreso a espacios privados o restringidos?',
+'¿Se mantienen cerradas y aseguradas puertas, ventanas, depósitos, locales y demás espacios bajo responsabilidad de los usuarios cuando no están en uso?',
+'¿Los usuarios conocen los canales y procedimientos para reportar personas, comportamientos o situaciones que puedan representar riesgos para la seguridad?',
+'¿Las bicicletas, depósitos y demás bienes comunes o de uso compartido cuentan con medidas de protección, control de acceso y condiciones adecuadas de custodia?',
+'¿Se desarrollan actividades de sensibilización para que residentes, empleados, clientes, locatarios y demás usuarios conozcan y apliquen buenas prácticas de seguridad y autocuidado?']]
 ],
 Comercial:[
 ['Operación del mall',['¿Los accesos públicos, entradas de servicio y zonas de carga tienen controles diferenciados?','¿Se evalúan riesgos de hurto, agresión y aglomeraciones en zonas de alta afluencia?','¿Las cajas, manejo de valores, bodegas y locales sensibles tienen controles apropiados?','¿Se gestionan paquetes sospechosos, objetos perdidos y alertas de seguridad?']],
-['Visitantes y locales',['¿Los contratistas y proveedores cuentan con registro y autorización?','¿Las zonas de comidas, entretenimiento y eventos tienen procedimientos de seguridad?','¿Se revisan parqueaderos, pasillos, escaleras y puntos de encuentro?','¿Existe coordinación de emergencias entre administración, locales y vigilancia?']]
+['Visitantes y locales',['¿Los contratistas y proveedores cuentan con registro y autorización?','¿Las zonas de comidas, entretenimiento y eventos tienen procedimientos de seguridad?','¿Se revisan parqueaderos, pasillos, escaleras y puntos de encuentro?','¿Existe coordinación de emergencias entre administración, locales y vigilancia?']],
+['Seguridad y autocuidado de usuarios',[
+'¿Existen controles para la identificación, custodia, ingreso, salida y protección de vehículos, bicicletas y demás bienes propios o de terceros que permanecen en las instalaciones?',
+'¿Los usuarios conocen y aplican medidas para proteger sus pertenencias personales y evitar pérdidas o hurtos?',
+'¿Los usuarios evitan compartir llaves, tarjetas, códigos o credenciales de acceso con personas no autorizadas?',
+'¿Los usuarios verifican la identidad y autorización de las personas antes de permitirles el ingreso a espacios privados o restringidos?',
+'¿Se mantienen cerradas y aseguradas puertas, ventanas, depósitos, locales y demás espacios bajo responsabilidad de los usuarios cuando no están en uso?',
+'¿Los usuarios conocen los canales y procedimientos para reportar personas, comportamientos o situaciones que puedan representar riesgos para la seguridad?',
+'¿Las bicicletas, depósitos y demás bienes comunes o de uso compartido cuentan con medidas de protección, control de acceso y condiciones adecuadas de custodia?',
+'¿Se desarrollan actividades de sensibilización para que residentes, empleados, clientes, locatarios y demás usuarios conozcan y apliquen buenas prácticas de seguridad y autocuidado?']]
 ],
 Educativo:[
 ['Comunidad educativa y control de acceso',['¿Se diferencian y controlan los accesos de estudiantes, familias, visitantes, proveedores y personal?','¿Existe un procedimiento de entrega y retiro de estudiantes autorizado, cuando aplica?','¿Se controlan el ingreso de personas no autorizadas, objetos restringidos y entregas?','¿Se gestionan de forma segura visitantes, contratistas y actividades fuera de la jornada escolar?']],
 ['Protección de estudiantes e instalaciones',['¿Se identifican zonas de supervisión prioritaria, puntos ciegos y áreas de acceso restringido?','¿Existen protocolos para estudiantes extraviados, acoso, violencia, amenazas y reporte de situaciones sospechosas?','¿Los laboratorios, talleres, cocinas, bibliotecas, auditorios y áreas deportivas tienen controles adecuados al uso?','¿Se mantienen rutas de evacuación, puntos de encuentro y planes de atención inclusivos y conocidos?']],
-['Continuidad y entorno educativo',['¿Se coordinan seguridad, directivos, docentes, servicios generales y organismos de respuesta?','¿Se controlan sustancias, herramientas, equipos y materiales peligrosos de laboratorios y talleres?','¿Se evalúan riesgos en transporte escolar, parqueaderos, filas, eventos y horarios de entrada y salida?','¿Se gestionan residuos, productos químicos, agua, saneamiento y condiciones ambientales que puedan afectar a la comunidad?']]
+['Continuidad y entorno educativo',['¿Se coordinan seguridad, directivos, docentes, servicios generales y organismos de respuesta?','¿Se controlan sustancias, herramientas, equipos y materiales peligrosos de laboratorios y talleres?','¿Se evalúan riesgos en transporte escolar, parqueaderos, filas, eventos y horarios de entrada y salida?','¿Se gestionan residuos, productos químicos, agua, saneamiento y condiciones ambientales que puedan afectar a la comunidad?']],
+['Seguridad y autocuidado de usuarios',[
+'¿Existen controles para la identificación, custodia, ingreso, salida y protección de vehículos, bicicletas y demás bienes propios o de terceros que permanecen en las instalaciones?',
+'¿Los usuarios conocen y aplican medidas para proteger sus pertenencias personales y evitar pérdidas o hurtos?',
+'¿Los usuarios evitan compartir llaves, tarjetas, códigos o credenciales de acceso con personas no autorizadas?',
+'¿Los usuarios verifican la identidad y autorización de las personas antes de permitirles el ingreso a espacios privados o restringidos?',
+'¿Se mantienen cerradas y aseguradas puertas, ventanas, depósitos, locales y demás espacios bajo responsabilidad de los usuarios cuando no están en uso?',
+'¿Los usuarios conocen los canales y procedimientos para reportar personas, comportamientos o situaciones que puedan representar riesgos para la seguridad?',
+'¿Las bicicletas, depósitos y demás bienes comunes o de uso compartido cuentan con medidas de protección, control de acceso y condiciones adecuadas de custodia?',
+'¿Se desarrollan actividades de sensibilización para que residentes, empleados, clientes, locatarios y demás usuarios conozcan y apliquen buenas prácticas de seguridad y autocuidado?']]
 ],
 Industrial:[
 ['Protección industrial',['¿Los portones y accesos de vehículos tienen validación y registro de ingreso?','¿Las bodegas e inventarios cuentan con controles de acceso y trazabilidad?','¿Las áreas de producción, cuartos técnicos y maquinaria están restringidas según su función?','¿Se controlan llaves, herramientas críticas y activos de alto valor?']],
-['Amenazas y continuidad industrial',['¿Se evalúan sabotaje, intrusión, robo interno y amenazas a la continuidad?','¿Las áreas con sustancias peligrosas tienen controles de acceso y respuesta?','¿Se coordinan seguridad física, SST, mantenimiento y respuesta a emergencias?','¿Existen procedimientos para fallas eléctricas, incendio, derrames o interrupción operativa?']]
+['Amenazas y continuidad industrial',['¿Se evalúan sabotaje, intrusión, robo interno y amenazas a la continuidad?','¿Las áreas con sustancias peligrosas tienen controles de acceso y respuesta?','¿Se coordinan seguridad física, SST, mantenimiento y respuesta a emergencias?','¿Existen procedimientos para fallas eléctricas, incendio, derrames o interrupción operativa?']],
+['Seguridad y autocuidado de usuarios',[
+'¿Existen controles para la identificación, custodia, ingreso, salida y protección de vehículos, bicicletas y demás bienes propios o de terceros que permanecen en las instalaciones?',
+'¿Los usuarios conocen y aplican medidas para proteger sus pertenencias personales y evitar pérdidas o hurtos?',
+'¿Los usuarios evitan compartir llaves, tarjetas, códigos o credenciales de acceso con personas no autorizadas?',
+'¿Los usuarios verifican la identidad y autorización de las personas antes de permitirles el ingreso a espacios privados o restringidos?',
+'¿Se mantienen cerradas y aseguradas puertas, ventanas, depósitos, locales y demás espacios bajo responsabilidad de los usuarios cuando no están en uso?',
+'¿Los usuarios conocen los canales y procedimientos para reportar personas, comportamientos o situaciones que puedan representar riesgos para la seguridad?',
+'¿Las bicicletas, depósitos y demás bienes comunes o de uso compartido cuentan con medidas de protección, control de acceso y condiciones adecuadas de custodia?',
+'¿Se desarrollan actividades de sensibilización para que residentes, empleados, clientes, locatarios y demás usuarios conozcan y apliquen buenas prácticas de seguridad y autocuidado?']]
 ]};
 let state={id:null,answers:{},notes:{},responsibles:{}};
 const RESPONSABLES_GESTION_CATALOGO=["Administrador de la copropiedad","Gerente / Dirección","Empresa de vigilancia","Proveedor / mantenimiento especializado","Otro"];
@@ -3244,10 +3279,15 @@ function vulnObsEdit(id){
 function vulnObsDelete(id){if(!confirm('¿Eliminar esta observación de la biblioteca? Las observaciones ya guardadas en evaluaciones anteriores se conservarán.'))return;vulnObsWriteLibrary(vulnObsReadLibrary().filter(x=>x.id!==id));vulnObsRenderLibrary();allSections().forEach((g,gi)=>g[1].forEach((q,qi)=>vulnObsRefreshSelect(gi+'-'+qi)))}
 function render(){
  const old=allSections(),host=$('camVulnPreguntas');host.innerHTML='';
- old.forEach((g,gi)=>{const details=document.createElement('details');details.className='cam-v-section';details.open=gi===0;
- const sum=document.createElement('summary');sum.textContent=g[0]+' · '+g[1].filter((_,ii)=>state.answers[gi+'-'+ii]).length+'/'+g[1].length+' respondidos';details.appendChild(sum);
- g[1].forEach((q,ii)=>{const key=gi+'-'+ii,item=document.createElement('div');item.className='cam-v-item';
- item.innerHTML='<div class="cam-v-item-title">'+(gi+1)+'.'+(ii+1)+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 5px;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1;min-width:220px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"><option value="">Biblioteca de esta pregunta (0)</option></select><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:8px 10px;">Guardar observación en biblioteca</button></div><textarea rows="2" data-note="'+key+'" placeholder="Observación, ubicación o evidencia (opcional)">'+esc(state.notes[key]||'')+'</textarea>';
+ let orden=old.map((g,gi)=>({g,gi}));
+ const idxAutocuidado=orden.findIndex(x=>x.g[0]==='Seguridad y autocuidado de usuarios');
+ const idxRondas=orden.findIndex(x=>x.g[0]==='Rondas y áreas comunes');
+ if(idxAutocuidado>=0&&idxRondas>=0&&idxAutocuidado>idxRondas){const item=orden.splice(idxAutocuidado,1)[0];orden.splice(idxRondas,0,item)}
+ orden.forEach(({g,gi},visualIndex)=>{const preguntasVisibles=g[1].filter(Boolean);if(!preguntasVisibles.length)return;const details=document.createElement('details');details.className='cam-v-section';details.open=visualIndex===0;
+ const sum=document.createElement('summary');sum.textContent=g[0]+' · '+g[1].filter((q,ii)=>!!q&&!!state.answers[gi+'-'+ii]).length+'/'+preguntasVisibles.length+' respondidos';details.appendChild(sum);
+ let numeroPreguntaVisible=0;
+ g[1].forEach((q,ii)=>{if(!q)return;numeroPreguntaVisible++;const key=gi+'-'+ii,item=document.createElement('div');item.className='cam-v-item';
+ item.innerHTML='<div class="cam-v-item-title">'+(visualIndex+1)+'.'+numeroPreguntaVisible+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 5px;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1;min-width:220px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"><option value="">Biblioteca de esta pregunta (0)</option></select><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:8px 10px;">Guardar observación en biblioteca</button></div><textarea rows="2" data-note="'+key+'" placeholder="Observación, ubicación o evidencia (opcional)">'+esc(state.notes[key]||'')+'</textarea>';
  item.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{state.answers[key]=r.value;actualizarGuiaObservacion(item,key);updateSummary();persistCurrent(false)}));
  item.querySelector('textarea').addEventListener('input',e=>{state.notes[key]=e.target.value;actualizarGuiaObservacion(item,key);updateSummary();persistCurrent(false)});
  vulnObsRefreshSelect(key);
@@ -3264,9 +3304,9 @@ function render(){
  host.appendChild(details)});
  updateSummary()
 }
-function data(){return {schema:'TECCHNEX-VULNERABILIDADES-1',id:state.id||('VUL-'+Date.now()),actualizado:new Date().toISOString(),...readMeta(),respuestas:state.answers,observacionesPorPregunta:state.notes,responsablesGestion:state.responsibles}}
+function data(){return {schema:'TECCHNEX-VULNERABILIDADES-1',versionCatalogo:'CAM-CHECKLIST-05',id:state.id||('VUL-'+Date.now()),actualizado:new Date().toISOString(),...readMeta(),respuestas:state.answers,observacionesPorPregunta:state.notes,responsablesGestion:state.responsibles,respuestasArchivadas:state.archivedAnswers||{},observacionesArchivadas:state.archivedNotes||{},responsablesArchivados:state.archivedResponsibles||{}}}
 function updateSummary(){
- const vals=Object.values(state.answers),secciones=allSections(),total=secciones.reduce((n,g)=>n+g[1].length,0),reviewed=vals.length;
+ const secciones=allSections(),clavesActivas=new Set();secciones.forEach((g,gi)=>g[1].forEach((q,qi)=>{if(q)clavesActivas.add(gi+'-'+qi)}));const vals=[...clavesActivas].map(k=>state.answers[k]).filter(Boolean),total=clavesActivas.size,reviewed=vals.length;
  const nc=vals.filter(v=>v==='NC').length,partial=vals.filter(v=>v==='P').length,cumple=vals.filter(v=>v==='C').length,noAplica=vals.filter(v=>v==='NA').length,noVerificado=vals.filter(v=>v==='NV').length;
  const aplicables=Math.max(0,total-noAplica);
  const respondidasValidas=cumple+partial+nc;
@@ -3345,7 +3385,10 @@ function persistCurrent(showMessage){
   return false;
  }
 }
-function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
+function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});const answers={...(d.respuestas||{})},notes={...(d.observacionesPorPregunta||{})},archived={...(d.respuestasArchivadas||{})},archivedNotes={...(d.observacionesArchivadas||{})},archivedResp={...(d.responsablesArchivados||{})};
+ // CAM-CHECKLIST-MIG-01: respuestas de criterios retirados se conservan en archivo histórico, no se transfieren a preguntas nuevas.
+ if(String(d.sector||'')==='Residencial'){for(const k of ['6-3','7-3']){if(Object.prototype.hasOwnProperty.call(answers,k)){archived[k]=answers[k];delete answers[k]}if(Object.prototype.hasOwnProperty.call(notes,k)){archivedNotes[k]=notes[k];delete notes[k]}if(Object.prototype.hasOwnProperty.call(responsables,k)){archivedResp[k]=responsables[k];delete responsables[k]}}}
+ state={id:d.id||null,answers,notes,responsibles:responsables,archivedAnswers:archived,archivedNotes,archivedResponsibles:archivedResp};loadMeta(d)}else{state={id:null,answers:{},notes:{},responsibles:{},archivedAnswers:{},archivedNotes:{},archivedResponsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
 function abrir(){
  $('camVulnOverlay').style.display='block';
  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -3393,7 +3436,7 @@ function cerrar(){persistCurrent(false);$('camVulnOverlay').style.display='none'
 function guardar(){const pendientes=Object.entries(state.answers).filter(([key,valor])=>(valor==='NC'||valor==='P')&&!normalizarResponsables(state.responsibles[key]).length).map(([key])=>key);if(pendientes.length){const primero=pendientes[0].split('-').map(Number);const secciones=allSections();const pregunta=secciones[primero[0]]&&secciones[primero[0]][1][primero[1]];const item=Array.from(document.querySelectorAll('#camVulnPreguntas .cam-v-item')).find(el=>el.querySelector('[data-responsible="'+pendientes[0]+'"]'));if(item){item.scrollIntoView({behavior:'smooth',block:'center'});item.querySelector('input[type=checkbox][data-responsible]').focus();} $('camVulnMensaje').textContent='No se puede completar el guardado: seleccione uno o varios Responsables de la gestión para cada pregunta marcada Parcial o No cumple. Pendientes: '+pendientes.length+(pregunta?' · Primera pregunta: '+pregunta:'')+'.';return;}if(persistCurrent(true)){updateSummary();TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR('camVulnOverlay')}}
 function nueva(){if(!confirm('¿Crear una nueva evaluación? La evaluación actual se guardará antes de iniciar otra.'))return;persistCurrent(false);state={id:null,answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)});$('camVulnMensaje').textContent='Nueva evaluación. Las respuestas se guardarán automáticamente.';render()}
 function exportarJSON(){const d=data(),blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TECCHNEX_Vulnerabilidades_'+(d.sector||'sector')+'_'+(d.fecha||'sin-fecha')+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
-function exportarTexto(){const d=data(),sections=allSections();let out='TECCHNEX — ANÁLISIS DE VULNERABILIDADES\nSector: '+d.sector+'\nEstablecimiento: '+d.lugar+'\nCiudad: '+d.ciudad+'\nAnalista de Riesgos: '+d.inspector+'\nFecha: '+d.fecha+'\nJornada: '+d.jornada+'\n\n';sections.forEach((g,gi)=>{out+=g[0]+'\n';g[1].forEach((q,ii)=>{const k=gi+'-'+ii;out+=(gi+1)+'.'+(ii+1)+' '+q+'\nEstado: '+(state.answers[k]||'Pendiente')+'\nResponsables de la gestión: '+(textoResponsables(state.responsibles[k])||'No asignado')+'\nObservación: '+(state.notes[k]||'—')+'\n'})});out+='Observaciones generales: '+d.observaciones;const blob=new Blob([out],{type:'text/plain;charset=utf-8'});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(()=>$('camVulnMensaje').textContent='Resumen copiado.').catch(()=>downloadText(out))}else downloadText(out);function downloadText(t){const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='TECCHNEX_Resumen_Vulnerabilidades.txt';a.click();URL.revokeObjectURL(u)}}
+function exportarTexto(){const d=data(),sections=allSections();let out='TECCHNEX — ANÁLISIS DE VULNERABILIDADES\nSector: '+d.sector+'\nEstablecimiento: '+d.lugar+'\nCiudad: '+d.ciudad+'\nAnalista de Riesgos: '+d.inspector+'\nFecha: '+d.fecha+'\nJornada: '+d.jornada+'\n\n';let orden=sections.map((g,gi)=>({g,gi}));const ia=orden.findIndex(x=>x.g[0]==='Seguridad y autocuidado de usuarios'),ir=orden.findIndex(x=>x.g[0]==='Rondas y áreas comunes');if(ia>=0&&ir>=0&&ia>ir){const item=orden.splice(ia,1)[0];orden.splice(ir,0,item)}orden.forEach(({g,gi},visualIndex)=>{out+=g[0]+'\n';let numeroPreguntaVisible=0;g[1].forEach((q,ii)=>{if(!q)return;numeroPreguntaVisible++;const k=gi+'-'+ii;out+=(visualIndex+1)+'.'+numeroPreguntaVisible+' '+q+'\nEstado: '+(state.answers[k]||'Pendiente')+'\nResponsables de la gestión: '+(textoResponsables(state.responsibles[k])||'No asignado')+'\nObservación: '+(state.notes[k]||'—')+'\n'})});out+='Observaciones generales: '+d.observaciones;const blob=new Blob([out],{type:'text/plain;charset=utf-8'});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(()=>$('camVulnMensaje').textContent='Resumen copiado.').catch(()=>downloadText(out))}else downloadText(out);function downloadText(t){const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='TECCHNEX_Resumen_Vulnerabilidades.txt';a.click();URL.revokeObjectURL(u)}}
 $('camVulnSector').addEventListener('change',()=>{const meta=readMeta();const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=d?'Evaluación recuperada para el cliente y la última inspección seleccionada.':'Sector actualizado. No se reutilizarán respuestas de una visita anterior.'});
 $('camVulnInspeccion').addEventListener('change',()=>{const meta=readMeta();if(!meta.inspeccionSyncId){loadRecord(null);render();$('camVulnMensaje').textContent='La inspección seleccionada no tiene UUID interno. Debe regularizarse su identidad antes de guardar una evaluación.';return}const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=d?'Evaluación recuperada para esta inspección.':'Inspección seleccionada. Puede iniciar su evaluación sin mezclar otras visitas.'});
 ['camVulnCiudad','camVulnInspector','camVulnFecha','camVulnJornada','camVulnObservaciones'].forEach(id=>{const el=$(id);el.addEventListener('change',()=>persistCurrent(false));el.addEventListener('input',()=>persistCurrent(false))});
