@@ -3284,7 +3284,7 @@ function render(){
  const idxRondas=orden.findIndex(x=>x.g[0]==='Rondas y áreas comunes');
  if(idxAutocuidado>=0&&idxRondas>=0&&idxAutocuidado>idxRondas){const item=orden.splice(idxAutocuidado,1)[0];orden.splice(idxRondas,0,item)}
  orden.forEach(({g,gi},visualIndex)=>{const preguntasVisibles=g[1].filter(Boolean);if(!preguntasVisibles.length)return;const details=document.createElement('details');details.className='cam-v-section';details.open=visualIndex===0;
- const sum=document.createElement('summary');sum.textContent=g[0]+' · '+g[1].filter((q,ii)=>!!q&&!!state.answers[gi+'-'+ii]).length+'/'+preguntasVisibles.length+' respondidos';details.appendChild(sum);
+ const sum=document.createElement('summary');sum.dataset.sectionCount=String(gi);sum.textContent=g[0]+' · '+g[1].filter((q,ii)=>!!q&&!!state.answers[gi+'-'+ii]).length+'/'+preguntasVisibles.length+' respondidos';details.appendChild(sum);
  let numeroPreguntaVisible=0;
  g[1].forEach((q,ii)=>{if(!q)return;numeroPreguntaVisible++;const key=gi+'-'+ii,item=document.createElement('div');item.className='cam-v-item';
  item.innerHTML='<div class="cam-v-item-title">'+(visualIndex+1)+'.'+numeroPreguntaVisible+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 5px;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1;min-width:220px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"><option value="">Biblioteca de esta pregunta (0)</option></select><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:8px 10px;">Guardar observación en biblioteca</button></div><textarea rows="2" data-note="'+key+'" placeholder="Observación, ubicación o evidencia (opcional)">'+esc(state.notes[key]||'')+'</textarea>';
@@ -3306,7 +3306,17 @@ function render(){
 }
 function data(){return {schema:'TECCHNEX-VULNERABILIDADES-1',versionCatalogo:'CAM-CHECKLIST-05',id:state.id||('VUL-'+Date.now()),actualizado:new Date().toISOString(),...readMeta(),respuestas:state.answers,observacionesPorPregunta:state.notes,responsablesGestion:state.responsibles,respuestasArchivadas:state.archivedAnswers||{},observacionesArchivadas:state.archivedNotes||{},responsablesArchivados:state.archivedResponsibles||{}}}
 function updateSummary(){
- const secciones=allSections(),clavesActivas=new Set();secciones.forEach((g,gi)=>g[1].forEach((q,qi)=>{if(q)clavesActivas.add(gi+'-'+qi)}));const vals=[...clavesActivas].map(k=>state.answers[k]).filter(Boolean),total=clavesActivas.size,reviewed=vals.length;
+ const secciones=allSections();
+ // CAM-CHECKLIST-05-V4: actualizar en tiempo real los contadores de cada categoría.
+ document.querySelectorAll('#camVulnPreguntas summary[data-section-count]').forEach(sum=>{
+  const gi=Number(sum.dataset.sectionCount);
+  const grupo=secciones[gi];
+  if(!grupo)return;
+  const totalGrupo=grupo[1].filter(Boolean).length;
+  const respondidasGrupo=grupo[1].reduce((n,q,qi)=>n+(q&&state.answers[gi+'-'+qi]?1:0),0);
+  sum.textContent=grupo[0]+' · '+respondidasGrupo+'/'+totalGrupo+' respondidos';
+ });
+ const clavesActivas=new Set();secciones.forEach((g,gi)=>g[1].forEach((q,qi)=>{if(q)clavesActivas.add(gi+'-'+qi)}));const vals=[...clavesActivas].map(k=>state.answers[k]).filter(Boolean),total=clavesActivas.size,reviewed=vals.length;
  const nc=vals.filter(v=>v==='NC').length,partial=vals.filter(v=>v==='P').length,cumple=vals.filter(v=>v==='C').length,noAplica=vals.filter(v=>v==='NA').length,noVerificado=vals.filter(v=>v==='NV').length;
  const aplicables=Math.max(0,total-noAplica);
  const respondidasValidas=cumple+partial+nc;
