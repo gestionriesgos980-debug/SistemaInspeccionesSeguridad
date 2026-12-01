@@ -15762,6 +15762,9 @@ async function generarWordPlantillaMaestra() {
             const respuestas = evaluacionVulnerabilidadesResumen.respuestas || {};
             let total = 0, C = 0, P = 0, NC = 0, NA = 0, NV = 0;
             secciones.forEach((grupo, gi) => (grupo[1] || []).forEach((pregunta, qi) => {
+                // CAM-INFORME-RESUMEN-01: los null reservados conservan índices históricos,
+                // pero no son preguntas y no participan en totales ni porcentajes.
+                if (!pregunta) return;
                 total++;
                 const valor = respuestas[gi + "-" + qi] || "";
                 if (valor === "C") C++;
@@ -16133,6 +16136,8 @@ async function generarWordPlantillaMaestra() {
             const filasEv = [];
             let totalEv = 0, ncEv = 0, parcialEv = 0, pendientesEv = 0;
             todosEv.forEach((grupo, gi) => grupo[1].forEach((pregunta, ii) => {
+                // CAM-INFORME-RESUMEN-01: omitir espacios reservados sin cambiar el índice ii.
+                if (!pregunta) return;
                 const clave = gi + "-" + ii;
                 const estado = respuestasEv[clave] || "";
                 const nota = String(notasEv[clave] || "");
@@ -16160,8 +16165,10 @@ async function generarWordPlantillaMaestra() {
             // No asigna niveles de riesgo ni modifica la evaluación almacenada.
             const metricasPorAreaEv = todosEv.map((grupo, gi) => {
                 let C = 0, P = 0, NC = 0, NV = 0, NA = 0, pendientes = 0;
-                const totalPreguntas = (grupo[1] || []).length;
+                const totalPreguntas = (grupo[1] || []).filter(Boolean).length;
                 (grupo[1] || []).forEach((pregunta, ii) => {
+                    // Los índices originales se mantienen para recuperar la respuesta correcta.
+                    if (!pregunta) return;
                     const valor = respuestasEv[gi + "-" + ii] || "";
                     if (valor === "C") C++;
                     else if (valor === "P") P++;
@@ -16281,7 +16288,7 @@ async function generarWordPlantillaMaestra() {
                 + parrafoWord(`Analista de Riesgos: ${ev.inspector || inspeccion.inspector || "No consignado"}.`,{font:"Century Gothic",size:"17",after:70,line:250})
                 + parrafoWord(`Se registraron ${totalEv-pendientesEv} respuestas de ${totalEv}; ${ncEv} condiciones No cumple y ${parcialEv} condiciones Parcial; ${pendientesEv} preguntas permanecen pendientes. Estos conteos describen respuestas y no representan por sí solos un nivel de riesgo.`,{font:"Century Gothic",size:"17",after:45,line:250})
                 + parrafoWord(`Cumplimiento observado: ${metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "No calculable (sin respuestas verificables)" : metricasVulnerabilidadesResumen.porcentajeCumplimiento + "%"}. Fórmula: Cumple / (Cumple + Parcial + No cumple). Conteo utilizado: Cumple ${metricasVulnerabilidadesResumen.C}, Parcial ${metricasVulnerabilidadesResumen.P}, No cumple ${metricasVulnerabilidadesResumen.NC}. No aplica, No verificado y preguntas pendientes se excluyen de este porcentaje.`,{font:"Century Gothic",size:"17",after:35,line:250})
-                + parrafoWord(`Cobertura de evaluación: ${(() => { const total = todosEv.reduce((n,g)=>n+g[1].length,0); const estados = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>["C","P","NC","NV","NA"].includes(respuestasEv[gi+"-"+ii]||"")).length,0); const na = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>(respuestasEv[gi+"-"+ii]||"")==="NA").length,0); const aplicables=Math.max(0,total-na); return aplicables ? Math.round((estados-na)/aplicables*100)+"%" : "No calculable"; })()}. Se excluye No aplica del denominador; No verificado cuenta como respuesta para cobertura, pero no como cumplimiento.`,{font:"Century Gothic",size:"17",after:45,line:250})
+                + parrafoWord(`Cobertura de evaluación: ${(() => { const total = todosEv.reduce((n,g)=>n+g[1].filter(Boolean).length,0); const estados = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>!!q&&["C","P","NC","NV","NA"].includes(respuestasEv[gi+"-"+ii]||"")).length,0); const na = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>!!q&&(respuestasEv[gi+"-"+ii]||"")==="NA").length,0); const aplicables=Math.max(0,total-na); return aplicables ? Math.round((estados-na)/aplicables*100)+"%" : "No calculable"; })()}. Se excluye No aplica del denominador; No verificado cuenta como respuesta para cobertura, pero no como cumplimiento.`,{font:"Century Gothic",size:"17",after:45,line:250})
                 + titulo("Resumen visual por áreas evaluadas",2)
                 + parrafoWord("El siguiente panel permite comparar la distribución de respuestas y los indicadores de cumplimiento y cobertura por área. Sus porcentajes describen la lista de chequeo y no sustituyen la valoración de riesgos.",{font:"Century Gothic",size:"15",after:35,line:230})
                 + (dashboardAreasImagenWord ? tablaContenedoraImagenAlineadaWord(dashboardAreasImagenWord) : parrafoWord("El resumen visual no estuvo disponible en esta generación. Revise la evaluación y vuelva a generar el informe.",{font:"Century Gothic",size:"15",color:"666666",after:45,line:230}))
