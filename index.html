@@ -20871,23 +20871,29 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   {titulo:'¿Qué condición o vulnerabilidad encontró?',ayuda:'Describa lo observado: qué está pasando, dónde y de qué manera puede facilitar un evento. Evite incluir consecuencias en esta respuesta.',campo:'condicion',tipo:'textarea',placeholder:'Ej. La puerta peatonal tiene una altura que facilita que una persona pueda treparla.',opcional:true},
   {titulo:'¿Qué evento podría ocurrir?',ayuda:'Formule el hecho no deseado que podría materializarse aprovechando esa condición. Ejemplo: ingreso no autorizado de una persona.',campo:'evento',tipo:'text',placeholder:'Ej. Ingreso no autorizado a las instalaciones'},
   {titulo:'¿Qué consecuencias podría generar?',ayuda:'Indique efectos posibles para las personas, los bienes y la operación. Incluya solo consecuencias razonables para este escenario.',campo:'consecuencias',tipo:'textarea',placeholder:'Ej. Hurto, confrontación con residentes o lesiones.',opcional:true},
-  {titulo:'Así se construye el escenario de riesgo',ayuda:'La guía une la condición observada, el evento posible y sus consecuencias. Revise la redacción; puede volver atrás para corregir cualquier respuesta.',campo:'escenario',tipo:'scenario'},
+  {titulo:'Así se construye el escenario de riesgo',ayuda:'La guía redacta la relación entre la condición observada y el evento posible. Las consecuencias permanecen en su campo específico para evitar duplicarlas en el informe. Revise la redacción y vuelva atrás si necesita corregir respuestas.',campo:'escenario',tipo:'scenario'},
   {titulo:'¿Qué controles de seguridad existen actualmente?',ayuda:'Registre medidas que ya están implementadas y que podrían prevenir el evento o reducir sus consecuencias. No confunda controles existentes con recomendaciones nuevas.',campo:'controles',tipo:'textarea',placeholder:'Ej. Vigilancia presencial desde portería y cámara orientada al acceso. Si no conoce los controles, indíquelo.',opcional:true},
   {titulo:'¿Hay antecedentes o condiciones de exposición que debamos considerar?',ayuda:'Puede indicar incidentes conocidos, frecuencia de exposición, horarios, facilidad de acceso u otra información verificable. No suponga ni invente antecedentes.',campo:'antecedentes',tipo:'textarea',placeholder:'Ej. La condición permanece durante todo el día. No se conocen incidentes anteriores.',opcional:true},
   {titulo:'¿Qué probabilidad considera que existe?',ayuda:'Seleccione según la posibilidad de ocurrencia y la información disponible. La guía orienta, pero la decisión final corresponde al analista. Si no puede determinarla, déjela pendiente para revisarla en modo avanzado.',campo:'prob',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Rara'],['2','2 · Improbable'],['3','3 · Posible'],['4','4 · Probable'],['5','5 · Casi segura']]},
   {titulo:'¿Qué impacto tendría la materialización?',ayuda:'Valore la magnitud de las consecuencias posibles. No confunda impacto con probabilidad. Si no cuenta con elementos para decidir, déjelo pendiente para revisarlo en modo avanzado.',campo:'impacto',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Insignificante'],['2','2 · Menor'],['3','3 · Moderado'],['4','4 · Mayor'],['5','5 · Catastrófico']]},
   {titulo:'¿Qué medida recomienda?',ayuda:'Proponga una acción concreta que reduzca la posibilidad del evento o limite sus consecuencias. La recomendación debe responder a la condición identificada y a los controles que hacen falta.',campo:'tratamiento',tipo:'textarea',placeholder:'Ej. Adecuar la altura y protección del acceso, y verificar periódicamente su estado.',opcional:true}
  ];
+ function limpiarPuntoFinal(texto){
+  return String(texto||'').trim().replace(/[.\s;:,]+$/,'');
+ }
+ function iniciarMinuscula(texto){
+  const t=limpiarPuntoFinal(texto);
+  return t ? t.charAt(0).toLowerCase()+t.slice(1) : '';
+ }
  function escenario(){
-  const condicion=(respuestas.condicion||'').trim();
-  const evento=(respuestas.evento||'').trim();
-  const consecuencias=(respuestas.consecuencias||'').trim();
-  let texto='';
-  if(condicion) texto+='Debido a '+condicion.charAt(0).toLowerCase()+condicion.slice(1);
-  else texto+='Ante la condición identificada en '+(respuestas.elemento||'el área inspeccionada');
-  if(evento) texto+=', podría ocurrir '+evento.charAt(0).toLowerCase()+evento.slice(1);
-  if(consecuencias) texto+=', lo que podría generar '+consecuencias.charAt(0).toLowerCase()+consecuencias.slice(1);
-  return texto?texto.replace(/[. ]+$/,'')+'.':'Complete la condición, el evento y las consecuencias para construir el escenario.';
+  const condicion=limpiarPuntoFinal(respuestas.condicion||'');
+  const evento=limpiarPuntoFinal(respuestas.evento||'');
+  if(!condicion&&!evento)return 'Complete la condición observada y el evento posible para construir el escenario.';
+  if(condicion&&evento){
+   return 'La condición observada —'+condicion+'— podría facilitar la ocurrencia del siguiente evento: '+iniciarMinuscula(evento)+'.';
+  }
+  if(condicion)return 'La condición observada —'+condicion+'— puede representar una vulnerabilidad que requiere análisis para determinar qué evento podría facilitarse.';
+  return 'El evento posible identificado es: '+evento+'. Se requiere completar la condición observada para contextualizar el escenario.';
  }
  function pintar(){
   const p=pasos[indice]; if(!p)return;
@@ -20932,7 +20938,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   if($('cam04Descripcion')) $('cam04Descripcion').value=partes.join('\n\n');
  }
  window.CAM04Asistente={
-  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';let aviso=$('cam04ModoAvanzadoAviso');if(!aviso){aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';tarjeta()?.prepend(aviso);}aviso.textContent='Revise el escenario y los datos transferidos. Confirme probabilidad e impacto, complete responsable y seguimiento, asocie fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';}},
+  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';let aviso=$('cam04ModoAvanzadoAviso');if(!aviso){aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';tarjeta()?.prepend(aviso);}aviso.textContent='Revise el escenario y los datos transferidos. Las consecuencias se conservan en su campo independiente para evitar repeticiones. Confirme probabilidad e impacto, complete responsable y seguimiento, asocie fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';}},
   anterior(){guardarRespuesta();if(indice>0){indice--;pintar();}},
   limpiar(){indice=0;respuestas={};pintar();},
   cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';ocultarHistorial();},
