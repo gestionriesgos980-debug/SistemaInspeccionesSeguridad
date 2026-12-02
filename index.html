@@ -5886,33 +5886,43 @@ const TECCHNEX_MEDIA_STORE = "fotos";
 let tecchnexMediaDB = null;
 const tecchnexMediaCache = new Map();
 
-function abrirBovedaMedia() {
-    return new Promise((resolve, reject) => {
-        if (tecchnexMediaDB) {
-            resolve(tecchnexMediaDB);
-            return;
-        }
+function invalidarConexionBovedaMedia(db) {
+    if (!db || tecchnexMediaDB === db) tecchnexMediaDB = null;
+    if (db) { try { db.close(); } catch (_) {} }
+}
 
-        const solicitud = indexedDB.open(TECCHNEX_MEDIA_DB, 1);
+function abrirBovedaMedia(forzarNuevaConexion = false) {
+    return new Promise((resolve, reject) => {
+        if (forzarNuevaConexion && tecchnexMediaDB) {
+            const anterior = tecchnexMediaDB;
+            tecchnexMediaDB = null;
+            try { anterior.close(); } catch (_) {}
+        }
+        if (tecchnexMediaDB) { resolve(tecchnexMediaDB); return; }
+
+        let solicitud;
+        try { solicitud = indexedDB.open(TECCHNEX_MEDIA_DB, 1); }
+        catch (error) { reject(error); return; }
 
         solicitud.onupgradeneeded = function (evento) {
             const db = evento.target.result;
             if (!db.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
-                const store = db.createObjectStore(
-                    TECCHNEX_MEDIA_STORE,
-                    { keyPath: "id" }
-                );
+                const store = db.createObjectStore(TECCHNEX_MEDIA_STORE, { keyPath: "id" });
                 store.createIndex("hashSha256", "hashSha256", { unique: false });
             }
         };
-
         solicitud.onsuccess = function () {
-            tecchnexMediaDB = solicitud.result;
-            resolve(tecchnexMediaDB);
+            const db = solicitud.result;
+            tecchnexMediaDB = db;
+            db.onversionchange = function () { invalidarConexionBovedaMedia(db); };
+            db.onclose = function () { if (tecchnexMediaDB === db) tecchnexMediaDB = null; };
+            resolve(db);
         };
-
         solicitud.onerror = function () {
             reject(solicitud.error || new Error("No fue posible abrir IndexedDB."));
+        };
+        solicitud.onblocked = function () {
+            reject(new Error("La bóveda fotográfica está bloqueada por otra conexión abierta."));
         };
     });
 }
@@ -5945,13 +5955,28 @@ function dataUrlDesdeBlob(blob) {
     });
 }
 
-function leerMediaPorId(id) {
-    return abrirBovedaMedia().then(db => new Promise((resolve, reject) => {
-        const tx = db.transaction(TECCHNEX_MEDIA_STORE, "readonly");
-        const solicitud = tx.objectStore(TECCHNEX_MEDIA_STORE).get(id);
-        solicitud.onsuccess = () => resolve(solicitud.result || null);
-        solicitud.onerror = () => reject(solicitud.error || new Error("No fue posible leer la fotografía."));
-    }));
+async function leerMediaPorId(id) {
+    let ultimoError = null;
+    // Reintento único con una conexión nueva. Operación estrictamente de lectura.
+    for (let intento = 0; intento < 2; intento++) {
+        let db = null;
+        try {
+            db = await abrirBovedaMedia(intento === 1);
+            return await new Promise((resolve, reject) => {
+                try {
+                    const tx = db.transaction(TECCHNEX_MEDIA_STORE, "readonly");
+                    const solicitud = tx.objectStore(TECCHNEX_MEDIA_STORE).get(id);
+                    solicitud.onsuccess = () => resolve(solicitud.result || null);
+                    solicitud.onerror = () => reject(solicitud.error || new Error("No fue posible leer la fotografía."));
+                    tx.onabort = () => reject(tx.error || new Error("La lectura de la fotografía fue cancelada."));
+                } catch (error) { reject(error); }
+            });
+        } catch (error) {
+            ultimoError = error;
+            if (db) invalidarConexionBovedaMedia(db);
+        }
+    }
+    throw ultimoError || new Error("No fue posible recuperar la fotografía desde IndexedDB.");
 }
 
 async function guardarMediaEnBoveda(foto) {
@@ -20930,7 +20955,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   const actual=leer();
   $('cam04Estado').textContent=(actual?.analisisRiesgos04?.estado||'EN_ELABORACION').replaceAll('_',' ');
   if(!lista.length){$('cam04Lista').textContent='Aún no hay riesgos registrados.';}
-  else{$('cam04Lista').innerHTML='<table class="cam04-table"><thead><tr><th>ID</th><th>Área</th><th>Riesgo</th><th>P×I</th><th>Nivel</th><th>Evidencias</th><th></th></tr></thead><tbody>'+lista.map((r,i)=>`<tr><td>R-${String(i+1).padStart(3,'0')}</td><td>${esc(r.area)}</td><td>${esc(r.nombre)}</td><td>${r.p*r.i}</td><td><b>${score(r.p,r.i).nivel}</b></td><td>${(r.evidencias||[]).length?((r.evidencias||[]).map((e,j)=>`<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0;padding:3px 0"><img data-cam04-media="${esc(e.mediaId||'')}" alt="${esc(e.numero)}" style="display:none;width:54px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #cbd5e1"><span style="min-width:130px;flex:1"><b>${esc(e.numero)}</b>: ${esc(e.descripcion)}</span><button class="cam04-btn secondary" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.editarEvidencia(${i},${j})">Editar</button></div>`).join('')):'—'}</td><td style="white-space:nowrap"><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.editarRiesgo(${i})">Editar riesgo</button> <button class="cam04-btn" style="background:#155e75" onclick="CAMAnalisisRiesgos04.gestionarVulnerabilidades(${i})">Vulnerabilidades / acciones</button> <button class="cam04-btn danger" onclick="CAMAnalisisRiesgos04.eliminar(${i})">Eliminar</button></td></tr>`).join('')+'</tbody></table>'; cargarMiniaturas();}
+  else{$('cam04Lista').innerHTML='<table class="cam04-table"><thead><tr><th>ID</th><th>Área</th><th>Riesgo</th><th>P×I</th><th>Nivel</th><th>Evidencias</th><th></th></tr></thead><tbody>'+lista.map((r,i)=>`<tr><td>R-${String(i+1).padStart(3,'0')}</td><td>${esc(r.area)}</td><td>${esc(r.nombre)}</td><td>${r.p*r.i}</td><td><b>${score(r.p,r.i).nivel}</b></td><td>${(r.evidencias||[]).length?((r.evidencias||[]).map((e,j)=>`<div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:4px 0;padding:3px 0"><img data-cam04-media="${esc(e.mediaId||'')}" alt="${esc(e.numero)}" style="display:none;width:54px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #cbd5e1"><span style="min-width:130px;flex:1"><b>${esc(e.numero)}</b>: ${esc(e.descripcion)}</span>${this._edicionEvidencia&&this._edicionEvidencia.riesgo===i&&this._edicionEvidencia.evidencia===j?`<div style="flex-basis:100%;background:#eef5f9;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-top:6px"><label style="display:block;font-weight:600;margin-bottom:5px">Editar descripción de ${esc(e.numero)}</label><textarea id="cam04EditarEvidenciaTexto" rows="3" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #94a3b8;border-radius:6px">${esc(e.descripcion||'')}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardarEdicionEvidencia()">Guardar cambios</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.cancelarEdicionEvidencia()">Cancelar</button></div></div>`:`<button class="cam04-btn secondary" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.editarEvidencia(${i},${j})">Editar</button>`}<button class="cam04-btn danger" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.eliminarEvidencia(${i},${j})">Eliminar</button></div>`).join('')):'—'}</td><td style="white-space:nowrap"><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.editarRiesgo(${i})">Editar riesgo</button> <button class="cam04-btn" style="background:#155e75" onclick="CAMAnalisisRiesgos04.gestionarVulnerabilidades(${i})">Vulnerabilidades / acciones</button> <button class="cam04-btn danger" onclick="CAMAnalisisRiesgos04.eliminar(${i})">Eliminar</button></td></tr>`).join('')+'</tbody></table>'; cargarMiniaturas();}
   $('cam04Mapa').innerHTML=Array.from({length:25},(_,k)=>{let p=Math.floor(k/5)+1,i=k%5+1;let count=lista.filter(r=>Number(r.p)===p&&Number(r.i)===i).length;return `<span title="Probabilidad ${p} · Impacto ${i}">${count?count+' riesgo(s)':'·'}</span>`}).join('');
  }
  async function cargarMiniaturas(){
@@ -21036,7 +21061,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    prepararDescripcionesFotos();
    const evidencias=Array.isArray(riesgo.evidencias)?riesgo.evidencias:[];
    $('cam04EvidenciasActualesWrap').style.display=evidencias.length?'block':'none';
-   $('cam04EvidenciasActuales').innerHTML=evidencias.map((e,j)=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #dbe3eb;border-radius:8px;padding:8px;background:#f8fafc"><b>${esc(e.numero||'Evidencia')}</b><span style="flex:1;min-width:150px">${esc(e.descripcion||'Sin descripción')}</span><button type="button" class="cam04-btn secondary" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.editarEvidencia(${indiceRiesgo},${j})">Editar descripción</button></div>`).join('');
+   $('cam04EvidenciasActuales').innerHTML=evidencias.map((e,j)=>`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #dbe3eb;border-radius:8px;padding:8px;background:#f8fafc"><b>${esc(e.numero||'Evidencia')}</b><span style="flex:1;min-width:150px">${esc(e.descripcion||'Sin descripción')}</span>${this._edicionEvidencia&&this._edicionEvidencia.riesgo===indiceRiesgo&&this._edicionEvidencia.evidencia===j?`<div style="flex-basis:100%;background:#eef5f9;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-top:6px"><label style="display:block;font-weight:600;margin-bottom:5px">Editar descripción de ${esc(e.numero||'la evidencia')}</label><textarea id="cam04EditarEvidenciaTexto" rows="3" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #94a3b8;border-radius:6px">${esc(e.descripcion||'')}</textarea><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardarEdicionEvidencia()">Guardar cambios</button><button type="button" class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.cancelarEdicionEvidencia()">Cancelar</button></div></div>`:`<button type="button" class="cam04-btn secondary" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.editarEvidencia(${indiceRiesgo},${j})">Editar descripción</button>`}<button type="button" class="cam04-btn danger" style="padding:5px 9px;font-size:11px" onclick="CAMAnalisisRiesgos04.eliminarEvidencia(${indiceRiesgo},${j})">Eliminar</button></div>`).join('');
    $('cam04GuardarBtn').textContent='Guardar cambios del riesgo';
    $('cam04GuardarBtn').setAttribute('onclick','CAMAnalisisRiesgos04.agregar()');
    actualizarValor();
@@ -21044,26 +21069,63 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    formulario?.scrollIntoView({behavior:'smooth',block:'start'});
    $('cam04Nombre')?.focus();
   },
+  eliminarEvidencia(indiceRiesgo,indiceEvidencia){
+   const riesgo=lista[indiceRiesgo];
+   const evidencia=riesgo?.evidencias?.[indiceEvidencia];
+   if(!evidencia){alert('No se encontró la evidencia que desea eliminar.');return;}
+   const descripcion=String(evidencia.numero||'esta evidencia')+' — '+String(evidencia.descripcion||'');
+   if(!confirm(`¿Desea eliminar definitivamente esta evidencia?\\n\\n${descripcion}\\n\\nEsta acción no se puede deshacer.`))return;
+   const evidenciasAnteriores=[...riesgo.evidencias];
+   const vulnerabilidadesAnteriores=(riesgo.vulnerabilidades||[]).map(v=>({...v,evidenciaIds:Array.isArray(v.evidenciaIds)?[...v.evidenciaIds]:[]}));
+   try{
+    const ids=new Set([evidencia.id,evidencia.numero].filter(Boolean));
+    riesgo.evidencias.splice(indiceEvidencia,1);
+    (riesgo.vulnerabilidades||[]).forEach(v=>{
+     v.evidenciaIds=(v.evidenciaIds||[]).filter(id=>!ids.has(id));
+    });
+    guardarLocal.call(this);
+    render();
+    if(indiceEdicionRiesgo===indiceRiesgo)this.editarRiesgo(indiceRiesgo);
+    if(indiceGestionVuln===indiceRiesgo)this.renderVulnerabilidades();
+   }catch(error){
+    riesgo.evidencias=evidenciasAnteriores;
+    riesgo.vulnerabilidades=vulnerabilidadesAnteriores;
+    alert('No fue posible eliminar la evidencia. No se conservaron los cambios. '+error.message);
+   }
+  },
   editarEvidencia(indiceRiesgo,indiceEvidencia){
    const riesgo=lista[indiceRiesgo];
    const evidencia=riesgo?.evidencias?.[indiceEvidencia];
    if(!evidencia){alert('No se encontró la evidencia que desea editar.');return;}
-   const anterior=String(evidencia.descripcion||'');
-   const nueva=window.prompt('Editar descripción de '+String(evidencia.numero||'la evidencia')+':',anterior);
-   if(nueva===null)return;
-   const descripcion=nueva.trim();
-   if(!descripcion){alert('La descripción de la evidencia no puede quedar vacía.');return;}
-   if(descripcion===anterior.trim())return;
+   this._edicionEvidencia={riesgo:indiceRiesgo,evidencia:indiceEvidencia};
+   render();
+   if(indiceEdicionRiesgo===indiceRiesgo)this.editarRiesgo(indiceRiesgo);
+  },
+  guardarEdicionEvidencia(){
+   const ed=this._edicionEvidencia;
+   const riesgo=ed&&lista[ed.riesgo];
+   const evidencia=riesgo?.evidencias?.[ed?.evidencia];
+   const campo=$('cam04EditarEvidenciaTexto');
+   if(!evidencia||!campo){alert('No se encontró la edición de la evidencia.');return;}
+   const descripcion=campo.value.trim();
+   if(!descripcion){alert('La descripción de la evidencia no puede quedar vacía.');campo.focus();return;}
+   const anterior=evidencia.descripcion;
    evidencia.descripcion=descripcion;
    try{
     guardarLocal.call(this);
+    this._edicionEvidencia=null;
     render();
-    if(indiceEdicionRiesgo===indiceRiesgo) this.editarRiesgo(indiceRiesgo);
-    alert('Descripción de '+String(evidencia.numero||'la evidencia')+' actualizada y guardada.');
+    if(indiceEdicionRiesgo===ed.riesgo)this.editarRiesgo(ed.riesgo);
    }catch(error){
     evidencia.descripcion=anterior;
     alert('No fue posible guardar la modificación. '+error.message);
    }
+  },
+  cancelarEdicionEvidencia(){
+   const ed=this._edicionEvidencia;
+   this._edicionEvidencia=null;
+   render();
+   if(ed&&indiceEdicionRiesgo===ed.riesgo)this.editarRiesgo(ed.riesgo);
   },
   gestionarVulnerabilidades(indiceRiesgo){
    const riesgo=lista[indiceRiesgo];if(!riesgo){alert('No se encontró el riesgo seleccionado.');return;}
