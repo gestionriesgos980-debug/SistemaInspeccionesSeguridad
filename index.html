@@ -20863,7 +20863,10 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
  const tarjeta=()=>$('cam04FormularioAvanzado');
  const historial=()=>$('cam04HistorialWrap');
  function ocultarHistorial(){if(historial())historial().style.display='none';}
- function mostrarHistorial(){if(historial())historial().style.display='block';}
+ function mostrarHistorial(){formulario.style.display='none';if(tarjeta())tarjeta().style.display='none';if(historial())historial().style.display='block';}
+ function mostrarInicio(tieneRiesgos){if(tieneRiesgos)mostrarHistorial();else mostrarGuiado();}
+ function mostrarFormularioEdicion(){formulario.style.display='none';ocultarHistorial();if(tarjeta())tarjeta().style.display='block';}
+ function nuevoRiesgo(){if(window.CAMAnalisisRiesgos04)window.CAMAnalisisRiesgos04.limpiar();indice=0;respuestas={};mostrarGuiado();}
  let indice=0, respuestas={};
  const pasos=[
   {titulo:'¿En qué área se encuentra la situación?',ayuda:'Indique el sector general donde observó la condición. Ejemplo: acceso principal, cerramiento perimetral, parqueaderos o cuarto técnico.',campo:'area',tipo:'text',placeholder:'Ej. Cerramiento perimetral'},
@@ -20943,11 +20946,10 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   limpiar(){indice=0;respuestas={};pintar();},
   cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';ocultarHistorial();},
   mostrarGuiado(){formulario.style.display='block';if(tarjeta())tarjeta().style.display='none';ocultarHistorial();pintar();},
-  mostrarHistorial,
+  mostrarHistorial, mostrarInicio, mostrarFormularioEdicion, nuevoRiesgo,
  };
  document.addEventListener('DOMContentLoaded',function(){CAM04Asistente.mostrarGuiado();});
- const modal=$('camAnalisis04Modal');
- if(modal){const observer=new MutationObserver(()=>{if(modal.style.display && modal.style.display!=='none')CAM04Asistente.mostrarGuiado();});observer.observe(modal,{attributes:true,attributeFilter:['style']});}
+ // La vista inicial se decide desde CAMAnalisisRiesgos04.abrir() según los riesgos recuperados.
 })();
 </script>
 
@@ -20976,10 +20978,11 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     <div class="cam04-actions"><button id="cam04GuardarBtn" class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
    </div>
    <div id="cam04HistorialWrap" style="display:none">
+   <div class="cam04-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="color:#123b5d">Historial de riesgos de esta inspección</b><div style="font-size:12px;color:#64748b">Consulte o edite los riesgos registrados, o incorpore uno nuevo.</div></div><button type="button" class="cam04-btn" onclick="CAM04Asistente.nuevoRiesgo()">＋ Construir nuevo riesgo</button></div>
    <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#123b5d">Riesgos de esta inspección</h3><span class="cam04-pill" id="cam04Estado">En elaboración</span></div><div id="cam04Lista" style="overflow:auto;margin-top:8px">Aún no hay riesgos registrados.</div><div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardar()">Guardar análisis</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.finalizar()">Finalizar análisis</button></div></div>
    <div class="cam04-card"><h3 style="margin:0;color:#123b5d">Vista previa · Mapa de calor</h3><div style="font-size:12px;color:#64748b">Representación preliminar de los riesgos registrados en esta inspección.</div><div class="cam04-heat" id="cam04Mapa"></div></div>
    </div>
-   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1 LAB · Vulnerabilidades y acciones específicas · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
+   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1.2 LAB · Guía de construcción de escenarios y gestión de riesgos · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
   </div>
  </div>
 </div>
@@ -21105,7 +21108,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     const mayorNumero=Math.max(0,...lista.flatMap(r=>(r.evidencias||[]).map(e=>parseInt(String(e.numero||'').replace(/\D/g,''),10)||0)));
     this._siguienteHallazgo=Math.max(Number(ins.analisisRiesgos04?.siguienteHallazgo)||1,mayorNumero+1);
     $('cam04Subtitulo').textContent=ins.nombrePuesto||ins.puesto||ins.cliente||'Inspección seleccionada';
-    $('camAnalisis04Modal').style.display='block';render();
+    $('camAnalisis04Modal').style.display='block';render();window.CAM04Asistente?.mostrarInicio(lista.length>0);
    }catch(e){alert(e.message);}
   },
   cerrar(){$('camAnalisis04Modal').style.display='none';},
@@ -21181,6 +21184,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    if(window.CAM04Asistente) window.CAM04Asistente.mostrarHistorial();
   },
   editarRiesgo(indiceRiesgo){
+   window.CAM04Asistente?.mostrarFormularioEdicion();
    const riesgo=lista[indiceRiesgo];
    if(!riesgo){alert('No se encontró el riesgo que desea editar.');return;}
    indiceEdicionRiesgo=indiceRiesgo;
