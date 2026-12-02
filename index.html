@@ -16412,10 +16412,12 @@ async function generarWordPlantillaMaestra() {
             for (const [indiceRiesgo, riesgo] of riesgosNuevo05.entries()) {
                 const idRiesgo = idRiesgoNuevo05(indiceRiesgo);
                 const puntuacion = Number(riesgo.p || 0) * Number(riesgo.i || 0);
-                const tituloRiesgoWord = titulo(`${idRiesgo}. ${riesgo.nombre || "Riesgo identificado"}`, 2);
-                cuerpo += indiceRiesgo > 0
-                    ? tituloRiesgoWord.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>")
-                    : tituloRiesgoWord;
+                // CAM-PRESENTACION-RIESGOS-01:
+                // Los riesgos continúan en el flujo natural del documento.
+                // Se elimina el salto de página obligatorio que dejaba grandes
+                // espacios cuando aún había espacio útil en la página anterior.
+                const tituloRiesgoWord = `<w:p><w:pPr><w:spacing w:before="100" w:after="50" w:line="240" w:lineRule="auto"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="2" w:color="F4C400"/></w:pBdr></w:pPr>${runWord(`${idRiesgo}. ${riesgo.nombre || "Riesgo identificado"}`,{font:"Century Gothic",size:"21",bold:true,color:"111111"})}</w:p>`;
+                cuerpo += tituloRiesgoWord;
                 // CAM-AUDITORIA-01F — recupera ficha compacta 01D e conserva evidencias integradas 01E.
                 // Una sola tabla exterior por riesgo: datos generales en cuatro columnas,
                 // descripción/tratamiento en filas amplias y galería fotográfica al final.
@@ -16507,7 +16509,14 @@ async function generarWordPlantillaMaestra() {
                 } else {
                     filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("Este riesgo no tiene evidencias fotográficas registradas.",{width:ANCHO_TABLA_MAESTRA,colspan:4,align:'left',size:'15',color:'666666'})}</w:tr>`);
                 }
-                cuerpo += `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoFicha[0]}"/><w:gridCol w:w="${anchoFicha[1]}"/><w:gridCol w:w="${anchoFicha[2]}"/><w:gridCol w:w="${anchoFicha[3]}"/></w:tblGrid>${filasFichaRiesgo.join('')}</w:tbl><w:p/>`;
+                // Compactar exclusivamente las celdas de esta ficha de riesgo.
+                // No se cambian las tablas de otras secciones del informe.
+                const filasFichaRiesgoCompactas = filasFichaRiesgo.join('')
+                    .replace(/<w:top w:w="80" w:type="dxa"\/>/g, '<w:top w:w="45" w:type="dxa"/>')
+                    .replace(/<w:bottom w:w="80" w:type="dxa"\/>/g, '<w:bottom w:w="45" w:type="dxa"/>')
+                    .replace(/<w:left w:w="100" w:type="dxa"\/>/g, '<w:left w:w="75" w:type="dxa"/>')
+                    .replace(/<w:right w:w="100" w:type="dxa"\/>/g, '<w:right w:w="75" w:type="dxa"/>');
+                cuerpo += `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoFicha[0]}"/><w:gridCol w:w="${anchoFicha[1]}"/><w:gridCol w:w="${anchoFicha[2]}"/><w:gridCol w:w="${anchoFicha[3]}"/></w:tblGrid>${filasFichaRiesgoCompactas}</w:tbl><w:p/>`;
             }
         } else {
         // CAM-INFORME-ESTILO-05 — HALLAZGOS WORD: 3 columnas + franja de área + fotografías 7,5x5 / 3,8x2,6 cm.
