@@ -20861,6 +20861,9 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
  const $=id=>document.getElementById(id);
  const formulario=$('cam04ModoGuiado');
  const tarjeta=()=>$('cam04FormularioAvanzado');
+ const historial=()=>$('cam04HistorialWrap');
+ function ocultarHistorial(){if(historial())historial().style.display='none';}
+ function mostrarHistorial(){if(historial())historial().style.display='block';}
  let indice=0, respuestas={};
  const pasos=[
   {titulo:'¿En qué área se encuentra la situación?',ayuda:'Indique el sector general donde observó la condición. Ejemplo: acceso principal, cerramiento perimetral, parqueaderos o cuarto técnico.',campo:'area',tipo:'text',placeholder:'Ej. Cerramiento perimetral'},
@@ -20932,8 +20935,9 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';let aviso=$('cam04ModoAvanzadoAviso');if(!aviso){aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';tarjeta()?.prepend(aviso);}aviso.textContent='Revise el escenario y los datos transferidos. Confirme probabilidad e impacto, complete responsable y seguimiento, asocie fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';}},
   anterior(){guardarRespuesta();if(indice>0){indice--;pintar();}},
   limpiar(){indice=0;respuestas={};pintar();},
-  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';},
-  mostrarGuiado(){formulario.style.display='block';if(tarjeta())tarjeta().style.display='none';pintar();}
+  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';ocultarHistorial();},
+  mostrarGuiado(){formulario.style.display='block';if(tarjeta())tarjeta().style.display='none';ocultarHistorial();pintar();},
+  mostrarHistorial,
  };
  document.addEventListener('DOMContentLoaded',function(){CAM04Asistente.mostrarGuiado();});
  const modal=$('camAnalisis04Modal');
@@ -20965,8 +20969,10 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     <div id="cam04Valoracion" style="margin-top:10px;font-weight:bold;color:#334155">Seleccione probabilidad e impacto para calcular la valoración.</div>
     <div class="cam04-actions"><button id="cam04GuardarBtn" class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
    </div>
+   <div id="cam04HistorialWrap" style="display:none">
    <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#123b5d">Riesgos de esta inspección</h3><span class="cam04-pill" id="cam04Estado">En elaboración</span></div><div id="cam04Lista" style="overflow:auto;margin-top:8px">Aún no hay riesgos registrados.</div><div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardar()">Guardar análisis</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.finalizar()">Finalizar análisis</button></div></div>
    <div class="cam04-card"><h3 style="margin:0;color:#123b5d">Vista previa · Mapa de calor</h3><div style="font-size:12px;color:#64748b">Representación preliminar de los riesgos registrados en esta inspección.</div><div class="cam04-heat" id="cam04Mapa"></div></div>
+   </div>
    <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1 LAB · Vulnerabilidades y acciones específicas · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
   </div>
  </div>
@@ -21107,7 +21113,10 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     alert('Describa individualmente lo observado en cada fotografía antes de agregar el riesgo.');return;
    }
    if(archivos.some(f=>!String(f.type||'').startsWith('image/'))){alert('Seleccione únicamente archivos de imagen.');return;}
-   if(!leer()){alert('No se encontró la inspección activa.');return;}
+   const inspeccionAntesDeAgregar=leer();
+   if(!inspeccionAntesDeAgregar){alert('No se encontró la inspección activa.');return;}
+   const analisisFinalizado=inspeccionAntesDeAgregar.analisisRiesgos04?.estado==='FINALIZADO';
+   if(analisisFinalizado&&!confirm('Este análisis está FINALIZADO. Para agregar un nuevo riesgo se reabrirá y su estado volverá a EN ELABORACIÓN. ¿Desea continuar?'))return;
    let siguienteHallazgo=Math.max(Number(this._siguienteHallazgo)||1,Number(leer()?.analisisRiesgos04?.siguienteHallazgo)||1);
    const evidencias=[];
    try{
@@ -21148,11 +21157,22 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    }
    const indiceGuardado=indiceEdicionRiesgo;
    this._siguienteHallazgo=siguienteHallazgo;
-   try{guardarLocal.call(this);}catch(error){
-    if(indiceGuardado!==null&&accionAnterior) lista[indiceGuardado]=accionAnterior; else lista.pop();
-    alert('El riesgo no pudo persistirse en la inspección. No cierre el módulo. Detalle: '+error.message);return;
+   try{
+    guardarLocal.call(this);
+    if(analisisFinalizado){
+     const registros=leerInspecciones();
+     const idxReabrir=identidadActiva?registros.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;
+     if(idxReabrir<0||!registros[idxReabrir]?.analisisRiesgos04)throw new Error('El riesgo se guardó, pero no se pudo actualizar el estado del análisis.');
+     registros[idxReabrir].analisisRiesgos04.estado='EN_ELABORACION';
+     delete registros[idxReabrir].analisisRiesgos04.finalizedAt;
+     localStorage.setItem('inspecciones',JSON.stringify(registros));
+     indice=idxReabrir;
+    }
+   }catch(error){
+    alert('El riesgo fue procesado, pero ocurrió un problema al confirmar el guardado o la reapertura. Verifique el análisis antes de repetir la operación. Detalle: '+error.message);return;
    }
    this.limpiar();render();
+   if(window.CAM04Asistente) window.CAM04Asistente.mostrarHistorial();
   },
   editarRiesgo(indiceRiesgo){
    const riesgo=lista[indiceRiesgo];
@@ -21306,8 +21326,8 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   },
   eliminarVulnerabilidad(i){const riesgo=lista[indiceGestionVuln];if(!riesgo?.vulnerabilidades?.[i])return;if(!confirm('¿Eliminar esta vulnerabilidad y sus tratamientos?'))return;const anterior=riesgo.vulnerabilidades.splice(i,1);try{guardarLocal.call(this);this.renderVulnerabilidades();render();}catch(e){riesgo.vulnerabilidades.splice(i,0,...anterior);alert(e.message);}},
   eliminar(i){if(confirm('¿Eliminar este riesgo del análisis de prueba?')){const eliminado=lista.splice(i,1);try{guardarLocal.call(this);render();}catch(e){lista.splice(i,0,...eliminado);alert(e.message);}}},
-  guardar(){try{guardarLocal.call(this);render();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
-  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
+  guardar(){try{guardarLocal.call(this);render();window.CAM04Asistente?.mostrarHistorial();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
+  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();window.CAM04Asistente?.mostrarHistorial();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
  };
 })();
 </script>
