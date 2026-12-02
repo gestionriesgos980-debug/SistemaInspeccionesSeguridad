@@ -20829,7 +20829,106 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   <div class="cam04-head"><div><div style="font-size:11px;opacity:.8;letter-spacing:1px">TECCHNEX · NUEVO MODELO</div><h2>🛡️ Análisis de riesgos</h2><div id="cam04Subtitulo" style="font-size:13px;opacity:.9;margin-top:4px"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="cam04-btn secondary" onclick="abrirGuiaMetodologicaTECCHNEX()">📘 Consultar guía</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.cerrar()">✕ Cerrar</button></div></div>
   <div class="cam04-body">
    <div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:12px;color:#155e75;font-size:13px"><b>Modelo nuevo e independiente.</b> Los riesgos se registran desde cero para esta inspección. La lista de vulnerabilidades es un insumo de consulta; no crea riesgos ni asigna valoraciones automáticamente.</div>
-   <div class="cam04-card"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo</h3>
+
+<style id="cam04-guia-estilos">
+#cam04ModoGuiado{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:16px;margin-top:14px}
+#cam04ModoGuiado .cam04-guia-paso{font-size:12px;font-weight:700;color:#0f766e;letter-spacing:.04em}
+#cam04ModoGuiado h3{color:#123b5d;margin:7px 0}
+#cam04ModoGuiado .cam04-guia-ayuda{background:#eff6ff;border-left:4px solid #2563eb;padding:10px 12px;border-radius:7px;color:#1e3a8a;font-size:13px;line-height:1.5;margin:10px 0}
+#cam04ModoGuiado textarea,#cam04ModoGuiado input,#cam04ModoGuiado select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff}
+#cam04ModoGuiado .cam04-guia-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#cam04ModoGuiado .cam04-guia-progreso{height:6px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin:10px 0 14px}
+#cam04ModoGuiado .cam04-guia-progreso span{display:block;height:100%;background:#0f766e;width:0;transition:width .2s}
+@media(max-width:650px){#cam04ModoGuiado{padding:12px}}
+</style>
+<div id="cam04ModoGuiado" aria-live="polite">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <div><div class="cam04-guia-paso" id="cam04GuiaContador">GUÍA PASO A PASO</div><h3 id="cam04GuiaTitulo">Construyamos el riesgo juntos</h3></div>
+  <button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.cambiarAvanzado()">Ir al modo avanzado</button>
+ </div>
+ <div class="cam04-guia-progreso"><span id="cam04GuiaProgreso"></span></div>
+ <div class="cam04-guia-ayuda" id="cam04GuiaAyuda"></div>
+ <div id="cam04GuiaEntrada"></div>
+ <div class="cam04-guia-nav">
+  <button type="button" class="cam04-btn secondary" id="cam04GuiaAtras" onclick="CAM04Asistente.anterior()">← Anterior</button>
+  <button type="button" class="cam04-btn" id="cam04GuiaSiguiente" onclick="CAM04Asistente.siguiente()">Continuar →</button>
+  <button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.limpiar()">Reiniciar guía</button>
+ </div>
+</div>
+<script id="cam04-asistente-guiado">
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const pasos=[
+  {titulo:'¿En qué área se encuentra la situación?',ayuda:'Indique el sector general donde observó la condición. Ejemplo: acceso principal, cerramiento perimetral, parqueaderos o cuarto técnico.',campo:'area',tipo:'text',placeholder:'Ej. Cerramiento perimetral'},
+  {titulo:'¿Qué elemento o situación observó?',ayuda:'Identifique el elemento concreto. Ejemplo: puerta peatonal, muro, cámara, iluminación o control de ingreso.',campo:'elemento',tipo:'text',placeholder:'Ej. Puerta peatonal de acceso'},
+  {titulo:'¿Qué condición encontró?',ayuda:'Describa únicamente lo observado, sin exagerar ni anticipar consecuencias. Si no cuenta con información suficiente, puede indicarlo y continuar.',campo:'descripcion',tipo:'textarea',placeholder:'Ej. La puerta presenta una altura que facilita que una persona pueda treparla.',opcional:true},
+  {titulo:'¿Qué evento podría ocurrir?',ayuda:'Formule el riesgo como un evento posible, no como una condición. Ejemplo: ingreso no autorizado de personas a las instalaciones.',campo:'nombre',tipo:'text',placeholder:'Ej. Ingreso no autorizado a las instalaciones'},
+  {titulo:'¿Qué podría pasar si ocurre?',ayuda:'Mencione consecuencias razonables para las personas, los bienes o la operación. No es necesario enumerar consecuencias que no tengan relación con el escenario.',campo:'consecuencias',tipo:'textarea',placeholder:'Ej. Hurto, confrontación con residentes o daños materiales.',opcional:true},
+  {titulo:'¿Qué probabilidad considera que existe?',ayuda:'Seleccione según la posibilidad de ocurrencia y la información disponible. La guía orienta, pero la decisión final corresponde al analista. Si no puede determinarla, déjela sin seleccionar y continúe al modo avanzado.',campo:'prob',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Rara'],['2','2 · Improbable'],['3','3 · Posible'],['4','4 · Probable'],['5','5 · Casi segura']]},
+  {titulo:'¿Qué impacto tendría la materialización?',ayuda:'Valore la magnitud de las consecuencias posibles. No confunda impacto con probabilidad. Si no cuenta con elementos para decidir, puede dejarlo pendiente en el modo avanzado.',campo:'impacto',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Insignificante'],['2','2 · Menor'],['3','3 · Moderado'],['4','4 · Mayor'],['5','5 · Catastrófico']]},
+  {titulo:'¿Qué medida recomienda?',ayuda:'Proponga una acción concreta que reduzca la posibilidad del evento o limite sus consecuencias. Si aún no tiene una recomendación, puede continuar y completarla en el formulario avanzado.',campo:'tratamiento',tipo:'textarea',placeholder:'Ej. Adecuar la altura y protección del acceso, e implementar verificación periódica.',opcional:true}
+ ];
+ let indice=0, respuestas={};
+ const formulario=$('cam04ModoGuiado');
+ const tarjeta=document.querySelector('#camAnalisis04Modal .cam04-body > .cam04-card');
+ function pintar(){
+  const p=pasos[indice]; if(!p)return;
+  $('cam04GuiaContador').textContent='PASO '+(indice+1)+' DE '+pasos.length;
+  $('cam04GuiaTitulo').textContent=p.titulo;
+  $('cam04GuiaAyuda').textContent=p.ayuda;
+  $('cam04GuiaProgreso').style.width=((indice+1)/pasos.length*100)+'%';
+  let control='';
+  if(p.tipo==='select'){
+   control='<select id="cam04GuiaValor">'+p.opciones.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
+  }else if(p.tipo==='textarea'){
+   control='<textarea id="cam04GuiaValor" rows="4" placeholder="'+p.placeholder+'"></textarea>';
+  }else{
+   control='<input id="cam04GuiaValor" type="text" placeholder="'+p.placeholder+'">';
+  }
+  $('cam04GuiaEntrada').innerHTML=control+(p.opcional?'<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#475569"><input id="cam04GuiaSinInfo" type="checkbox" style="width:auto"> No tengo información suficiente por ahora</label>':'');
+  $('cam04GuiaValor').value=respuestas[p.campo]||'';
+  if(p.opcional && respuestas[p.campo+'SinInfo']) $('cam04GuiaSinInfo').checked=true;
+  $('cam04GuiaAtras').disabled=indice===0;
+  $('cam04GuiaSiguiente').textContent=indice===pasos.length-1?'Pasar a revisión →':'Continuar →';
+ }
+ function guardarRespuesta(){
+  const p=pasos[indice], el=$('cam04GuiaValor');
+  respuestas[p.campo]=el?el.value.trim():'';
+  respuestas[p.campo+'SinInfo']=!!$('cam04GuiaSinInfo')?.checked;
+  if(respuestas[p.campo+'SinInfo']) respuestas[p.campo]='';
+ }
+ function copiarAlFormulario(){
+  const mapa={area:'cam04Area',elemento:'cam04Elemento',nombre:'cam04Nombre',descripcion:'cam04Descripcion',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
+  Object.keys(mapa).forEach(k=>{if($(mapa[k])) $(mapa[k]).value=respuestas[k]||'';});
+  if(typeof actualizarValor==='function') actualizarValor();
+ }
+ // Recupera en la guía los cambios hechos en el formulario avanzado.
+ // La guía y el formulario comparten los mismos campos; no toca almacenamiento ni evidencias.
+ function copiarDesdeFormulario(){
+  const mapa={area:'cam04Area',elemento:'cam04Elemento',nombre:'cam04Nombre',descripcion:'cam04Descripcion',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
+  Object.keys(mapa).forEach(k=>{
+   const campo=$(mapa[k]);
+   if(!campo) return;
+   respuestas[k]=campo.value||'';
+   respuestas[k+'SinInfo']=false;
+  });
+ }
+ window.CAM04Asistente={
+  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta)tarjeta.style.display='block';$('cam04ModoAvanzadoAviso')?.remove();const aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';aviso.textContent='La guía completó los campos disponibles. Revise la información, confirme la probabilidad y el impacto, agregue fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';tarjeta?.prepend(aviso);}},
+  anterior(){guardarRespuesta();if(indice>0){indice--;pintar();}},
+  limpiar(){indice=0;respuestas={};pintar();},
+  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta)tarjeta.style.display='block';},
+  mostrarGuiado(){copiarDesdeFormulario();formulario.style.display='block';if(tarjeta)tarjeta.style.display='none';pintar();}
+ };
+ // The guided path is the default; the existing advanced form and save function remain intact.
+ document.addEventListener('DOMContentLoaded',function(){CAM04Asistente.mostrarGuiado();});
+ const modal=$('camAnalisis04Modal');
+ if(modal){const observer=new MutationObserver(()=>{if(modal.style.display==='block' && formulario.style.display!=='none') CAM04Asistente.mostrarGuiado();});observer.observe(modal,{attributes:true,attributeFilter:['style']});}
+})();
+</script>
+
+   <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo · Modo avanzado</h3><button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.mostrarGuiado()">← Volver a la guía</button></div>
     <div class="cam04-grid">
      <div class="cam04-field"><label>Área</label><input id="cam04Area" placeholder="Ej. Cerramiento perimetral"></div>
      <div class="cam04-field"><label>Elemento / situación</label><input id="cam04Elemento" placeholder="Ej. Puerta peatonal"></div>
