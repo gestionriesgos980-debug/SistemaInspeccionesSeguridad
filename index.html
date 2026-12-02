@@ -20866,7 +20866,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
  function mostrarHistorial(){formulario.style.display='none';if(tarjeta())tarjeta().style.display='none';if(historial())historial().style.display='block';}
  function mostrarInicio(tieneRiesgos){if(tieneRiesgos)mostrarHistorial();else mostrarGuiado();}
  function mostrarFormularioEdicion(){formulario.style.display='none';ocultarHistorial();if(tarjeta())tarjeta().style.display='block';}
- function nuevoRiesgo(){if(window.CAMAnalisisRiesgos04)window.CAMAnalisisRiesgos04.limpiar();indice=0;respuestas={};mostrarGuiado();}
+ function nuevoRiesgo(){try{if(window.CAMAnalisisRiesgos04&&typeof window.CAMAnalisisRiesgos04.limpiar==='function'){window.CAMAnalisisRiesgos04.limpiar();}indice=0;respuestas={};if(formulario){formulario.style.display='block';}if(tarjeta()){tarjeta().style.display='none';}ocultarHistorial();pintar();}catch(error){console.error('CAM04 · No se pudo iniciar un nuevo riesgo:',error);if(formulario){formulario.style.display='block';}if(tarjeta()){tarjeta().style.display='none';}ocultarHistorial();try{indice=0;respuestas={};pintar();}catch(errorGuia){console.error('CAM04 · Error al mostrar la guía:',errorGuia);alert('No fue posible abrir la guía para construir un nuevo riesgo. Recargue el laboratorio y vuelva a intentarlo.');}}}
  let indice=0, respuestas={};
  const pasos=[
   {titulo:'¿En qué área se encuentra la situación?',ayuda:'Indique el sector general donde observó la condición. Ejemplo: acceso principal, cerramiento perimetral, parqueaderos o cuarto técnico.',campo:'area',tipo:'text',placeholder:'Ej. Cerramiento perimetral'},
