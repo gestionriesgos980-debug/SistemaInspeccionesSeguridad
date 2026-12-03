@@ -16460,8 +16460,11 @@ async function generarWordPlantillaMaestra() {
                             console.warn("No fue posible recuperar la evidencia " + numero + " para el informe.", error);
                         }
                         const ultimaImpar = evidencias.length % 2 === 1 && evidencia === evidencias[evidencias.length-1];
+                        // CAM-FOTOGRAFIAS-08: ancho máximo uniforme de 4,5 cm.
+                        // Se limita también la altura a 3,0 cm y se conserva la proporción original.
+                        // La misma medida se aplica a galerías pares e impares para evitar cambios de escala.
                         const imagenEvidencia = dataUrlEvidencia
-                            ? await agregarImagenWord(dataUrlEvidencia, `evidencia_${indiceRiesgo+1}_${numero}`, `${numero} — ${riesgo.nombre || "Riesgo"}`, ultimaImpar ? 10.5 : 7.3, ultimaImpar ? 7.0 : 4.9)
+                            ? await agregarImagenWord(dataUrlEvidencia, `evidencia_${indiceRiesgo+1}_${numero}`, `${numero} — ${riesgo.nombre || "Riesgo"}`, 4.5, 3.0)
                             : "";
                         itemsGaleria.push({
                             // CAM-FOTOGRAFIAS-07: identificador y descripción se presentan por separado.
