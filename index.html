@@ -16384,9 +16384,12 @@ async function generarWordPlantillaMaestra() {
                 const idRiesgo = idRiesgoNuevo05(indiceRiesgo);
                 const puntuacion = Number(riesgo.p || 0) * Number(riesgo.i || 0);
                 const tituloRiesgoWord = titulo(`${idRiesgo}. ${riesgo.nombre || "Riesgo identificado"}`, 2);
-                cuerpo += indiceRiesgo > 0
-                    ? tituloRiesgoWord.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>")
-                    : tituloRiesgoWord;
+                // CAM-WORD-RIESGOS-CONTINUIDAD-01:
+                // Eliminar el salto obligatorio entre fichas de riesgo.
+                // El título conserva keepNext y cada fila conserva cantSplit,
+                // permitiendo continuidad natural entre páginas sin fragmentar
+                // una fila ni dejar el encabezado del riesgo aislado.
+                cuerpo += tituloRiesgoWord;
                 // CAM-AUDITORIA-01F — recupera ficha compacta 01D e conserva evidencias integradas 01E.
                 // Una sola tabla exterior por riesgo: datos generales en cuatro columnas,
                 // descripción/tratamiento en filas amplias y galería fotográfica al final.
@@ -16460,11 +16463,8 @@ async function generarWordPlantillaMaestra() {
                             console.warn("No fue posible recuperar la evidencia " + numero + " para el informe.", error);
                         }
                         const ultimaImpar = evidencias.length % 2 === 1 && evidencia === evidencias[evidencias.length-1];
-                        // CAM-FOTOGRAFIAS-08: ancho máximo uniforme de 4,5 cm.
-                        // Se limita también la altura a 3,0 cm y se conserva la proporción original.
-                        // La misma medida se aplica a galerías pares e impares para evitar cambios de escala.
                         const imagenEvidencia = dataUrlEvidencia
-                            ? await agregarImagenWord(dataUrlEvidencia, `evidencia_${indiceRiesgo+1}_${numero}`, `${numero} — ${riesgo.nombre || "Riesgo"}`, 4.5, 3.0)
+                            ? await agregarImagenWord(dataUrlEvidencia, `evidencia_${indiceRiesgo+1}_${numero}`, `${numero} — ${riesgo.nombre || "Riesgo"}`, ultimaImpar ? 10.5 : 7.3, ultimaImpar ? 7.0 : 4.9)
                             : "";
                         itemsGaleria.push({
                             // CAM-FOTOGRAFIAS-07: identificador y descripción se presentan por separado.
