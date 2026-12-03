@@ -16412,12 +16412,10 @@ async function generarWordPlantillaMaestra() {
             for (const [indiceRiesgo, riesgo] of riesgosNuevo05.entries()) {
                 const idRiesgo = idRiesgoNuevo05(indiceRiesgo);
                 const puntuacion = Number(riesgo.p || 0) * Number(riesgo.i || 0);
-                // CAM-PRESENTACION-RIESGOS-01:
-                // Los riesgos continúan en el flujo natural del documento.
-                // Se elimina el salto de página obligatorio que dejaba grandes
-                // espacios cuando aún había espacio útil en la página anterior.
-                const tituloRiesgoWord = `<w:p><w:pPr><w:spacing w:before="100" w:after="50" w:line="240" w:lineRule="auto"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="2" w:color="F4C400"/></w:pBdr></w:pPr>${runWord(`${idRiesgo}. ${riesgo.nombre || "Riesgo identificado"}`,{font:"Century Gothic",size:"21",bold:true,color:"111111"})}</w:p>`;
-                cuerpo += tituloRiesgoWord;
+                const tituloRiesgoWord = titulo(`${idRiesgo}. ${riesgo.nombre || "Riesgo identificado"}`, 2);
+                cuerpo += indiceRiesgo > 0
+                    ? tituloRiesgoWord.replace("<w:pPr>", "<w:pPr><w:pageBreakBefore/>")
+                    : tituloRiesgoWord;
                 // CAM-AUDITORIA-01F — recupera ficha compacta 01D e conserva evidencias integradas 01E.
                 // Una sola tabla exterior por riesgo: datos generales en cuatro columnas,
                 // descripción/tratamiento en filas amplias y galería fotográfica al final.
@@ -16509,14 +16507,7 @@ async function generarWordPlantillaMaestra() {
                 } else {
                     filasFichaRiesgo.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("Este riesgo no tiene evidencias fotográficas registradas.",{width:ANCHO_TABLA_MAESTRA,colspan:4,align:'left',size:'15',color:'666666'})}</w:tr>`);
                 }
-                // Compactar exclusivamente las celdas de esta ficha de riesgo.
-                // No se cambian las tablas de otras secciones del informe.
-                const filasFichaRiesgoCompactas = filasFichaRiesgo.join('')
-                    .replace(/<w:top w:w="80" w:type="dxa"\/>/g, '<w:top w:w="45" w:type="dxa"/>')
-                    .replace(/<w:bottom w:w="80" w:type="dxa"\/>/g, '<w:bottom w:w="45" w:type="dxa"/>')
-                    .replace(/<w:left w:w="100" w:type="dxa"\/>/g, '<w:left w:w="75" w:type="dxa"/>')
-                    .replace(/<w:right w:w="100" w:type="dxa"\/>/g, '<w:right w:w="75" w:type="dxa"/>');
-                cuerpo += `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoFicha[0]}"/><w:gridCol w:w="${anchoFicha[1]}"/><w:gridCol w:w="${anchoFicha[2]}"/><w:gridCol w:w="${anchoFicha[3]}"/></w:tblGrid>${filasFichaRiesgoCompactas}</w:tbl><w:p/>`;
+                cuerpo += `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoFicha[0]}"/><w:gridCol w:w="${anchoFicha[1]}"/><w:gridCol w:w="${anchoFicha[2]}"/><w:gridCol w:w="${anchoFicha[3]}"/></w:tblGrid>${filasFichaRiesgo.join('')}</w:tbl><w:p/>`;
             }
         } else {
         // CAM-INFORME-ESTILO-05 — HALLAZGOS WORD: 3 columnas + franja de área + fotografías 7,5x5 / 3,8x2,6 cm.
@@ -20868,45 +20859,19 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
- const formulario=$('cam04ModoGuiado');
- const tarjeta=()=>$('cam04FormularioAvanzado');
- const historial=()=>$('cam04HistorialWrap');
- function ocultarHistorial(){if(historial())historial().style.display='none';}
- function mostrarHistorial(){formulario.style.display='none';if(tarjeta())tarjeta().style.display='none';if(historial())historial().style.display='block';}
- function mostrarInicio(tieneRiesgos){if(tieneRiesgos)mostrarHistorial();else mostrarGuiado();}
- function mostrarFormularioEdicion(){formulario.style.display='none';ocultarHistorial();if(tarjeta())tarjeta().style.display='block';}
- function nuevoRiesgo(){try{if(window.CAMAnalisisRiesgos04&&typeof window.CAMAnalisisRiesgos04.limpiar==='function'){window.CAMAnalisisRiesgos04.limpiar();}indice=0;respuestas={};if(formulario){formulario.style.display='block';}if(tarjeta()){tarjeta().style.display='none';}ocultarHistorial();pintar();}catch(error){console.error('CAM04 · No se pudo iniciar un nuevo riesgo:',error);if(formulario){formulario.style.display='block';}if(tarjeta()){tarjeta().style.display='none';}ocultarHistorial();try{indice=0;respuestas={};pintar();}catch(errorGuia){console.error('CAM04 · Error al mostrar la guía:',errorGuia);alert('No fue posible abrir la guía para construir un nuevo riesgo. Recargue el laboratorio y vuelva a intentarlo.');}}}
- let indice=0, respuestas={};
  const pasos=[
   {titulo:'¿En qué área se encuentra la situación?',ayuda:'Indique el sector general donde observó la condición. Ejemplo: acceso principal, cerramiento perimetral, parqueaderos o cuarto técnico.',campo:'area',tipo:'text',placeholder:'Ej. Cerramiento perimetral'},
   {titulo:'¿Qué elemento o situación observó?',ayuda:'Identifique el elemento concreto. Ejemplo: puerta peatonal, muro, cámara, iluminación o control de ingreso.',campo:'elemento',tipo:'text',placeholder:'Ej. Puerta peatonal de acceso'},
-  {titulo:'¿Qué condición o vulnerabilidad encontró?',ayuda:'Describa lo observado: qué está pasando, dónde y de qué manera puede facilitar un evento. Evite incluir consecuencias en esta respuesta.',campo:'condicion',tipo:'textarea',placeholder:'Ej. La puerta peatonal tiene una altura que facilita que una persona pueda treparla.',opcional:true},
-  {titulo:'¿Qué evento podría ocurrir?',ayuda:'Formule el hecho no deseado que podría materializarse aprovechando esa condición. Ejemplo: ingreso no autorizado de una persona.',campo:'evento',tipo:'text',placeholder:'Ej. Ingreso no autorizado a las instalaciones'},
-  {titulo:'¿Qué consecuencias podría generar?',ayuda:'Indique efectos posibles para las personas, los bienes y la operación. Incluya solo consecuencias razonables para este escenario.',campo:'consecuencias',tipo:'textarea',placeholder:'Ej. Hurto, confrontación con residentes o lesiones.',opcional:true},
-  {titulo:'Así se construye el escenario de riesgo',ayuda:'La guía redacta la relación entre la condición observada y el evento posible. Las consecuencias permanecen en su campo específico para evitar duplicarlas en el informe. Revise la redacción y vuelva atrás si necesita corregir respuestas.',campo:'escenario',tipo:'scenario'},
-  {titulo:'¿Qué controles de seguridad existen actualmente?',ayuda:'Registre medidas que ya están implementadas y que podrían prevenir el evento o reducir sus consecuencias. No confunda controles existentes con recomendaciones nuevas.',campo:'controles',tipo:'textarea',placeholder:'Ej. Vigilancia presencial desde portería y cámara orientada al acceso. Si no conoce los controles, indíquelo.',opcional:true},
-  {titulo:'¿Hay antecedentes o condiciones de exposición que debamos considerar?',ayuda:'Puede indicar incidentes conocidos, frecuencia de exposición, horarios, facilidad de acceso u otra información verificable. No suponga ni invente antecedentes.',campo:'antecedentes',tipo:'textarea',placeholder:'Ej. La condición permanece durante todo el día. No se conocen incidentes anteriores.',opcional:true},
-  {titulo:'¿Qué probabilidad considera que existe?',ayuda:'Seleccione según la posibilidad de ocurrencia y la información disponible. La guía orienta, pero la decisión final corresponde al analista. Si no puede determinarla, déjela pendiente para revisarla en modo avanzado.',campo:'prob',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Rara'],['2','2 · Improbable'],['3','3 · Posible'],['4','4 · Probable'],['5','5 · Casi segura']]},
-  {titulo:'¿Qué impacto tendría la materialización?',ayuda:'Valore la magnitud de las consecuencias posibles. No confunda impacto con probabilidad. Si no cuenta con elementos para decidir, déjelo pendiente para revisarlo en modo avanzado.',campo:'impacto',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Insignificante'],['2','2 · Menor'],['3','3 · Moderado'],['4','4 · Mayor'],['5','5 · Catastrófico']]},
-  {titulo:'¿Qué medida recomienda?',ayuda:'Proponga una acción concreta que reduzca la posibilidad del evento o limite sus consecuencias. La recomendación debe responder a la condición identificada y a los controles que hacen falta.',campo:'tratamiento',tipo:'textarea',placeholder:'Ej. Adecuar la altura y protección del acceso, y verificar periódicamente su estado.',opcional:true}
+  {titulo:'¿Qué condición encontró?',ayuda:'Describa únicamente lo observado, sin exagerar ni anticipar consecuencias. Si no cuenta con información suficiente, puede indicarlo y continuar.',campo:'descripcion',tipo:'textarea',placeholder:'Ej. La puerta presenta una altura que facilita que una persona pueda treparla.',opcional:true},
+  {titulo:'¿Qué evento podría ocurrir?',ayuda:'Formule el riesgo como un evento posible, no como una condición. Ejemplo: ingreso no autorizado de personas a las instalaciones.',campo:'nombre',tipo:'text',placeholder:'Ej. Ingreso no autorizado a las instalaciones'},
+  {titulo:'¿Qué podría pasar si ocurre?',ayuda:'Mencione consecuencias razonables para las personas, los bienes o la operación. No es necesario enumerar consecuencias que no tengan relación con el escenario.',campo:'consecuencias',tipo:'textarea',placeholder:'Ej. Hurto, confrontación con residentes o daños materiales.',opcional:true},
+  {titulo:'¿Qué probabilidad considera que existe?',ayuda:'Seleccione según la posibilidad de ocurrencia y la información disponible. La guía orienta, pero la decisión final corresponde al analista. Si no puede determinarla, déjela sin seleccionar y continúe al modo avanzado.',campo:'prob',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Rara'],['2','2 · Improbable'],['3','3 · Posible'],['4','4 · Probable'],['5','5 · Casi segura']]},
+  {titulo:'¿Qué impacto tendría la materialización?',ayuda:'Valore la magnitud de las consecuencias posibles. No confunda impacto con probabilidad. Si no cuenta con elementos para decidir, puede dejarlo pendiente en el modo avanzado.',campo:'impacto',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Insignificante'],['2','2 · Menor'],['3','3 · Moderado'],['4','4 · Mayor'],['5','5 · Catastrófico']]},
+  {titulo:'¿Qué medida recomienda?',ayuda:'Proponga una acción concreta que reduzca la posibilidad del evento o limite sus consecuencias. Si aún no tiene una recomendación, puede continuar y completarla en el formulario avanzado.',campo:'tratamiento',tipo:'textarea',placeholder:'Ej. Adecuar la altura y protección del acceso, e implementar verificación periódica.',opcional:true}
  ];
- function limpiarPuntoFinal(texto){
-  return String(texto||'').trim().replace(/[.\s;:,]+$/,'');
- }
- function iniciarMinuscula(texto){
-  const t=limpiarPuntoFinal(texto);
-  return t ? t.charAt(0).toLowerCase()+t.slice(1) : '';
- }
- function escenario(){
-  const condicion=limpiarPuntoFinal(respuestas.condicion||'');
-  const evento=limpiarPuntoFinal(respuestas.evento||'');
-  if(!condicion&&!evento)return 'Complete la condición observada y el evento posible para construir el escenario.';
-  if(condicion&&evento){
-   return 'La condición observada —'+condicion+'— podría facilitar la ocurrencia del siguiente evento: '+iniciarMinuscula(evento)+'.';
-  }
-  if(condicion)return 'La condición observada —'+condicion+'— puede representar una vulnerabilidad que requiere análisis para determinar qué evento podría facilitarse.';
-  return 'El evento posible identificado es: '+evento+'. Se requiere completar la condición observada para contextualizar el escenario.';
- }
+ let indice=0, respuestas={};
+ const formulario=$('cam04ModoGuiado');
+ const tarjeta=document.querySelector('#camAnalisis04Modal .cam04-body > .cam04-card');
  function pintar(){
   const p=pasos[indice]; if(!p)return;
   $('cam04GuiaContador').textContent='PASO '+(indice+1)+' DE '+pasos.length;
@@ -20914,9 +20879,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   $('cam04GuiaAyuda').textContent=p.ayuda;
   $('cam04GuiaProgreso').style.width=((indice+1)/pasos.length*100)+'%';
   let control='';
-  if(p.tipo==='scenario'){
-   control='<div style="padding:14px;border:1px solid #99d5d2;background:#f0fdfa;border-radius:9px;color:#134e4a;line-height:1.6;font-weight:500">'+escapar(escenario())+'</div><p style="font-size:12px;color:#64748b;margin:8px 0 0">Este texto se incorporará a la descripción del riesgo junto con los controles y antecedentes aportados.</p>';
-  }else if(p.tipo==='select'){
+  if(p.tipo==='select'){
    control='<select id="cam04GuiaValor">'+p.opciones.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
   }else if(p.tipo==='textarea'){
    control='<textarea id="cam04GuiaValor" rows="4" placeholder="'+p.placeholder+'"></textarea>';
@@ -20924,45 +20887,48 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    control='<input id="cam04GuiaValor" type="text" placeholder="'+p.placeholder+'">';
   }
   $('cam04GuiaEntrada').innerHTML=control+(p.opcional?'<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#475569"><input id="cam04GuiaSinInfo" type="checkbox" style="width:auto"> No tengo información suficiente por ahora</label>':'');
-  if(p.tipo!=='scenario') $('cam04GuiaValor').value=respuestas[p.campo]||'';
+  $('cam04GuiaValor').value=respuestas[p.campo]||'';
   if(p.opcional && respuestas[p.campo+'SinInfo']) $('cam04GuiaSinInfo').checked=true;
   $('cam04GuiaAtras').disabled=indice===0;
   $('cam04GuiaSiguiente').textContent=indice===pasos.length-1?'Pasar a revisión →':'Continuar →';
  }
- function escapar(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function guardarRespuesta(){
-  const p=pasos[indice]; if(p.tipo==='scenario')return;
-  const el=$('cam04GuiaValor');
+  const p=pasos[indice], el=$('cam04GuiaValor');
   respuestas[p.campo]=el?el.value.trim():'';
   respuestas[p.campo+'SinInfo']=!!$('cam04GuiaSinInfo')?.checked;
   if(respuestas[p.campo+'SinInfo']) respuestas[p.campo]='';
  }
  function copiarAlFormulario(){
-  const mapa={area:'cam04Area',elemento:'cam04Elemento',evento:'cam04Nombre',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
+  const mapa={area:'cam04Area',elemento:'cam04Elemento',nombre:'cam04Nombre',descripcion:'cam04Descripcion',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
   Object.keys(mapa).forEach(k=>{if($(mapa[k])) $(mapa[k]).value=respuestas[k]||'';});
-  const partes=[];
-  if(respuestas.condicion) partes.push('CONDICIÓN OBSERVADA: '+respuestas.condicion);
-  partes.push('ESCENARIO DE RIESGO: '+escenario());
-  if(respuestas.controles) partes.push('CONTROLES EXISTENTES: '+respuestas.controles);
-  else if(respuestas.controlesSinInfo) partes.push('CONTROLES EXISTENTES: No se cuenta con información suficiente.');
-  if(respuestas.antecedentes) partes.push('ANTECEDENTES Y EXPOSICIÓN: '+respuestas.antecedentes);
-  else if(respuestas.antecedentesSinInfo) partes.push('ANTECEDENTES Y EXPOSICIÓN: No se cuenta con información suficiente.');
-  if($('cam04Descripcion')) $('cam04Descripcion').value=partes.join('\n\n');
+  if(typeof actualizarValor==='function') actualizarValor();
+ }
+ // Recupera en la guía los cambios hechos en el formulario avanzado.
+ // La guía y el formulario comparten los mismos campos; no toca almacenamiento ni evidencias.
+ function copiarDesdeFormulario(){
+  const mapa={area:'cam04Area',elemento:'cam04Elemento',nombre:'cam04Nombre',descripcion:'cam04Descripcion',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
+  Object.keys(mapa).forEach(k=>{
+   const campo=$(mapa[k]);
+   if(!campo) return;
+   respuestas[k]=campo.value||'';
+   respuestas[k+'SinInfo']=false;
+  });
  }
  window.CAM04Asistente={
-  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';let aviso=$('cam04ModoAvanzadoAviso');if(!aviso){aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';tarjeta()?.prepend(aviso);}aviso.textContent='Revise el escenario y los datos transferidos. Las consecuencias se conservan en su campo independiente para evitar repeticiones. Confirme probabilidad e impacto, complete responsable y seguimiento, asocie fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';}},
+  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta)tarjeta.style.display='block';$('cam04ModoAvanzadoAviso')?.remove();const aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';aviso.textContent='La guía completó los campos disponibles. Revise la información, confirme la probabilidad y el impacto, agregue fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';tarjeta?.prepend(aviso);}},
   anterior(){guardarRespuesta();if(indice>0){indice--;pintar();}},
   limpiar(){indice=0;respuestas={};pintar();},
-  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';ocultarHistorial();},
-  mostrarGuiado(){formulario.style.display='block';if(tarjeta())tarjeta().style.display='none';ocultarHistorial();pintar();},
-  mostrarHistorial, mostrarInicio, mostrarFormularioEdicion, nuevoRiesgo,
+  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta)tarjeta.style.display='block';},
+  mostrarGuiado(){copiarDesdeFormulario();formulario.style.display='block';if(tarjeta)tarjeta.style.display='none';pintar();}
  };
+ // The guided path is the default; the existing advanced form and save function remain intact.
  document.addEventListener('DOMContentLoaded',function(){CAM04Asistente.mostrarGuiado();});
- // La vista inicial se decide desde CAMAnalisisRiesgos04.abrir() según los riesgos recuperados.
+ const modal=$('camAnalisis04Modal');
+ if(modal){const observer=new MutationObserver(()=>{if(modal.style.display==='block' && formulario.style.display!=='none') CAM04Asistente.mostrarGuiado();});observer.observe(modal,{attributes:true,attributeFilter:['style']});}
 })();
 </script>
 
-   <div class="cam04-card" id="cam04FormularioAvanzado" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo · Modo avanzado</h3><button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.mostrarGuiado()">← Volver a la guía</button></div>
+   <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo · Modo avanzado</h3><button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.mostrarGuiado()">← Volver a la guía</button></div>
     <div class="cam04-grid">
      <div class="cam04-field"><label>Área</label><input id="cam04Area" placeholder="Ej. Cerramiento perimetral"></div>
      <div class="cam04-field"><label>Elemento / situación</label><input id="cam04Elemento" placeholder="Ej. Puerta peatonal"></div>
@@ -20986,12 +20952,9 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     <div id="cam04Valoracion" style="margin-top:10px;font-weight:bold;color:#334155">Seleccione probabilidad e impacto para calcular la valoración.</div>
     <div class="cam04-actions"><button id="cam04GuardarBtn" class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
    </div>
-   <div id="cam04HistorialWrap" style="display:none">
-   <div class="cam04-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="color:#123b5d">Historial de riesgos de esta inspección</b><div style="font-size:12px;color:#64748b">Consulte o edite los riesgos registrados, o incorpore uno nuevo.</div></div><button type="button" class="cam04-btn" onclick="CAM04Asistente.nuevoRiesgo()">＋ Construir nuevo riesgo</button></div>
    <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#123b5d">Riesgos de esta inspección</h3><span class="cam04-pill" id="cam04Estado">En elaboración</span></div><div id="cam04Lista" style="overflow:auto;margin-top:8px">Aún no hay riesgos registrados.</div><div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardar()">Guardar análisis</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.finalizar()">Finalizar análisis</button></div></div>
    <div class="cam04-card"><h3 style="margin:0;color:#123b5d">Vista previa · Mapa de calor</h3><div style="font-size:12px;color:#64748b">Representación preliminar de los riesgos registrados en esta inspección.</div><div class="cam04-heat" id="cam04Mapa"></div></div>
-   </div>
-   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1.2 LAB · Guía de construcción de escenarios y gestión de riesgos · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
+   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1 LAB · Vulnerabilidades y acciones específicas · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
   </div>
  </div>
 </div>
@@ -21117,7 +21080,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     const mayorNumero=Math.max(0,...lista.flatMap(r=>(r.evidencias||[]).map(e=>parseInt(String(e.numero||'').replace(/\D/g,''),10)||0)));
     this._siguienteHallazgo=Math.max(Number(ins.analisisRiesgos04?.siguienteHallazgo)||1,mayorNumero+1);
     $('cam04Subtitulo').textContent=ins.nombrePuesto||ins.puesto||ins.cliente||'Inspección seleccionada';
-    $('camAnalisis04Modal').style.display='block';render();window.CAM04Asistente?.mostrarInicio(lista.length>0);
+    $('camAnalisis04Modal').style.display='block';render();
    }catch(e){alert(e.message);}
   },
   cerrar(){$('camAnalisis04Modal').style.display='none';},
@@ -21131,10 +21094,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     alert('Describa individualmente lo observado en cada fotografía antes de agregar el riesgo.');return;
    }
    if(archivos.some(f=>!String(f.type||'').startsWith('image/'))){alert('Seleccione únicamente archivos de imagen.');return;}
-   const inspeccionAntesDeAgregar=leer();
-   if(!inspeccionAntesDeAgregar){alert('No se encontró la inspección activa.');return;}
-   const analisisFinalizado=inspeccionAntesDeAgregar.analisisRiesgos04?.estado==='FINALIZADO';
-   if(analisisFinalizado&&!confirm('Este análisis está FINALIZADO. Para agregar un nuevo riesgo se reabrirá y su estado volverá a EN ELABORACIÓN. ¿Desea continuar?'))return;
+   if(!leer()){alert('No se encontró la inspección activa.');return;}
    let siguienteHallazgo=Math.max(Number(this._siguienteHallazgo)||1,Number(leer()?.analisisRiesgos04?.siguienteHallazgo)||1);
    const evidencias=[];
    try{
@@ -21175,25 +21135,13 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    }
    const indiceGuardado=indiceEdicionRiesgo;
    this._siguienteHallazgo=siguienteHallazgo;
-   try{
-    guardarLocal.call(this);
-    if(analisisFinalizado){
-     const registros=leerInspecciones();
-     const idxReabrir=identidadActiva?registros.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;
-     if(idxReabrir<0||!registros[idxReabrir]?.analisisRiesgos04)throw new Error('El riesgo se guardó, pero no se pudo actualizar el estado del análisis.');
-     registros[idxReabrir].analisisRiesgos04.estado='EN_ELABORACION';
-     delete registros[idxReabrir].analisisRiesgos04.finalizedAt;
-     localStorage.setItem('inspecciones',JSON.stringify(registros));
-     indice=idxReabrir;
-    }
-   }catch(error){
-    alert('El riesgo fue procesado, pero ocurrió un problema al confirmar el guardado o la reapertura. Verifique el análisis antes de repetir la operación. Detalle: '+error.message);return;
+   try{guardarLocal.call(this);}catch(error){
+    if(indiceGuardado!==null&&accionAnterior) lista[indiceGuardado]=accionAnterior; else lista.pop();
+    alert('El riesgo no pudo persistirse en la inspección. No cierre el módulo. Detalle: '+error.message);return;
    }
    this.limpiar();render();
-   if(window.CAM04Asistente) window.CAM04Asistente.mostrarHistorial();
   },
   editarRiesgo(indiceRiesgo){
-   window.CAM04Asistente?.mostrarFormularioEdicion();
    const riesgo=lista[indiceRiesgo];
    if(!riesgo){alert('No se encontró el riesgo que desea editar.');return;}
    indiceEdicionRiesgo=indiceRiesgo;
@@ -21345,8 +21293,8 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   },
   eliminarVulnerabilidad(i){const riesgo=lista[indiceGestionVuln];if(!riesgo?.vulnerabilidades?.[i])return;if(!confirm('¿Eliminar esta vulnerabilidad y sus tratamientos?'))return;const anterior=riesgo.vulnerabilidades.splice(i,1);try{guardarLocal.call(this);this.renderVulnerabilidades();render();}catch(e){riesgo.vulnerabilidades.splice(i,0,...anterior);alert(e.message);}},
   eliminar(i){if(confirm('¿Eliminar este riesgo del análisis de prueba?')){const eliminado=lista.splice(i,1);try{guardarLocal.call(this);render();}catch(e){lista.splice(i,0,...eliminado);alert(e.message);}}},
-  guardar(){try{guardarLocal.call(this);render();window.CAM04Asistente?.mostrarHistorial();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
-  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();window.CAM04Asistente?.mostrarHistorial();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
+  guardar(){try{guardarLocal.call(this);render();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
+  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
  };
 })();
 </script>
