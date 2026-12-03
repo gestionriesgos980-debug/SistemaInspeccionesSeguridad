@@ -15706,8 +15706,8 @@ async function generarWordPlantillaMaestra() {
         // no calcula ni inventa un nivel global de riesgo.
         // CAM-VULN-14: recuperar la evaluación asociada desde el registro histórico o la clave heredada.
         function obtenerEvaluacionVulnerabilidadesAsociada(indiceInspeccion) {
-            // CAM-TRAZABILIDAD-02: el cliente normalizado identifica; la fecha diferencia visitas.
-            // Solo se devuelve evaluación para la última inspección del cliente seleccionado.
+            // CAM-TRAZABILIDAD-03: la identidad UUID de la inspección es la referencia primaria.
+            // Compatibilidad heredada: aceptar idControl únicamente si es único en el historial local.
             const KEY_VULN = "tecchnex_lista_vulnerabilidades_multisector_v1";
             const RECORDS_KEY_VULN = KEY_VULN + "_registros_v2";
             let lista = [], inspeccionObjetivo = null;
@@ -15716,49 +15716,20 @@ async function generarWordPlantillaMaestra() {
             const indice = Number(indiceInspeccion);
             inspeccionObjetivo = Number.isInteger(indice) && indice >= 0 ? lista[indice] : null;
             if (!inspeccionObjetivo) return null;
-            const normalizarNombre = valor => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
-            const nombreCliente = x => normalizarNombre(x && (x.cliente || x.nombreCliente || x.razonSocial));
-            const fecha = x => { const v=String(x && (x.fecha || x.fechaInspeccion) || "").trim(); const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); return m ? m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0") : v.slice(0,10); };
-            const normalizarId = valor => String(valor || "").trim().toLowerCase();
-            const clienteObjetivo = nombreCliente(inspeccionObjetivo), fechaObjetivo = fecha(inspeccionObjetivo);
-            const indicesCliente = lista.map((x,i)=>nombreCliente(x)===clienteObjetivo?i:-1).filter(i=>i>=0);
-            const indiceUltimo = indicesCliente.slice().sort((a,b)=>{const da=Date.parse((fecha(lista[a])||"")+"T12:00:00"),db=Date.parse((fecha(lista[b])||"")+"T12:00:00");if(Number.isFinite(da)&&Number.isFinite(db)&&da!==db)return db-da;if(Number.isFinite(da)!==Number.isFinite(db))return Number.isFinite(db)?1:-1;return b-a})[0];
-            if (clienteObjetivo && indiceUltimo !== indice) return null;
+            const uuidObjetivo = String(inspeccionObjetivo.idInspeccionInterno || "").trim().toLowerCase();
+            const idObjetivo = String(inspeccionObjetivo.idControl || inspeccionObjetivo.idControlInspeccion || "").trim().toLowerCase();
             const coincide = ev => {
                 if (!ev) return false;
-                const clienteEv = normalizarNombre(ev.inspeccionCliente || ev.cliente || ev.nombreCliente);
-                const fechaEvRaw = String(ev.inspeccionFecha || ev.fechaInspeccion || "").trim();
-                const fechaEvMatch = fechaEvRaw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-                const fechaEv = fechaEvMatch ? fechaEvMatch[3]+"-"+String(fechaEvMatch[2]).padStart(2,"0")+"-"+String(fechaEvMatch[1]).padStart(2,"0") : fechaEvRaw.slice(0,10);
-                const idEv = normalizarId(ev.inspeccionIdControl || ev.idControl || ev.idControlInspeccion);
-                const idObjetivo = normalizarId(inspeccionObjetivo.idControl || inspeccionObjetivo.idControlInspeccion);
-                if (clienteObjetivo && clienteEv && clienteEv !== clienteObjetivo) return false;
-                // La coincidencia exacta por ID es la evidencia más fuerte; después se usa cliente/fecha.
-                // El ID exacto sigue siendo la evidencia prioritaria.
-                if (idObjetivo && idEv && idObjetivo === idEv) return true;
-                // CAM-VULN-INFORME-ASOCIACION-01:
-                // En restauraciones/importaciones el ID técnico puede variar aunque
-                // cliente + fecha + tipo sigan identificando la misma visita.
-                // Solo se admite ese respaldo cuando los tres datos coinciden.
-                if (clienteObjetivo && clienteEv && fechaObjetivo && fechaEv) {
-                    if (fechaObjetivo !== fechaEv) return false;
-                    const tipoObjetivo = normalizarNombre(inspeccionObjetivo.tipo || "");
-                    const tipoEvaluacion = normalizarNombre(ev.inspeccionTipo || ev.tipo || "");
-                    if (tipoObjetivo && tipoEvaluacion && tipoObjetivo !== tipoEvaluacion) return false;
-                    return true;
-                }
-                // Si ambos IDs existen y difieren, no asociar por índice solamente.
-                if (idObjetivo && idEv && idObjetivo !== idEv) return false;
-                if (clienteObjetivo && clienteEv && clienteEv === clienteObjetivo) {
-                    if (ev.inspeccionIndice !== null && ev.inspeccionIndice !== undefined && String(ev.inspeccionIndice).trim() !== "" && Number(ev.inspeccionIndice) === indice) return true;
-                    if (indicesCliente.length === 1) return true;
-                    return false;
-                }
-                return !clienteEv && idObjetivo && idEv && idObjetivo === idEv;
+                const uuidEval = String(ev.inspeccionSyncId || "").trim().toLowerCase();
+                // Si ambos registros tienen UUID, solo se admite coincidencia exacta.
+                if (uuidObjetivo && uuidEval) return uuidObjetivo === uuidEval;
+                // Para expedientes antiguos sin UUID, el ID visible solo sirve si es único.
+                const idEval = String(ev.inspeccionIdControl || ev.idControl || ev.idControlInspeccion || "").trim().toLowerCase();
+                if (!idObjetivo || !idEval || idObjetivo !== idEval) return false;
+                return lista.filter(x => String(x && (x.idControl || x.idControlInspeccion) || "").trim().toLowerCase() === idObjetivo).length === 1;
             };
             let d = null;
-            const embebida = inspeccionObjetivo.evaluacionVulnerabilidades;
-            if (coincide(embebida)) d = embebida;
+            if (coincide(inspeccionObjetivo.evaluacionVulnerabilidades)) d = inspeccionObjetivo.evaluacionVulnerabilidades;
             try {
                 if (!d) {
                     const historicas = JSON.parse(localStorage.getItem(RECORDS_KEY_VULN) || "[]");
@@ -15769,8 +15740,7 @@ async function generarWordPlantillaMaestra() {
                 if (!d) { const heredada = JSON.parse(localStorage.getItem(KEY_VULN) || "null"); if (coincide(heredada)) d = heredada; }
             } catch (_) {}
             if (!d) return null;
-            // Normalizar la vinculación en memoria para que el generador conserve su flujo actual.
-            return { ...d, inspeccionIndice: indice, inspeccionCliente: inspeccionObjetivo.cliente || inspeccionObjetivo.nombreCliente || inspeccionObjetivo.razonSocial || d.inspeccionCliente || "", inspeccionFecha: fechaObjetivo, inspeccionIdControl: inspeccionObjetivo.idControl || inspeccionObjetivo.idControlInspeccion || d.inspeccionIdControl || d.idControl || "" };
+            return { ...d, inspeccionIndice: indice };
         }
         const evaluacionVulnerabilidadesResumen = obtenerEvaluacionVulnerabilidadesAsociada(indice);
         const normalizarIdResumenVuln = valor => String(valor || '').trim().toLowerCase();
@@ -16010,13 +15980,22 @@ async function generarWordPlantillaMaestra() {
         ]);
         if(cctv.length) cuerpo+=titulo("3. Sistema CCTV",1)+tabla4(cctv,{align:'center'});
 
-        // 04. GEOREFERENCIACIÓN — imágenes integradas dentro del documento Word.
+        // 05. HERRAMIENTAS DE SEGURIDAD
+        function serviciosRows(arr){ return (Array.isArray(arr)?arr:[]).map(s=>[s.servicio||"",s.horario||"",s.jornada||"",s.dias||"",s.modalidad||""]); }
+        if((inspeccion.seguridadActual||[]).length || (inspeccion.seguridadSugerida||[]).length){
+            cuerpo+=titulo("4. Herramientas de seguridad",1);
+            if((inspeccion.seguridadActual||[]).length) cuerpo+=titulo("Dispositivo de Seguridad actual",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadActual),[2400,1500,1400,1800,1738],true);
+            if((inspeccion.seguridadSugerida||[]).length) cuerpo+=titulo("Dispositivo de Seguridad sugerido",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadSugerida),[2400,1500,1400,1800,1738],true);
+        }
+
+
+        // 05. GEOREFERENCIACIÓN — imágenes integradas dentro del documento Word.
         const geo=camposDiligenciados([["Latitud",inspeccion.latitud||""],["Longitud",inspeccion.longitud||""]]);
         const imagenGoogleMapsInforme = obtenerImagenGeoInspeccion(inspeccion, "imagenGoogleMaps");
         const imagenGoogleEarthInforme = obtenerImagenGeoInspeccion(inspeccion, "imagenGoogleEarth");
         const tieneImagenesGeo=!!(imagenGoogleMapsInforme||imagenGoogleEarthInforme);
         if(geo.length||tieneImagenesGeo){
-            cuerpo+=titulo("4. Georreferenciación",1);
+            cuerpo+=titulo("5. Georreferenciación",1);
             if(tieneImagenesGeo){
                 const anchoGeo=Math.floor(ANCHO_TABLA_MAESTRA/2);
                 const cabeceraGeo=`<w:tr><w:trPr><w:tblHeader/></w:trPr>${celdaWord("GOOGLE MAPS",{width:anchoGeo,shading:"000000",bold:true,color:"FFFFFF",align:"center",size:"16"})}${celdaWord("FOTO DE CONTEXTO",{width:ANCHO_TABLA_MAESTRA-anchoGeo,shading:"000000",bold:true,color:"FFFFFF",align:"center",size:"16"})}</w:tr>`;
@@ -16028,14 +16007,6 @@ async function generarWordPlantillaMaestra() {
                 cuerpo+=`<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchoGeo}"/><w:gridCol w:w="${ANCHO_TABLA_MAESTRA-anchoGeo}"/></w:tblGrid>${cabeceraGeo}${filaImagenesGeo}</w:tbl>`;
             }
             if(geo.length) cuerpo+=tabla2(geo.map(x=>fila2(x[0],x[1])));
-        }
-
-        // 05. HERRAMIENTAS DE SEGURIDAD
-        function serviciosRows(arr){ return (Array.isArray(arr)?arr:[]).map(s=>[s.servicio||"",s.horario||"",s.jornada||"",s.dias||"",s.modalidad||""]); }
-        if((inspeccion.seguridadActual||[]).length || (inspeccion.seguridadSugerida||[]).length){
-            cuerpo+=titulo("2. Herramientas de seguridad",1);
-            if((inspeccion.seguridadActual||[]).length) cuerpo+=titulo("Dispositivo de Seguridad actual",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadActual),[2400,1500,1400,1800,1738],true);
-            if((inspeccion.seguridadSugerida||[]).length) cuerpo+=titulo("Dispositivo de Seguridad sugerido",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadSugerida),[2400,1500,1400,1800,1738],true);
         }
 
         // 06. OBJETIVO Y METODOLOGÍA
@@ -16050,11 +16021,11 @@ async function generarWordPlantillaMaestra() {
         const metodologia="Para la elaboración del presente Informe Preventivo de Seguridad se recopila información mediante observación del entorno, revisión de controles, entrevistas y análisis de vulnerabilidades. Se identifican activos expuestos, amenazas pertinentes, brechas de control y posibles consecuencias, con soporte en evidencias disponibles. Los resultados orientan la valoración de riesgos y las medidas preventivas; las respuestas de evaluación no asignan automáticamente un nivel de riesgo.";
         const metodologiaDiagnostico="Para elaborar el diagnóstico inicial se recopila y organiza la información registrada durante la visita, mediante observación del entorno, revisión de las condiciones y controles de seguridad, entrevistas y análisis de las evidencias disponibles. Se documentan las condiciones identificadas, los hallazgos y las recomendaciones correspondientes. La calificación inicial del riesgo se presenta junto con la observación que la sustenta y no se deriva de una lista de chequeo ni de una matriz de riesgos.";
         if (esDiagnosticoInicial) {
-            cuerpo+=titulo("5. Alcance y metodología del diagnóstico inicial",1)
+            cuerpo+=titulo("6. Alcance y metodología del diagnóstico inicial",1)
                 + bloqueTexto("Objetivo del diagnóstico",objetivoGeneral)
                 + bloqueTexto("Metodología",metodologiaDiagnostico);
         } else {
-            cuerpo+=titulo("3. Contexto, objetivos y metodología del análisis preventivo",1)
+            cuerpo+=titulo("6. Contexto, objetivos y metodología del análisis preventivo",1)
                 + bloqueTexto("Objetivo General",objetivoGeneral)
                 + titulo("Objetivos Específicos",2)
                 + listaParrafos(objetivos)
@@ -16124,7 +16095,7 @@ async function generarWordPlantillaMaestra() {
                 const [fondo,color] = colorNivel(r.nivel);
                 return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(r.nombre,{width:7961,size:"17"})}${celdaWord(r.nivel || "Sin calificar",{width:2813,shading:fondo,bold:true,color,align:"center",size:"17"})}</w:tr>`;
             }).join("");
-            cuerpo += titulo("6. Riesgos identificados y calificación inicial",1)
+            cuerpo += titulo("7. Riesgos identificados y calificación inicial",1)
                 + parrafoWord("Riesgos identificados durante la visita y nivel de calificación registrado. Esta síntesis no reemplaza una matriz de riesgos.",{font:"Century Gothic",size:"16",after:70,line:240})
                 + `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B8B8B8"/><w:left w:val="single" w:sz="5" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="5" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="4" w:color="D5DDE5"/><w:insideV w:val="single" w:sz="4" w:color="D5DDE5"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="7961"/><w:gridCol w:w="2813"/></w:tblGrid><w:tr><w:trPr><w:tblHeader/></w:trPr>${celdaWord("RIESGO IDENTIFICADO",{width:7961,shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"16"})}${celdaWord("CALIFICACIÓN",{width:2813,shading:"111111",bold:true,color:"FFFFFF",align:"center",size:"16"})}</w:tr>${filasXML}</w:tbl>`
                 + titulo("Calificación inicial de seguridad de la copropiedad",2)
@@ -16152,7 +16123,7 @@ async function generarWordPlantillaMaestra() {
                 : [];
             const etiquetaEv = {C:"Cumple",P:"Parcial",NC:"No cumple",NA:"No aplica",NV:"No verificado"};
             if (!todosEv.length) {
-                cuerpo += titulo("4. Análisis técnico de riesgos y vulnerabilidades",1)
+                cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
                     + parrafoWord("No se pudo cargar el catálogo de preguntas correspondiente a la evaluación. Verifique la versión del módulo antes de emitir el informe.",{font:"Century Gothic",size:"17",after:80,line:250});
             } else {
             const filasEv = [];
@@ -16299,7 +16270,7 @@ async function generarWordPlantillaMaestra() {
 
             // CAM-INFORME-APARIENCIA-02: metadata del informe en líneas independientes.
             // Solo modifica el contenido generado; la plantilla Word maestra permanece intacta.
-            cuerpo += titulo("4. Análisis técnico de riesgos y vulnerabilidades",1)
+            cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
                 + parrafoWord(`Sector evaluado: ${ev.sector || "No consignado"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
                 + parrafoWord(`Establecimiento: ${ev.lugar || ev.inspeccionCliente || inspeccion.cliente || "No consignado"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
                 + parrafoWord(`Ciudad: ${ev.ciudad || inspeccion.ciudad || "No consignada"}. Fecha: ${ev.fecha || inspeccion.fecha || "No consignada"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
@@ -16323,7 +16294,7 @@ async function generarWordPlantillaMaestra() {
                 + parrafoWord("Las condiciones registradas deben analizarse en relación con los activos expuestos, las amenazas pertinentes, los controles existentes, la posibilidad de ocurrencia y las consecuencias potenciales. La valoración y priorización se documentan en la matriz de riesgos con la metodología vigente de TECCHNEX; una respuesta NC o Parcial no asigna automáticamente un nivel de riesgo.",{font:"Century Gothic",size:"17",after:80,line:250});
             }
         } else {
-            cuerpo += titulo("4. Análisis técnico de riesgos y vulnerabilidades",1)
+            cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
                 + parrafoWord("No hay una evaluación técnica de vulnerabilidades asociada a esta evaluación. La lista de chequeo tradicional no se presenta como sustituto del análisis preventivo. Abra el módulo Análisis de vulnerabilidades, vincule la evaluación correspondiente y guárdela antes de generar el informe.",{font:"Century Gothic",size:"17",after:80,line:250});
         }
 
@@ -16334,12 +16305,12 @@ async function generarWordPlantillaMaestra() {
                 const puntuacion = Number(r.p || 0) * Number(r.i || 0);
                 return [idRiesgoNuevo05(i), r.area || "", r.elemento || r.nombre || "", String(r.p || ""), String(r.i || ""), String(puntuacion), nivelRiesgoNuevo05(r), r.tratamiento || ""];
             });
-            cuerpo += titulo("5. Análisis y evaluación de riesgos", 1)
+            cuerpo += titulo("8. Análisis y evaluación de riesgos", 1)
                 + (filasRiesgosNuevo05.length
                     ? tablaGenerica(["ID", "Área", "Riesgo / elemento", "Prob.", "Impacto", "P × I", "Nivel", "Medida de tratamiento"], filasRiesgosNuevo05, [650, 1100, 2100, 700, 900, 650, 800, 2040])
                     : parrafoWord("No se han registrado riesgos en el nuevo análisis de esta inspección.", {font:"Century Gothic",size:"17",color:"666666",after:80,line:250}));
         } else if(matrizParaInforme.length){
-            cuerpo+=titulo("5. Análisis y evaluación de riesgos — matriz",1)+tablaGenerica(["#","Área","Elemento / Peligro","Probabilidad","Impacto","Puntuación","Nivel","Tratamiento"],matrizParaInforme.map((r,i)=>[String(i+1),r.area||"",r.peligro||"",r.probabilidad||"",r.impacto||"",r.puntuacion||"",r.nivel||"",r.tratamiento||""]),[500,1100,1900,900,800,900,900,1838]);
+            cuerpo+=titulo("8. Análisis y evaluación de riesgos — matriz",1)+tablaGenerica(["#","Área","Elemento / Peligro","Probabilidad","Impacto","Puntuación","Nivel","Tratamiento"],matrizParaInforme.map((r,i)=>[String(i+1),r.area||"",r.peligro||"",r.probabilidad||"",r.impacto||"",r.puntuacion||"",r.nivel||"",r.tratamiento||""]),[500,1100,1900,900,800,900,900,1838]);
         }
 
         // CAM-MAPA-CALOR-IMAGEN-01: mapa renderizado a PNG para preservar la apariencia al exportar a Word.
@@ -16392,7 +16363,7 @@ async function generarWordPlantillaMaestra() {
             });
             const mapaCalorDataUrl=await crearImagenMapaCalorWord(celdas);
             const mapaCalorImagen=await agregarImagenWord(mapaCalorDataUrl,"mapa_calor","Mapa de calor de riesgos",17.2,8.2);
-            cuerpo+=titulo("6. Mapa de calor — distribución de riesgos",1)
+            cuerpo+=titulo("9. Mapa de calor — distribución de riesgos",1)
                 +(mapaCalorImagen ? tablaContenedoraImagenAlineadaWord(mapaCalorImagen) : tablaMapaCalorWord(celdas))
                 +parrafoWord("El valor principal corresponde a probabilidad × impacto. Los códigos R- identifican los riesgos de la matriz. Las filas representan probabilidad y las columnas impacto.",{font:'Century Gothic',size:'16',color:'666666',before:60,after:60})
                 +parrafoWord("La clasificación visual corresponde al producto de probabilidad por impacto: riesgo bajo 1–4, medio 5–9, alto 10–14 y crítico 15–25.",{font:'Century Gothic',size:'15',color:'555555',before:40,after:80});
@@ -16403,7 +16374,7 @@ async function generarWordPlantillaMaestra() {
         // CAM-ANALISIS-05 — Punto 11 del nuevo modelo: análisis, evidencias y tratamiento
         // agrupados por riesgo. Las imágenes se leen por mediaId desde IndexedDB.
         if (usaNuevoAnalisisRiesgos05) {
-            cuerpo += titulo("7. Análisis, evidencias y medidas de tratamiento", 1)
+            cuerpo += titulo("10. Análisis, evidencias y medidas de tratamiento", 1)
                 + parrafoWord("Las fotografías documentan condiciones visibles registradas durante la inspección. Su interpretación se limita a lo que puede observarse en cada imagen y debe leerse junto con la descripción del analista; por sí solas no acreditan la ocurrencia de un evento delictivo ni la falla de un dispositivo.", {font:"Century Gothic",size:"16",color:"555555",after:75,line:245})
                 + parrafoWord("Las medidas, responsables y fechas que se presentan corresponden a la información registrada en el análisis. Su inclusión no significa que la acción ya haya sido ejecutada o verificada. Este informe presenta la valoración registrada al momento de la inspección; no calcula riesgo residual posterior a la implementación de medidas.", {font:"Century Gothic",size:"16",color:"555555",after:90,line:245});
             if (!riesgosNuevo05.length) {
@@ -16742,17 +16713,17 @@ async function generarWordPlantillaMaestra() {
                     ? `La evaluación de vulnerabilidades está asociada, pero no cuenta con respuestas suficientes para calcular el cumplimiento. La cobertura registrada es ${metricasVulnerabilidadesResumen.cobertura}% (${metricasVulnerabilidadesResumen.respondidas} de ${metricasVulnerabilidadesResumen.aplicables} preguntas aplicables).`
                     : `El instrumento de vulnerabilidades registra ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% de cumplimiento observado y ${metricasVulnerabilidadesResumen.cobertura}% de cobertura (${metricasVulnerabilidadesResumen.respondidas} de ${metricasVulnerabilidadesResumen.aplicables} preguntas aplicables). Estos resultados son parciales y deben interpretarse según las preguntas efectivamente respondidas.`)
                 : "No se dispone de una evaluación de vulnerabilidades vinculada y verificable para esta inspección; por tanto, no se formula una conclusión global sobre ese componente.";
-            cuerpo += titulo("8. Conclusiones generales y prioridades de intervención",1);
+            cuerpo += titulo("11. Conclusiones generales y prioridades de intervención",1);
             cuerpo += parrafoWord(
                 `La inspección registra ${cantidadRiesgosConclusiones} ${cantidadRiesgosConclusiones === 1 ? "riesgo" : "riesgos"}: ${cantidadValoradosConclusiones} ${cantidadValoradosConclusiones === 1 ? "cuenta" : "cuentan"} con valoración completa${riesgosSinValoracion ? ` y ${riesgosSinValoracion === 1 ? "1 riesgo permanece pendiente" : `${riesgosSinValoracion} riesgos permanecen pendientes`} de valoración` : ""}. ${cantidadAltosConclusiones} ${cantidadAltosConclusiones === 1 ? "se clasifica" : "se clasifican"} como ${cantidadAltosConclusiones === 1 ? "alto o crítico" : "altos o críticos"}. Se registran ${hallazgosResumen05.length} ${usaNuevoAnalisisRiesgos05 ? (hallazgosResumen05.length === 1 ? "evidencia fotográfica" : "evidencias fotográficas") : (hallazgosResumen05.length === 1 ? "hallazgo" : "hallazgos")} y ${cantidadTratamientosConclusiones} ${cantidadTratamientosConclusiones === 1 ? "riesgo cuenta" : "riesgos cuentan"} con una medida de tratamiento registrada. El registro de una medida no acredita su ejecución ni su eficacia; estas deben verificarse por separado. Los datos describen el alcance y los registros disponibles, y no constituyen por sí solos una certificación de seguridad ni una valoración global de todas las condiciones del establecimiento.`,
                 {font:"Century Gothic",size:"16",align:"both",after:75,line:245}
             );
-            cuerpo += titulo("8.1. Prioridad identificada",2);
+            cuerpo += titulo("11.1. Prioridad identificada",2);
             cuerpo += parrafoWord(textoPrioridadConclusiones,{font:"Century Gothic",size:"16",align:"both",after:65,line:240});
-            cuerpo += titulo("8.2. Alcance y limitaciones de la evaluación",2);
+            cuerpo += titulo("11.2. Alcance y limitaciones de la evaluación",2);
             cuerpo += parrafoWord(textoVulnerabilidadesConclusiones,{font:"Century Gothic",size:"16",align:"both",after:55,line:240});
             cuerpo += parrafoWord("Las conclusiones se limitan a la información, áreas, elementos y evidencias registrados durante la inspección. Las condiciones no observadas, no verificadas o no incluidas en el alcance requieren evaluación complementaria; la ausencia de un registro no demuestra ausencia de vulnerabilidad o de riesgo.",{font:"Century Gothic",size:"16",align:"both",after:65,line:240});
-            cuerpo += titulo("8.3. Recomendación de gestión",2);
+            cuerpo += titulo("11.3. Recomendación de gestión",2);
             cuerpo += parrafoWord("Se recomienda que la administración convierta las medidas de tratamiento registradas en un plan de seguimiento, confirme responsables y fechas previstas, documente el estado de ejecución y conserve soportes verificables. Una medida solo deberá reportarse como implementada después de revisar sus evidencias; su eficacia deberá evaluarse antes de actualizar la valoración del riesgo. Este informe no calcula riesgo residual ni declara medidas cumplidas cuando no existe verificación registrada.",{font:"Century Gothic",size:"16",align:"both",after:90,line:240});
         }
         cuerpo += parrafoWord("La información antes descrita no implica que todos los riesgos hayan sido identificados o que no existan otros riesgos.", {font:"Century Gothic",size:"16",after:60,line:230});
@@ -16976,8 +16947,7 @@ h3{color:#000!important;border-bottom:1px solid #F2C500!important}
 }
 
 function obtenerSeccionAnalisisVulnerabilidadesTECCHNEX(indiceInspeccion) {
-    // CAM-TRAZABILIDAD-02: cliente normalizado + fecha de visita; siempre se evalúa la última inspección del cliente.
-    // Solo se modifica la recuperación de datos. El contenido y el diseño del informe PDF permanecen sin cambios.
+    // CAM-TRAZABILIDAD-03: recuperación estricta por UUID; idControl solo como compatibilidad única.
     const KEY_VULN = "tecchnex_lista_vulnerabilidades_multisector_v1";
     const RECORDS_KEY_VULN = KEY_VULN + "_registros_v2";
     let lista = [], inspeccionObjetivo = null;
@@ -16985,44 +16955,16 @@ function obtenerSeccionAnalisisVulnerabilidadesTECCHNEX(indiceInspeccion) {
     if (!Array.isArray(lista)) lista = [];
     const indiceSolicitado = Number(indiceInspeccion);
     inspeccionObjetivo = Number.isInteger(indiceSolicitado) && indiceSolicitado >= 0 ? lista[indiceSolicitado] : null;
-    const normCliente = valor => String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
-    const nomCliente = x => normCliente(x && (x.cliente || x.nombreCliente || x.razonSocial));
-    const fecha = x => { const v=String(x && (x.fecha || x.fechaInspeccion) || "").trim(); const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/); return m ? m[3]+"-"+String(m[2]).padStart(2,"0")+"-"+String(m[1]).padStart(2,"0") : v.slice(0,10); };
-    const idNorm = valor => String(valor || "").trim().toLowerCase();
     if (!inspeccionObjetivo) return '<section class="bloque-pdf analisis-vulnerabilidades-pdf"><h2>Análisis técnico de vulnerabilidades</h2><p>No se encontró una inspección válida para asociar la evaluación.</p></section>';
-    const clienteObjetivo = nomCliente(inspeccionObjetivo), fechaObjetivo = fecha(inspeccionObjetivo);
-    const indicesCliente = lista.map((x,i)=>nomCliente(x)===clienteObjetivo?i:-1).filter(i=>i>=0);
-    const indiceUltimo = indicesCliente.slice().sort((a,b)=>{const da=Date.parse((fecha(lista[a])||"")+"T12:00:00"),db=Date.parse((fecha(lista[b])||"")+"T12:00:00");if(Number.isFinite(da)&&Number.isFinite(db)&&da!==db)return db-da;if(Number.isFinite(da)!==Number.isFinite(db))return Number.isFinite(db)?1:-1;return b-a})[0];
-    if (clienteObjetivo && indiceUltimo !== indiceSolicitado) return '<section class="bloque-pdf analisis-vulnerabilidades-pdf"><h2>Análisis técnico de vulnerabilidades</h2><p>La evaluación técnica se vincula a la última inspección del cliente. La inspección seleccionada corresponde a una visita anterior; genere este informe desde la última inspección o seleccione el registro más reciente.</p></section>';
-    const cuentaCliente = indicesCliente.length;
+    const uuidObjetivo = String(inspeccionObjetivo.idInspeccionInterno || "").trim().toLowerCase();
+    const idObjetivo = String(inspeccionObjetivo.idControl || inspeccionObjetivo.idControlInspeccion || "").trim().toLowerCase();
     const coincide = ev => {
         if (!ev) return false;
-        const clienteEv = normCliente(ev.inspeccionCliente || ev.cliente || ev.nombreCliente);
-        const fechaEvRaw = String(ev.inspeccionFecha || ev.fechaInspeccion || "").trim();
-        const fechaEvMatch = fechaEvRaw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-        const fechaEv = fechaEvMatch ? fechaEvMatch[3]+"-"+String(fechaEvMatch[2]).padStart(2,"0")+"-"+String(fechaEvMatch[1]).padStart(2,"0") : fechaEvRaw.slice(0,10);
-        const idEv = idNorm(ev.inspeccionIdControl || ev.idControl || ev.idControlInspeccion);
-        const idObj = idNorm(inspeccionObjetivo.idControl || inspeccionObjetivo.idControlInspeccion);
-        if (clienteObjetivo && clienteEv && clienteEv !== clienteObjetivo) return false;
-        // La coincidencia exacta por ID es la evidencia más fuerte; después se usa cliente/fecha.
-        // El ID exacto sigue siendo la evidencia prioritaria.
-        if (idObj && idEv && idObj === idEv) return true;
-        // CAM-VULN-INFORME-ASOCIACION-01: respaldo estricto para IDs regenerados
-        // durante restauraciones/importaciones; no mezcla visitas de otro día/tipo.
-        if (clienteObjetivo && clienteEv && fechaObjetivo && fechaEv) {
-            if (fechaObjetivo !== fechaEv) return false;
-            const tipoObjetivo = normCliente(inspeccionObjetivo.tipo || "");
-            const tipoEvaluacion = normCliente(ev.inspeccionTipo || ev.tipo || "");
-            if (tipoObjetivo && tipoEvaluacion && tipoObjetivo !== tipoEvaluacion) return false;
-            return true;
-        }
-        if (idObj && idEv && idObj !== idEv) return false;
-        if (clienteObjetivo && clienteEv && clienteEv === clienteObjetivo) {
-            if (ev.inspeccionIndice !== null && ev.inspeccionIndice !== undefined && String(ev.inspeccionIndice).trim() !== "" && Number(ev.inspeccionIndice) === indiceSolicitado) return true;
-            if (cuentaCliente === 1) return true;
-            return false;
-        }
-        return !clienteEv && idObj && idEv && idObj === idEv;
+        const uuidEval = String(ev.inspeccionSyncId || "").trim().toLowerCase();
+        if (uuidObjetivo && uuidEval) return uuidObjetivo === uuidEval;
+        const idEval = String(ev.inspeccionIdControl || ev.idControl || ev.idControlInspeccion || "").trim().toLowerCase();
+        if (!idObjetivo || !idEval || idObjetivo !== idEval) return false;
+        return lista.filter(x => String(x && (x.idControl || x.idControlInspeccion) || "").trim().toLowerCase() === idObjetivo).length === 1;
     };
     let d = null;
     if (coincide(inspeccionObjetivo.evaluacionVulnerabilidades)) d = inspeccionObjetivo.evaluacionVulnerabilidades;
@@ -17035,8 +16977,8 @@ function obtenerSeccionAnalisisVulnerabilidadesTECCHNEX(indiceInspeccion) {
     try {
         if (!d) { const heredada = JSON.parse(localStorage.getItem(KEY_VULN) || "null"); if (coincide(heredada)) d = heredada; }
     } catch (e) {}
-    if (d) d = { ...d, inspeccionIndice: indiceSolicitado, inspeccionCliente: inspeccionObjetivo.cliente || inspeccionObjetivo.nombreCliente || inspeccionObjetivo.razonSocial || d.inspeccionCliente || "", inspeccionFecha: fechaObjetivo, inspeccionIdControl: inspeccionObjetivo.idControl || inspeccionObjetivo.idControlInspeccion || d.inspeccionIdControl || d.idControl || "" };
-    if (!d) return '<section class="bloque-pdf analisis-vulnerabilidades-pdf"><h2>Análisis técnico de vulnerabilidades</h2><p>No existe una evaluación guardada para la última inspección de este cliente. Abra «Análisis de vulnerabilidades» desde la inspección más reciente, complete o recupere su evaluación y guárdela antes de generar el informe.</p></section>';
+    if (!d) return '<section class="bloque-pdf analisis-vulnerabilidades-pdf"><h2>Análisis técnico de vulnerabilidades</h2><p>No existe una evaluación asociada de forma inequívoca a esta inspección. Revise la vinculación del análisis antes de generar el informe.</p></section>';
+    d = { ...d, inspeccionIndice: indiceSolicitado };
     const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const respuestas = d.respuestas || {}, notas = d.observacionesPorPregunta || {};
     // CAM-VULN-INFORME-CATALOGO-01: reutiliza las mismas preguntas e índices de la evaluación.
@@ -20859,19 +20801,45 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 (function(){
  'use strict';
  const $=id=>document.getElementById(id);
+ const formulario=$('cam04ModoGuiado');
+ const tarjeta=()=>$('cam04FormularioAvanzado');
+ const historial=()=>$('cam04HistorialWrap');
+ function ocultarHistorial(){if(historial())historial().style.display='none';}
+ function mostrarHistorial(){formulario.style.display='none';if(tarjeta())tarjeta().style.display='none';if(historial())historial().style.display='block';}
+ function mostrarInicio(tieneRiesgos){if(tieneRiesgos)mostrarHistorial();else mostrarGuiado();}
+ function mostrarFormularioEdicion(){formulario.style.display='none';ocultarHistorial();if(tarjeta())tarjeta().style.display='block';}
+ function nuevoRiesgo(){try{if(window.CAMAnalisisRiesgos04&&typeof window.CAMAnalisisRiesgos04.limpiar==='function'){window.CAMAnalisisRiesgos04.limpiar();}indice=0;respuestas={};if(formulario){formulario.style.display='block';}if(tarjeta()){tarjeta().style.display='none';}ocultarHistorial();pintar();}catch(error){console.error('CAM04 · No se pudo iniciar un nuevo riesgo:',error);if(formulario){formulario.style.display='block';}if(tarjeta()){tarjeta().style.display='none';}ocultarHistorial();try{indice=0;respuestas={};pintar();}catch(errorGuia){console.error('CAM04 · Error al mostrar la guía:',errorGuia);alert('No fue posible abrir la guía para construir un nuevo riesgo. Recargue el laboratorio y vuelva a intentarlo.');}}}
+ let indice=0, respuestas={};
  const pasos=[
   {titulo:'¿En qué área se encuentra la situación?',ayuda:'Indique el sector general donde observó la condición. Ejemplo: acceso principal, cerramiento perimetral, parqueaderos o cuarto técnico.',campo:'area',tipo:'text',placeholder:'Ej. Cerramiento perimetral'},
   {titulo:'¿Qué elemento o situación observó?',ayuda:'Identifique el elemento concreto. Ejemplo: puerta peatonal, muro, cámara, iluminación o control de ingreso.',campo:'elemento',tipo:'text',placeholder:'Ej. Puerta peatonal de acceso'},
-  {titulo:'¿Qué condición encontró?',ayuda:'Describa únicamente lo observado, sin exagerar ni anticipar consecuencias. Si no cuenta con información suficiente, puede indicarlo y continuar.',campo:'descripcion',tipo:'textarea',placeholder:'Ej. La puerta presenta una altura que facilita que una persona pueda treparla.',opcional:true},
-  {titulo:'¿Qué evento podría ocurrir?',ayuda:'Formule el riesgo como un evento posible, no como una condición. Ejemplo: ingreso no autorizado de personas a las instalaciones.',campo:'nombre',tipo:'text',placeholder:'Ej. Ingreso no autorizado a las instalaciones'},
-  {titulo:'¿Qué podría pasar si ocurre?',ayuda:'Mencione consecuencias razonables para las personas, los bienes o la operación. No es necesario enumerar consecuencias que no tengan relación con el escenario.',campo:'consecuencias',tipo:'textarea',placeholder:'Ej. Hurto, confrontación con residentes o daños materiales.',opcional:true},
-  {titulo:'¿Qué probabilidad considera que existe?',ayuda:'Seleccione según la posibilidad de ocurrencia y la información disponible. La guía orienta, pero la decisión final corresponde al analista. Si no puede determinarla, déjela sin seleccionar y continúe al modo avanzado.',campo:'prob',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Rara'],['2','2 · Improbable'],['3','3 · Posible'],['4','4 · Probable'],['5','5 · Casi segura']]},
-  {titulo:'¿Qué impacto tendría la materialización?',ayuda:'Valore la magnitud de las consecuencias posibles. No confunda impacto con probabilidad. Si no cuenta con elementos para decidir, puede dejarlo pendiente en el modo avanzado.',campo:'impacto',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Insignificante'],['2','2 · Menor'],['3','3 · Moderado'],['4','4 · Mayor'],['5','5 · Catastrófico']]},
-  {titulo:'¿Qué medida recomienda?',ayuda:'Proponga una acción concreta que reduzca la posibilidad del evento o limite sus consecuencias. Si aún no tiene una recomendación, puede continuar y completarla en el formulario avanzado.',campo:'tratamiento',tipo:'textarea',placeholder:'Ej. Adecuar la altura y protección del acceso, e implementar verificación periódica.',opcional:true}
+  {titulo:'¿Qué condición o vulnerabilidad encontró?',ayuda:'Describa lo observado: qué está pasando, dónde y de qué manera puede facilitar un evento. Evite incluir consecuencias en esta respuesta.',campo:'condicion',tipo:'textarea',placeholder:'Ej. La puerta peatonal tiene una altura que facilita que una persona pueda treparla.',opcional:true},
+  {titulo:'¿Qué evento podría ocurrir?',ayuda:'Formule el hecho no deseado que podría materializarse aprovechando esa condición. Ejemplo: ingreso no autorizado de una persona.',campo:'evento',tipo:'text',placeholder:'Ej. Ingreso no autorizado a las instalaciones'},
+  {titulo:'¿Qué consecuencias podría generar?',ayuda:'Indique efectos posibles para las personas, los bienes y la operación. Incluya solo consecuencias razonables para este escenario.',campo:'consecuencias',tipo:'textarea',placeholder:'Ej. Hurto, confrontación con residentes o lesiones.',opcional:true},
+  {titulo:'Así se construye el escenario de riesgo',ayuda:'La guía redacta la relación entre la condición observada y el evento posible. Las consecuencias permanecen en su campo específico para evitar duplicarlas en el informe. Revise la redacción y vuelva atrás si necesita corregir respuestas.',campo:'escenario',tipo:'scenario'},
+  {titulo:'¿Qué controles de seguridad existen actualmente?',ayuda:'Registre medidas que ya están implementadas y que podrían prevenir el evento o reducir sus consecuencias. No confunda controles existentes con recomendaciones nuevas.',campo:'controles',tipo:'textarea',placeholder:'Ej. Vigilancia presencial desde portería y cámara orientada al acceso. Si no conoce los controles, indíquelo.',opcional:true},
+  {titulo:'¿Hay antecedentes o condiciones de exposición que debamos considerar?',ayuda:'Puede indicar incidentes conocidos, frecuencia de exposición, horarios, facilidad de acceso u otra información verificable. No suponga ni invente antecedentes.',campo:'antecedentes',tipo:'textarea',placeholder:'Ej. La condición permanece durante todo el día. No se conocen incidentes anteriores.',opcional:true},
+  {titulo:'¿Qué probabilidad considera que existe?',ayuda:'Seleccione según la posibilidad de ocurrencia y la información disponible. La guía orienta, pero la decisión final corresponde al analista. Si no puede determinarla, déjela pendiente para revisarla en modo avanzado.',campo:'prob',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Rara'],['2','2 · Improbable'],['3','3 · Posible'],['4','4 · Probable'],['5','5 · Casi segura']]},
+  {titulo:'¿Qué impacto tendría la materialización?',ayuda:'Valore la magnitud de las consecuencias posibles. No confunda impacto con probabilidad. Si no cuenta con elementos para decidir, déjelo pendiente para revisarlo en modo avanzado.',campo:'impacto',tipo:'select',opcional:true,opciones:[['','Seleccione una valoración'],['1','1 · Insignificante'],['2','2 · Menor'],['3','3 · Moderado'],['4','4 · Mayor'],['5','5 · Catastrófico']]},
+  {titulo:'¿Qué medida recomienda?',ayuda:'Proponga una acción concreta que reduzca la posibilidad del evento o limite sus consecuencias. La recomendación debe responder a la condición identificada y a los controles que hacen falta.',campo:'tratamiento',tipo:'textarea',placeholder:'Ej. Adecuar la altura y protección del acceso, y verificar periódicamente su estado.',opcional:true}
  ];
- let indice=0, respuestas={};
- const formulario=$('cam04ModoGuiado');
- const tarjeta=document.querySelector('#camAnalisis04Modal .cam04-body > .cam04-card');
+ function limpiarPuntoFinal(texto){
+  return String(texto||'').trim().replace(/[.\s;:,]+$/,'');
+ }
+ function iniciarMinuscula(texto){
+  const t=limpiarPuntoFinal(texto);
+  return t ? t.charAt(0).toLowerCase()+t.slice(1) : '';
+ }
+ function escenario(){
+  const condicion=limpiarPuntoFinal(respuestas.condicion||'');
+  const evento=limpiarPuntoFinal(respuestas.evento||'');
+  if(!condicion&&!evento)return 'Complete la condición observada y el evento posible para construir el escenario.';
+  if(condicion&&evento){
+   return 'La condición observada —'+condicion+'— podría facilitar la ocurrencia del siguiente evento: '+iniciarMinuscula(evento)+'.';
+  }
+  if(condicion)return 'La condición observada —'+condicion+'— puede representar una vulnerabilidad que requiere análisis para determinar qué evento podría facilitarse.';
+  return 'El evento posible identificado es: '+evento+'. Se requiere completar la condición observada para contextualizar el escenario.';
+ }
  function pintar(){
   const p=pasos[indice]; if(!p)return;
   $('cam04GuiaContador').textContent='PASO '+(indice+1)+' DE '+pasos.length;
@@ -20879,7 +20847,9 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   $('cam04GuiaAyuda').textContent=p.ayuda;
   $('cam04GuiaProgreso').style.width=((indice+1)/pasos.length*100)+'%';
   let control='';
-  if(p.tipo==='select'){
+  if(p.tipo==='scenario'){
+   control='<div style="padding:14px;border:1px solid #99d5d2;background:#f0fdfa;border-radius:9px;color:#134e4a;line-height:1.6;font-weight:500">'+escapar(escenario())+'</div><p style="font-size:12px;color:#64748b;margin:8px 0 0">Este texto se incorporará a la descripción del riesgo junto con los controles y antecedentes aportados.</p>';
+  }else if(p.tipo==='select'){
    control='<select id="cam04GuiaValor">'+p.opciones.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>';
   }else if(p.tipo==='textarea'){
    control='<textarea id="cam04GuiaValor" rows="4" placeholder="'+p.placeholder+'"></textarea>';
@@ -20887,48 +20857,45 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    control='<input id="cam04GuiaValor" type="text" placeholder="'+p.placeholder+'">';
   }
   $('cam04GuiaEntrada').innerHTML=control+(p.opcional?'<label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:#475569"><input id="cam04GuiaSinInfo" type="checkbox" style="width:auto"> No tengo información suficiente por ahora</label>':'');
-  $('cam04GuiaValor').value=respuestas[p.campo]||'';
+  if(p.tipo!=='scenario') $('cam04GuiaValor').value=respuestas[p.campo]||'';
   if(p.opcional && respuestas[p.campo+'SinInfo']) $('cam04GuiaSinInfo').checked=true;
   $('cam04GuiaAtras').disabled=indice===0;
   $('cam04GuiaSiguiente').textContent=indice===pasos.length-1?'Pasar a revisión →':'Continuar →';
  }
+ function escapar(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  function guardarRespuesta(){
-  const p=pasos[indice], el=$('cam04GuiaValor');
+  const p=pasos[indice]; if(p.tipo==='scenario')return;
+  const el=$('cam04GuiaValor');
   respuestas[p.campo]=el?el.value.trim():'';
   respuestas[p.campo+'SinInfo']=!!$('cam04GuiaSinInfo')?.checked;
   if(respuestas[p.campo+'SinInfo']) respuestas[p.campo]='';
  }
  function copiarAlFormulario(){
-  const mapa={area:'cam04Area',elemento:'cam04Elemento',nombre:'cam04Nombre',descripcion:'cam04Descripcion',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
+  const mapa={area:'cam04Area',elemento:'cam04Elemento',evento:'cam04Nombre',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
   Object.keys(mapa).forEach(k=>{if($(mapa[k])) $(mapa[k]).value=respuestas[k]||'';});
-  if(typeof actualizarValor==='function') actualizarValor();
- }
- // Recupera en la guía los cambios hechos en el formulario avanzado.
- // La guía y el formulario comparten los mismos campos; no toca almacenamiento ni evidencias.
- function copiarDesdeFormulario(){
-  const mapa={area:'cam04Area',elemento:'cam04Elemento',nombre:'cam04Nombre',descripcion:'cam04Descripcion',prob:'cam04Prob',impacto:'cam04Impacto',consecuencias:'cam04Consecuencias',tratamiento:'cam04Tratamiento'};
-  Object.keys(mapa).forEach(k=>{
-   const campo=$(mapa[k]);
-   if(!campo) return;
-   respuestas[k]=campo.value||'';
-   respuestas[k+'SinInfo']=false;
-  });
+  const partes=[];
+  if(respuestas.condicion) partes.push('CONDICIÓN OBSERVADA: '+respuestas.condicion);
+  partes.push('ESCENARIO DE RIESGO: '+escenario());
+  if(respuestas.controles) partes.push('CONTROLES EXISTENTES: '+respuestas.controles);
+  else if(respuestas.controlesSinInfo) partes.push('CONTROLES EXISTENTES: No se cuenta con información suficiente.');
+  if(respuestas.antecedentes) partes.push('ANTECEDENTES Y EXPOSICIÓN: '+respuestas.antecedentes);
+  else if(respuestas.antecedentesSinInfo) partes.push('ANTECEDENTES Y EXPOSICIÓN: No se cuenta con información suficiente.');
+  if($('cam04Descripcion')) $('cam04Descripcion').value=partes.join('\n\n');
  }
  window.CAM04Asistente={
-  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta)tarjeta.style.display='block';$('cam04ModoAvanzadoAviso')?.remove();const aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';aviso.textContent='La guía completó los campos disponibles. Revise la información, confirme la probabilidad y el impacto, agregue fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';tarjeta?.prepend(aviso);}},
+  siguiente(){guardarRespuesta();if(indice<pasos.length-1){indice++;pintar();}else{copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';let aviso=$('cam04ModoAvanzadoAviso');if(!aviso){aviso=document.createElement('div');aviso.id='cam04ModoAvanzadoAviso';aviso.className='cam04-guia-ayuda';tarjeta()?.prepend(aviso);}aviso.textContent='Revise el escenario y los datos transferidos. Las consecuencias se conservan en su campo independiente para evitar repeticiones. Confirme probabilidad e impacto, complete responsable y seguimiento, asocie fotografías si corresponde y guarde el riesgo. La guía no asigna valoraciones ni guarda datos por sí sola.';}},
   anterior(){guardarRespuesta();if(indice>0){indice--;pintar();}},
   limpiar(){indice=0;respuestas={};pintar();},
-  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta)tarjeta.style.display='block';},
-  mostrarGuiado(){copiarDesdeFormulario();formulario.style.display='block';if(tarjeta)tarjeta.style.display='none';pintar();}
+  cambiarAvanzado(){guardarRespuesta();copiarAlFormulario();formulario.style.display='none';if(tarjeta())tarjeta().style.display='block';ocultarHistorial();},
+  mostrarGuiado(){formulario.style.display='block';if(tarjeta())tarjeta().style.display='none';ocultarHistorial();pintar();},
+  mostrarHistorial, mostrarInicio, mostrarFormularioEdicion, nuevoRiesgo,
  };
- // The guided path is the default; the existing advanced form and save function remain intact.
  document.addEventListener('DOMContentLoaded',function(){CAM04Asistente.mostrarGuiado();});
- const modal=$('camAnalisis04Modal');
- if(modal){const observer=new MutationObserver(()=>{if(modal.style.display==='block' && formulario.style.display!=='none') CAM04Asistente.mostrarGuiado();});observer.observe(modal,{attributes:true,attributeFilter:['style']});}
+ // La vista inicial se decide desde CAMAnalisisRiesgos04.abrir() según los riesgos recuperados.
 })();
 </script>
 
-   <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo · Modo avanzado</h3><button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.mostrarGuiado()">← Volver a la guía</button></div>
+   <div class="cam04-card" id="cam04FormularioAvanzado" style="display:none"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0 0 12px;color:#123b5d">Registrar riesgo · Modo avanzado</h3><button type="button" class="cam04-btn secondary" onclick="CAM04Asistente.mostrarGuiado()">← Volver a la guía</button></div>
     <div class="cam04-grid">
      <div class="cam04-field"><label>Área</label><input id="cam04Area" placeholder="Ej. Cerramiento perimetral"></div>
      <div class="cam04-field"><label>Elemento / situación</label><input id="cam04Elemento" placeholder="Ej. Puerta peatonal"></div>
@@ -20952,9 +20919,12 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     <div id="cam04Valoracion" style="margin-top:10px;font-weight:bold;color:#334155">Seleccione probabilidad e impacto para calcular la valoración.</div>
     <div class="cam04-actions"><button id="cam04GuardarBtn" class="cam04-btn" onclick="CAMAnalisisRiesgos04.agregar()">＋ Agregar riesgo</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.limpiar()">Limpiar formulario</button></div>
    </div>
+   <div id="cam04HistorialWrap" style="display:none">
+   <div class="cam04-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b style="color:#123b5d">Historial de riesgos de esta inspección</b><div style="font-size:12px;color:#64748b">Consulte o edite los riesgos registrados, o incorpore uno nuevo.</div></div><button type="button" class="cam04-btn" onclick="CAM04Asistente.nuevoRiesgo()">＋ Construir nuevo riesgo</button></div>
    <div class="cam04-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="margin:0;color:#123b5d">Riesgos de esta inspección</h3><span class="cam04-pill" id="cam04Estado">En elaboración</span></div><div id="cam04Lista" style="overflow:auto;margin-top:8px">Aún no hay riesgos registrados.</div><div class="cam04-actions"><button class="cam04-btn" onclick="CAMAnalisisRiesgos04.guardar()">Guardar análisis</button><button class="cam04-btn secondary" onclick="CAMAnalisisRiesgos04.finalizar()">Finalizar análisis</button></div></div>
    <div class="cam04-card"><h3 style="margin:0;color:#123b5d">Vista previa · Mapa de calor</h3><div style="font-size:12px;color:#64748b">Representación preliminar de los riesgos registrados en esta inspección.</div><div class="cam04-heat" id="cam04Mapa"></div></div>
-   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1 LAB · Vulnerabilidades y acciones específicas · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
+   </div>
+   <div style="font-size:11px;color:#64748b;margin-top:12px">CAM-ANÁLISIS-05 V1.2 LAB · Guía de construcción de escenarios y gestión de riesgos · Persistencia local en el expediente de inspección · Sin escrituras en Supabase.</div>
   </div>
  </div>
 </div>
@@ -21080,7 +21050,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     const mayorNumero=Math.max(0,...lista.flatMap(r=>(r.evidencias||[]).map(e=>parseInt(String(e.numero||'').replace(/\D/g,''),10)||0)));
     this._siguienteHallazgo=Math.max(Number(ins.analisisRiesgos04?.siguienteHallazgo)||1,mayorNumero+1);
     $('cam04Subtitulo').textContent=ins.nombrePuesto||ins.puesto||ins.cliente||'Inspección seleccionada';
-    $('camAnalisis04Modal').style.display='block';render();
+    $('camAnalisis04Modal').style.display='block';render();window.CAM04Asistente?.mostrarInicio(lista.length>0);
    }catch(e){alert(e.message);}
   },
   cerrar(){$('camAnalisis04Modal').style.display='none';},
@@ -21094,7 +21064,10 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     alert('Describa individualmente lo observado en cada fotografía antes de agregar el riesgo.');return;
    }
    if(archivos.some(f=>!String(f.type||'').startsWith('image/'))){alert('Seleccione únicamente archivos de imagen.');return;}
-   if(!leer()){alert('No se encontró la inspección activa.');return;}
+   const inspeccionAntesDeAgregar=leer();
+   if(!inspeccionAntesDeAgregar){alert('No se encontró la inspección activa.');return;}
+   const analisisFinalizado=inspeccionAntesDeAgregar.analisisRiesgos04?.estado==='FINALIZADO';
+   if(analisisFinalizado&&!confirm('Este análisis está FINALIZADO. Para agregar un nuevo riesgo se reabrirá y su estado volverá a EN ELABORACIÓN. ¿Desea continuar?'))return;
    let siguienteHallazgo=Math.max(Number(this._siguienteHallazgo)||1,Number(leer()?.analisisRiesgos04?.siguienteHallazgo)||1);
    const evidencias=[];
    try{
@@ -21135,13 +21108,25 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    }
    const indiceGuardado=indiceEdicionRiesgo;
    this._siguienteHallazgo=siguienteHallazgo;
-   try{guardarLocal.call(this);}catch(error){
-    if(indiceGuardado!==null&&accionAnterior) lista[indiceGuardado]=accionAnterior; else lista.pop();
-    alert('El riesgo no pudo persistirse en la inspección. No cierre el módulo. Detalle: '+error.message);return;
+   try{
+    guardarLocal.call(this);
+    if(analisisFinalizado){
+     const registros=leerInspecciones();
+     const idxReabrir=identidadActiva?registros.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;
+     if(idxReabrir<0||!registros[idxReabrir]?.analisisRiesgos04)throw new Error('El riesgo se guardó, pero no se pudo actualizar el estado del análisis.');
+     registros[idxReabrir].analisisRiesgos04.estado='EN_ELABORACION';
+     delete registros[idxReabrir].analisisRiesgos04.finalizedAt;
+     localStorage.setItem('inspecciones',JSON.stringify(registros));
+     indice=idxReabrir;
+    }
+   }catch(error){
+    alert('El riesgo fue procesado, pero ocurrió un problema al confirmar el guardado o la reapertura. Verifique el análisis antes de repetir la operación. Detalle: '+error.message);return;
    }
    this.limpiar();render();
+   if(window.CAM04Asistente) window.CAM04Asistente.mostrarHistorial();
   },
   editarRiesgo(indiceRiesgo){
+   window.CAM04Asistente?.mostrarFormularioEdicion();
    const riesgo=lista[indiceRiesgo];
    if(!riesgo){alert('No se encontró el riesgo que desea editar.');return;}
    indiceEdicionRiesgo=indiceRiesgo;
@@ -21293,8 +21278,8 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   },
   eliminarVulnerabilidad(i){const riesgo=lista[indiceGestionVuln];if(!riesgo?.vulnerabilidades?.[i])return;if(!confirm('¿Eliminar esta vulnerabilidad y sus tratamientos?'))return;const anterior=riesgo.vulnerabilidades.splice(i,1);try{guardarLocal.call(this);this.renderVulnerabilidades();render();}catch(e){riesgo.vulnerabilidades.splice(i,0,...anterior);alert(e.message);}},
   eliminar(i){if(confirm('¿Eliminar este riesgo del análisis de prueba?')){const eliminado=lista.splice(i,1);try{guardarLocal.call(this);render();}catch(e){lista.splice(i,0,...eliminado);alert(e.message);}}},
-  guardar(){try{guardarLocal.call(this);render();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
-  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
+  guardar(){try{guardarLocal.call(this);render();window.CAM04Asistente?.mostrarHistorial();alert('Análisis guardado en esta inspección (LAB).');}catch(e){alert(e.message);}},
+  finalizar(){if(!lista.length){alert('Registre al menos un riesgo antes de finalizar.');return;}if(confirm('¿Finalizar el análisis de esta inspección? Podrá reabrirlo editando la inspección.')){try{guardarLocal.call(this);const a=leerInspecciones();const idx=identidadActiva?a.findIndex(x=>String(x?.idInspeccionInterno||'').trim()===identidadActiva):indice;if(idx<0||!a[idx]?.analisisRiesgos04)throw new Error('No se pudo confirmar la inspección activa.');a[idx].analisisRiesgos04.estado='FINALIZADO';a[idx].analisisRiesgos04.finalizedAt=new Date().toISOString();localStorage.setItem('inspecciones',JSON.stringify(a));indice=idx;render();window.CAM04Asistente?.mostrarHistorial();alert('Análisis finalizado en LAB.');}catch(e){alert(e.message);}}}
  };
 })();
 </script>
