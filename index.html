@@ -2003,7 +2003,7 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
      o esté pendiente de selección. Disponible para inspección preventiva
      y Diagnóstico Inicial. Se oculta al elegir otro sector.
 ====================================================== -->
-<div class="seccion" id="caracteristicasResidencial">
+<div class="seccion" id="caracteristicasResidencial" style="display:none;">
 
     <h3>Características de la instalación</h3>
 
@@ -2178,6 +2178,16 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
 
 </div>
             
+
+<!-- CAM-CARACTERISTICAS-INSTALACION-01: descripción libre común a todos los sectores.
+     Los campos sectoriales anteriores se conservan ocultos para compatibilidad histórica. -->
+<div class="seccion" id="caracteristicasInstalacionUnificadas">
+    <h3>Características de la instalación</h3>
+    <div class="campo completo">
+        <label for="descripcionCaracteristicasInstalacion">Descripción de las características de la instalación</label>
+        <textarea id="descripcionCaracteristicasInstalacion" rows="6" placeholder="Describa las características de la instalación: tipo y distribución, dimensiones y áreas, número de torres, niveles, viviendas, locales, bodegas o lotes, zonas comunes, dependencias y demás particularidades relevantes para la seguridad."></textarea>
+    </div>
+</div>
 
 <!-- SISTEMA CCTV -->
 <div class="seccion">
@@ -4948,6 +4958,8 @@ otraInformacionComercial:
     document.getElementById("otraInformacionComercial").value,
 observacionesComercial:
     document.getElementById("observacionesComercial").value,
+                // CAM-CARACTERISTICAS-INSTALACION-01: descripción común para todos los sectores.
+                descripcionCaracteristicasInstalacion: document.getElementById("descripcionCaracteristicasInstalacion").value,
                 
                 objetivo: document.getElementById("objetivo").value,
 
@@ -9910,29 +9922,15 @@ async function verInspeccion(indice) {
         ? `<tr><td style="padding:8px;border:1px solid #B8B8B8;text-align:justify;">NO REPORTADOS</td><td style="padding:8px;border:1px solid #B8B8B8;text-align:justify;">NO REPORTADOS</td><td style="padding:8px;border:1px solid #B8B8B8;text-align:justify;">N/A</td></tr>`
         : incidentes.map(x => `<tr><td style="padding:8px;border:1px solid #B8B8B8;text-align:justify;">${esc(x.riesgo)}</td><td style="padding:8px;border:1px solid #B8B8B8;text-align:justify;">${esc(x.incidente)}</td><td style="padding:8px;border:1px solid #B8B8B8;text-align:justify;">${esc(x.consecuencias)}</td></tr>`).join("");
 
-    let campos = [];
-    if (inspeccion.sectorInspeccion === "Residencial") {
-        campos = [
-            ["Tipo de instalación", inspeccion.tipoInstalacion], ["Torres", inspeccion.cantidadTorres],
-            ["Niveles", inspeccion.cantidadNiveles], ["Sótanos", inspeccion.cantidadSotanos],
-            ["Viviendas", inspeccion.cantidadViviendas], ["Parqueaderos privados", inspeccion.parqueaderosPrivados],
-            ["Parqueaderos visitantes", inspeccion.parqueaderosVisitantes], ["Parqueaderos motos", inspeccion.parqueaderosMotos],
-            ["Parqueaderos uso común", inspeccion.parqueaderosComunes], ["Bicicleteros", inspeccion.bicicleteros]
-        ];
-    } else if (inspeccion.sectorInspeccion === "Industrial") {
-        campos = [["Tipo de instalación", inspeccion.tipoInstalacionIndustrial], ["Actividad principal", inspeccion.actividadPrincipalIndustrial], ["Cantidad de bodegas", inspeccion.cantidadBodegas], ["Área aproximada (m²)", inspeccion.areaIndustrial]];
-    } else if (inspeccion.sectorInspeccion === "Parcelación") {
-        campos = [["Número de lotes", inspeccion.numeroLotesParcelacion], ["Viviendas construidas", inspeccion.viviendasConstruidasParcelacion], ["Viviendas en construcción", inspeccion.viviendasConstruccionParcelacion]];
-    } else if (inspeccion.sectorInspeccion === "Comercial") {
-        campos = [["Tipo de establecimiento", inspeccion.tipoEstablecimientoComercial], ["Actividad comercial", inspeccion.actividadComercial], ["Área aproximada (m²)", inspeccion.areaComercial], ["Número de locales", inspeccion.numeroLocalesComercial], ["Número de niveles", inspeccion.nivelesComercial], ["Parqueaderos", inspeccion.parqueaderosComercial], ["Otra información", inspeccion.otraInformacionComercial]];
-    }
-    campos = campos.filter(x => x[1] !== undefined && x[1] !== null && String(x[1]).trim() !== "");
+    const descripcionInstalacion = inspeccion.descripcionCaracteristicasInstalacion || (() => {
+        if (inspeccion.sectorInspeccion === "Comercial") return inspeccion.observacionesComercial || [inspeccion.tipoEstablecimientoComercial, inspeccion.actividadComercial, inspeccion.areaComercial, inspeccion.numeroLocalesComercial, inspeccion.nivelesComercial, inspeccion.parqueaderosComercial, inspeccion.otraInformacionComercial].filter(Boolean).join("\n");
+        const camposSector = inspeccion.sectorInspeccion === "Residencial" ? [["Tipo de instalación",inspeccion.tipoInstalacion],["Torres",inspeccion.cantidadTorres],["Niveles",inspeccion.cantidadNiveles],["Sótanos",inspeccion.cantidadSotanos],["Viviendas",inspeccion.cantidadViviendas],["Parqueaderos privados",inspeccion.parqueaderosPrivados],["Parqueaderos visitantes",inspeccion.parqueaderosVisitantes],["Parqueaderos motos",inspeccion.parqueaderosMotos],["Parqueaderos uso común",inspeccion.parqueaderosComunes],["Bicicleteros",inspeccion.bicicleteros]] : inspeccion.sectorInspeccion === "Industrial" ? [["Tipo de instalación",inspeccion.tipoInstalacionIndustrial],["Actividad principal",inspeccion.actividadPrincipalIndustrial],["Cantidad de bodegas",inspeccion.cantidadBodegas],["Área aproximada",inspeccion.areaIndustrial]] : [["Número de lotes",inspeccion.numeroLotesParcelacion],["Viviendas construidas",inspeccion.viviendasConstruidasParcelacion],["Viviendas en construcción",inspeccion.viviendasConstruccionParcelacion]];
+        return camposSector.filter(([,v])=>v!==undefined&&v!==null&&String(v).trim()).map(([k,v])=>`${k}: ${v}`).join("\n");
+    })();
     const tituloSector = inspeccion.sectorInspeccion ? `Características de la instalación - ${esc(inspeccion.sectorInspeccion)}` : "Características de la instalación";
-    const caracteristicasInstalacionHTML = campos.length ? `
+    const caracteristicasInstalacionHTML = descripcionInstalacion ? `
         <h3 style="color:#123b5d;">${tituloSector}</h3>
-        <table style="width:100%;border-collapse:collapse;margin-bottom:20px;font-size:9pt;">
-            ${campos.map(c => `<tr><td style="padding:8px;border:1px solid #B8B8B8;background:#EEF1F4;font-weight:bold;text-align:justify;width:30%;"><strong>${esc(c[0])}</strong></td><td style="padding:8px;border:1px solid #B8B8B8;text-align:center;">${esc(c[1])}</td></tr>`).join("")}
-        </table>` : "";
+        <div style="white-space:pre-wrap;text-align:justify;border:1px solid #B8B8B8;padding:10px;margin-bottom:20px;">${esc(descripcionInstalacion)}</div>` : "";
 
     ventana.innerHTML = `
         <div style="width:90%;max-width:1000px;margin:40px auto;background:white;padding:25px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,0.25);">
@@ -10275,6 +10273,47 @@ document.getElementById("observacionesComercial").value = inspeccion.observacion
     inspeccion.parqueaderosComercial ? `Parqueaderos: ${inspeccion.parqueaderosComercial}` : "",
     inspeccion.otraInformacionComercial
 ].filter(v => v !== undefined && v !== null && String(v).trim()).join("\n");
+
+// CAM-CARACTERISTICAS-INSTALACION-01: recuperar la descripción unificada.
+// En inspecciones antiguas se construye una descripción legible desde sus campos históricos.
+const descripcionHistoricaInstalacion = (() => {
+    const sector = inspeccion.sectorInspeccion || "";
+    let datos = [];
+    if (sector === "Residencial") datos = [
+        inspeccion.tipoInstalacion ? `Tipo de instalación: ${inspeccion.tipoInstalacion}` : "",
+        inspeccion.cantidadTorres ? `Torres: ${inspeccion.cantidadTorres}` : "",
+        inspeccion.cantidadNiveles ? `Niveles: ${inspeccion.cantidadNiveles}` : "",
+        inspeccion.cantidadSotanos ? `Sótanos: ${inspeccion.cantidadSotanos}` : "",
+        inspeccion.cantidadViviendas ? `Viviendas: ${inspeccion.cantidadViviendas}` : "",
+        inspeccion.parqueaderosPrivados ? `Parqueaderos privados: ${inspeccion.parqueaderosPrivados}` : "",
+        inspeccion.parqueaderosVisitantes ? `Parqueaderos visitantes: ${inspeccion.parqueaderosVisitantes}` : "",
+        inspeccion.parqueaderosMotos ? `Parqueaderos motos: ${inspeccion.parqueaderosMotos}` : "",
+        inspeccion.parqueaderosComunes ? `Parqueaderos uso común: ${inspeccion.parqueaderosComunes}` : "",
+        inspeccion.bicicleteros ? `Bicicleteros: ${inspeccion.bicicleteros}` : ""
+    ];
+    else if (sector === "Industrial") datos = [
+        inspeccion.tipoInstalacionIndustrial ? `Tipo de instalación: ${inspeccion.tipoInstalacionIndustrial}` : "",
+        inspeccion.actividadPrincipalIndustrial ? `Actividad principal: ${inspeccion.actividadPrincipalIndustrial}` : "",
+        inspeccion.cantidadBodegas ? `Cantidad de bodegas: ${inspeccion.cantidadBodegas}` : "",
+        inspeccion.areaIndustrial ? `Área aproximada: ${inspeccion.areaIndustrial} m²` : ""
+    ];
+    else if (sector === "Parcelación") datos = [
+        inspeccion.numeroLotesParcelacion ? `Número de lotes: ${inspeccion.numeroLotesParcelacion}` : "",
+        inspeccion.viviendasConstruidasParcelacion ? `Viviendas construidas: ${inspeccion.viviendasConstruidasParcelacion}` : "",
+        inspeccion.viviendasConstruccionParcelacion ? `Viviendas en construcción: ${inspeccion.viviendasConstruccionParcelacion}` : ""
+    ];
+    else if (sector === "Comercial") datos = String(inspeccion.observacionesComercial || [
+        inspeccion.tipoEstablecimientoComercial, inspeccion.actividadComercial,
+        inspeccion.areaComercial ? `Área aproximada: ${inspeccion.areaComercial} m²` : "",
+        inspeccion.numeroLocalesComercial ? `Número de locales: ${inspeccion.numeroLocalesComercial}` : "",
+        inspeccion.nivelesComercial ? `Número de niveles: ${inspeccion.nivelesComercial}` : "",
+        inspeccion.parqueaderosComercial ? `Parqueaderos: ${inspeccion.parqueaderosComercial}` : "",
+        inspeccion.otraInformacionComercial
+    ].filter(v => v !== undefined && v !== null && String(v).trim()).join("\n")).split("\n");
+    return datos.filter(v => v !== undefined && v !== null && String(v).trim()).join("\n");
+})();
+const campoDescripcionInstalacion = document.getElementById("descripcionCaracteristicasInstalacion");
+if (campoDescripcionInstalacion) campoDescripcionInstalacion.value = inspeccion.descripcionCaracteristicasInstalacion || descripcionHistoricaInstalacion;
 
 
     
@@ -15982,30 +16021,13 @@ async function generarWordPlantillaMaestra() {
         // se incluyen en el Diagnóstico inicial; solo se excluyen instrumentos
         // preventivos (checklist, matriz y mapa de calor).
         // 02. CARACTERÍSTICAS DE LA INSTALACIÓN
-        let caracteristicas=[];
-        if(inspeccion.sectorInspeccion==="Residencial") caracteristicas=camposDiligenciados([
-            ["Tipo de instalación",inspeccion.tipoInstalacion],["Torres",inspeccion.cantidadTorres],["Niveles",inspeccion.cantidadNiveles],["Sótanos",inspeccion.cantidadSotanos],
-            ["Viviendas",inspeccion.cantidadViviendas],["Parqueaderos privados",inspeccion.parqueaderosPrivados],["Parqueaderos visitantes",inspeccion.parqueaderosVisitantes],
-            ["Parqueaderos motos",inspeccion.parqueaderosMotos],["Parqueaderos uso común",inspeccion.parqueaderosComunes],["Bicicleteros",inspeccion.bicicleteros]
-        ]);
-        else if(inspeccion.sectorInspeccion==="Industrial") caracteristicas=camposDiligenciados([
-            ["Tipo de instalación",inspeccion.tipoInstalacionIndustrial],["Actividad principal",inspeccion.actividadPrincipalIndustrial],["Cantidad de bodegas",inspeccion.cantidadBodegas],["Área aproximada (m²)",inspeccion.areaIndustrial]
-        ]);
-        else if(inspeccion.sectorInspeccion==="Parcelación") caracteristicas=camposDiligenciados([
-            ["Número de lotes",inspeccion.numeroLotesParcelacion],["Viviendas construidas",inspeccion.viviendasConstruidasParcelacion],["Viviendas en construcción",inspeccion.viviendasConstruccionParcelacion]
-        ]);
-        else if(inspeccion.sectorInspeccion==="Comercial") {
-            const observacionComercial = inspeccion.observacionesComercial || [
-                inspeccion.tipoEstablecimientoComercial, inspeccion.actividadComercial,
-                inspeccion.areaComercial ? `Área aproximada: ${inspeccion.areaComercial} m²` : "",
-                inspeccion.numeroLocalesComercial ? `Número de locales: ${inspeccion.numeroLocalesComercial}` : "",
-                inspeccion.nivelesComercial ? `Número de niveles: ${inspeccion.nivelesComercial}` : "",
-                inspeccion.parqueaderosComercial ? `Parqueaderos: ${inspeccion.parqueaderosComercial}` : "",
-                inspeccion.otraInformacionComercial
-            ].filter(v => v !== undefined && v !== null && String(v).trim()).join("\n");
-            caracteristicas=camposDiligenciados([["Observación", observacionComercial]]);
-        }
-        if(caracteristicas.length){ cuerpo+=titulo(`2. Características de la instalación — ${inspeccion.sectorInspeccion||""}`,1)+tabla4(caracteristicas,{align:'center'}); }
+        const descripcionInstalacionWord = inspeccion.descripcionCaracteristicasInstalacion || (() => {
+            if(inspeccion.sectorInspeccion==="Comercial") return inspeccion.observacionesComercial || [inspeccion.tipoEstablecimientoComercial,inspeccion.actividadComercial,inspeccion.areaComercial,inspeccion.numeroLocalesComercial,inspeccion.nivelesComercial,inspeccion.parqueaderosComercial,inspeccion.otraInformacionComercial].filter(v=>v!==undefined&&v!==null&&String(v).trim()).join("\n");
+            const campos = inspeccion.sectorInspeccion==="Residencial" ? [["Tipo de instalación",inspeccion.tipoInstalacion],["Torres",inspeccion.cantidadTorres],["Niveles",inspeccion.cantidadNiveles],["Sótanos",inspeccion.cantidadSotanos],["Viviendas",inspeccion.cantidadViviendas],["Parqueaderos privados",inspeccion.parqueaderosPrivados],["Parqueaderos visitantes",inspeccion.parqueaderosVisitantes],["Parqueaderos motos",inspeccion.parqueaderosMotos],["Parqueaderos uso común",inspeccion.parqueaderosComunes],["Bicicleteros",inspeccion.bicicleteros]] : inspeccion.sectorInspeccion==="Industrial" ? [["Tipo de instalación",inspeccion.tipoInstalacionIndustrial],["Actividad principal",inspeccion.actividadPrincipalIndustrial],["Cantidad de bodegas",inspeccion.cantidadBodegas],["Área aproximada (m²)",inspeccion.areaIndustrial]] : [["Número de lotes",inspeccion.numeroLotesParcelacion],["Viviendas construidas",inspeccion.viviendasConstruidasParcelacion],["Viviendas en construcción",inspeccion.viviendasConstruccionParcelacion]];
+            return campos.filter(([,v])=>v!==undefined&&v!==null&&String(v).trim()).map(([k,v])=>`${k}: ${v}`).join("\n");
+        })();
+        const caracteristicas=camposDiligenciados([["Descripción",descripcionInstalacionWord]]);
+        if(caracteristicas.length){ cuerpo+=titulo(`2. Características de la instalación — ${inspeccion.sectorInspeccion||""}`,1)+tabla4(caracteristicas,{align:'left'}); }
 
         // 03. CCTV
         const observacionCCTV = inspeccion.observacionesCCTV || [
@@ -17047,175 +17069,16 @@ console.log(
     matrizCliente
 );
     /* =========================
-   CARACTERÍSTICAS SEGÚN SECTOR
+   CARACTERÍSTICAS DE LA INSTALACIÓN — DESCRIPCIÓN UNIFICADA
+   Los datos antiguos se conservan como respaldo de lectura.
 ========================= */
-    let caracteristicasInstalacionHTML = "";
-    
-if (inspeccion.sectorInspeccion === "Residencial") {
-
-    const camposResidenciales = [
-        ["Tipo de instalación", inspeccion.tipoInstalacion],
-        ["Torres", inspeccion.cantidadTorres],
-        ["Niveles", inspeccion.cantidadNiveles],
-        ["Sótanos", inspeccion.cantidadSotanos],
-        ["Viviendas", inspeccion.cantidadViviendas],
-        ["Parqueaderos privados", inspeccion.parqueaderosPrivados],
-        ["Parqueaderos visitantes", inspeccion.parqueaderosVisitantes],
-        ["Parqueaderos motos", inspeccion.parqueaderosMotos],
-        ["Parqueaderos uso común", inspeccion.parqueaderosComunes],
-        ["Bicicleteros", inspeccion.bicicleteros]
-    ];
-
-    const camposDiligenciados =
-        camposResidenciales.filter(campo =>
-            campo[1] !== undefined &&
-            campo[1] !== null &&
-            String(campo[1]).trim() !== ""
-        );
-
-    caracteristicasInstalacionHTML = `
-        <h3 style="color:#123b5d;">
-            Características de la instalación - Residencial
-        </h3>
-
-        <table style="
-            width:100%;
-            border-collapse:collapse;
-            margin-bottom:20px;
-        ">
-            ${camposDiligenciados.map(campo => `
-                <tr>
-                    <td style="padding:8px;border:1px solid #999;">
-                        <strong>${campo[0]}</strong>
-                    </td>
-                    <td style="padding:8px;border:1px solid #999;">
-                        ${escapar(campo[1])}
-                    </td>
-                </tr>
-            `).join("")}
-        </table>
-    `;
-
-} else if (inspeccion.sectorInspeccion === "Industrial") {
-
-    const camposIndustriales = [
-    ["Tipo de instalación", inspeccion.tipoInstalacionIndustrial],
-    ["Actividad principal", inspeccion.actividadPrincipalIndustrial],
-    ["Cantidad de bodegas", inspeccion.cantidadBodegas],
-    ["Área aproximada (m²)", inspeccion.areaIndustrial]
-];
-
-    const camposDiligenciados =
-        camposIndustriales.filter(campo =>
-            campo[1] !== undefined &&
-            campo[1] !== null &&
-            String(campo[1]).trim() !== ""
-        );
-
-    caracteristicasInstalacionHTML = `
-        <h3 style="color:#123b5d;">
-            Características de la instalación - Industrial
-        </h3>
-
-        <table style="
-            width:100%;
-            border-collapse:collapse;
-            margin-bottom:20px;
-        ">
-            ${camposDiligenciados.map(campo => `
-                <tr>
-                    <td style="padding:8px;border:1px solid #999;">
-                        <strong>${campo[0]}</strong>
-                    </td>
-                    <td style="padding:8px;border:1px solid #999;">
-                        ${escapar(campo[1])}
-                    </td>
-                </tr>
-            `).join("")}
-        </table>
-    `;
-
-} else if (inspeccion.sectorInspeccion === "Parcelación") {
-
-    const camposParcelacion = [
-        ["Número de lotes", inspeccion.numeroLotesParcelacion],
-        ["Viviendas construidas", inspeccion.viviendasConstruidasParcelacion],
-        ["Viviendas en construcción", inspeccion.viviendasConstruccionParcelacion]
-    ];
-
-    const camposDiligenciados =
-        camposParcelacion.filter(campo =>
-            campo[1] !== undefined &&
-            campo[1] !== null &&
-            String(campo[1]).trim() !== ""
-        );
-
-    caracteristicasInstalacionHTML = `
-        <h3 style="color:#123b5d;">
-            Características de la instalación - Parcelación
-        </h3>
-
-        <table style="
-            width:100%;
-            border-collapse:collapse;
-            margin-bottom:20px;
-        ">
-            ${camposDiligenciados.map(campo => `
-                <tr>
-                    <td style="padding:8px;border:1px solid #999;">
-                        <strong>${campo[0]}</strong>
-                    </td>
-                    <td style="padding:8px;border:1px solid #999;">
-                        ${escapar(campo[1])}
-                    </td>
-                </tr>
-            `).join("")}
-        </table>
-    `;
-
-} else if (inspeccion.sectorInspeccion === "Comercial") {
-
-    const camposComercial = [
-        ["Tipo de establecimiento", inspeccion.tipoEstablecimientoComercial],
-        ["Actividad comercial", inspeccion.actividadComercial],
-        ["Área aproximada (m²)", inspeccion.areaComercial],
-        ["Número de locales", inspeccion.numeroLocalesComercial],
-        ["Número de niveles", inspeccion.nivelesComercial],
-        ["Parqueaderos", inspeccion.parqueaderosComercial],
-        ["Otra información", inspeccion.otraInformacionComercial]
-    ];
-
-    const camposDiligenciados =
-        camposComercial.filter(campo =>
-            campo[1] !== undefined &&
-            campo[1] !== null &&
-            String(campo[1]).trim() !== ""
-        );
-
-    caracteristicasInstalacionHTML = `
-        <h3 style="color:#123b5d;">
-            Características de la instalación - Comercial
-        </h3>
-
-        <table style="
-            width:100%;
-            border-collapse:collapse;
-            margin-bottom:20px;
-        ">
-            ${camposDiligenciados.map(campo => `
-                <tr>
-                    <td style="padding:8px;border:1px solid #999;">
-                        <strong>${campo[0]}</strong>
-                    </td>
-                    <td style="padding:8px;border:1px solid #999;">
-                        ${escapar(campo[1])}
-                    </td>
-                </tr>
-            `).join("")}
-        </table>
-    `;
-
-}
+    const descripcionInstalacionPDF = inspeccion.descripcionCaracteristicasInstalacion || (() => {
+        const campos = inspeccion.sectorInspeccion === "Residencial" ? [["Tipo de instalación",inspeccion.tipoInstalacion],["Torres",inspeccion.cantidadTorres],["Niveles",inspeccion.cantidadNiveles],["Sótanos",inspeccion.cantidadSotanos],["Viviendas",inspeccion.cantidadViviendas],["Parqueaderos privados",inspeccion.parqueaderosPrivados],["Parqueaderos visitantes",inspeccion.parqueaderosVisitantes],["Parqueaderos motos",inspeccion.parqueaderosMotos],["Parqueaderos uso común",inspeccion.parqueaderosComunes],["Bicicleteros",inspeccion.bicicleteros]] : inspeccion.sectorInspeccion === "Industrial" ? [["Tipo de instalación",inspeccion.tipoInstalacionIndustrial],["Actividad principal",inspeccion.actividadPrincipalIndustrial],["Cantidad de bodegas",inspeccion.cantidadBodegas],["Área aproximada (m²)",inspeccion.areaIndustrial]] : inspeccion.sectorInspeccion === "Parcelación" ? [["Número de lotes",inspeccion.numeroLotesParcelacion],["Viviendas construidas",inspeccion.viviendasConstruidasParcelacion],["Viviendas en construcción",inspeccion.viviendasConstruccionParcelacion]] : [["Descripción",inspeccion.observacionesComercial || [inspeccion.tipoEstablecimientoComercial,inspeccion.actividadComercial,inspeccion.areaComercial,inspeccion.numeroLocalesComercial,inspeccion.nivelesComercial,inspeccion.parqueaderosComercial,inspeccion.otraInformacionComercial].filter(Boolean).join("\n")]];
+        return campos.filter(([,v])=>v!==undefined&&v!==null&&String(v).trim()).map(([k,v])=>`${k}: ${v}`).join("\n");
+    })();
+    caracteristicasInstalacionHTML = descripcionInstalacionPDF ? `
+        <h3 style="color:#123b5d;">Características de la instalación - ${escapar(inspeccion.sectorInspeccion || "")}</h3>
+        <div style="white-space:pre-wrap;text-align:justify;border:1px solid #999;padding:10px;margin-bottom:20px;">${escapar(descripcionInstalacionPDF)}</div>` : "";
 
    console.log("INSPECCIÓN DEL INFORME:", inspeccion);
 console.log("SEGURIDAD ACTUAL:", inspeccion.seguridadActual);
