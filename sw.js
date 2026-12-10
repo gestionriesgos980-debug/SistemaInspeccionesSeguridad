@@ -1,6 +1,6 @@
 /* CAM-CACHE-01 — actualización automática controlada.
    No elimina localStorage ni IndexedDB; solo administra Cache Storage. */
-const CACHE_NAME = "tecchnex-cam-inspecciones-v25-lab-informe-orden-secciones-v1";
+const CACHE_NAME = "tecchnex-cam-inspecciones-v25-lab-v1-16-12-photo-identity-canonical-v1";
 const ARCHIVOS_BASE = [
   "./",
   "./index.html",
