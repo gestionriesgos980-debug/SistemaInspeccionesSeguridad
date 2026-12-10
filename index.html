@@ -5682,11 +5682,28 @@ const tecchnexMediaCache = new Map();
 function abrirBovedaMedia() {
     return new Promise((resolve, reject) => {
         if (tecchnexMediaDB) {
-            resolve(tecchnexMediaDB);
+            try {
+                if (tecchnexMediaDB.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
+                    resolve(tecchnexMediaDB);
+                    return;
+                }
+            } catch (error) {
+                tecchnexMediaDB = null;
+            }
+        }
+
+        if (!window.indexedDB) {
+            reject(new Error("Este navegador no tiene IndexedDB disponible para este sitio."));
             return;
         }
 
-        const solicitud = indexedDB.open(TECCHNEX_MEDIA_DB, 1);
+        let solicitud;
+        try {
+            solicitud = indexedDB.open(TECCHNEX_MEDIA_DB, 1);
+        } catch (error) {
+            reject(error);
+            return;
+        }
 
         solicitud.onupgradeneeded = function (evento) {
             const db = evento.target.result;
@@ -5700,12 +5717,28 @@ function abrirBovedaMedia() {
         };
 
         solicitud.onsuccess = function () {
-            tecchnexMediaDB = solicitud.result;
-            resolve(tecchnexMediaDB);
+            const conexion = solicitud.result;
+            tecchnexMediaDB = conexion;
+            // Si otra pestaña intenta actualizar la versión, liberar esta conexión
+            // para evitar que IndexedDB quede bloqueada indefinidamente.
+            conexion.onversionchange = function () {
+                try { conexion.close(); } catch (_) {}
+                if (tecchnexMediaDB === conexion) tecchnexMediaDB = null;
+            };
+            if (!conexion.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
+                try { conexion.close(); } catch (_) {}
+                if (tecchnexMediaDB === conexion) tecchnexMediaDB = null;
+                reject(new Error("La bóveda existe, pero no contiene el almacén de fotografías esperado."));
+                return;
+            }
+            resolve(conexion);
         };
 
         solicitud.onerror = function () {
             reject(solicitud.error || new Error("No fue posible abrir IndexedDB."));
+        };
+        solicitud.onblocked = function () {
+            reject(new Error("La bóveda de fotografías está bloqueada por otra pestaña abierta. Cierre las otras pestañas de TECCHNEX y vuelva a intentar."));
         };
     });
 }
@@ -6105,6 +6138,24 @@ const tecchnexMediaReady = (async function () {
         return false;
     }
 })();
+
+// CAM-ALMACENAMIENTO-07A — Recuperación bajo demanda.
+// La promesa inicial puede quedar en false si el navegador bloqueó temporalmente
+// IndexedDB al arrancar. No se reutiliza ese false para siempre: al guardar se
+// intenta abrir de nuevo la bóveda, sin borrar ni recrear bases de datos existentes.
+async function asegurarBovedaMediaDisponible() {
+    try {
+        if (tecchnexMediaDB && tecchnexMediaDB.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
+            return true;
+        }
+        tecchnexMediaDB = null;
+        await abrirBovedaMedia();
+        return Boolean(tecchnexMediaDB && tecchnexMediaDB.objectStoreNames.contains(TECCHNEX_MEDIA_STORE));
+    } catch (error) {
+        console.error("CAM-ALMACENAMIENTO-07A: no fue posible restablecer la bóveda de fotografías.", error);
+        return false;
+    }
+}
 
 async function guardarFotosHallazgoEnBoveda(fotos) {
     // CAM-ALMACENAMIENTO-06A — No permitir que un hallazgo con fotografías
@@ -12739,14 +12790,19 @@ async function guardarHallazgo() {
     let fotosPersistidas = { resultado: [], nuevasReferencias: [] };
     if (fotosParaGuardar.length > 0) {
         try {
-            const bovedaDisponible = await tecchnexMediaReady;
+            // Primero se aprovecha la inicialización normal. Si falló temporalmente,
+            // se realiza un nuevo intento real de apertura antes de detener el guardado.
+            const inicializacionCorrecta = await tecchnexMediaReady;
+            const bovedaDisponible = inicializacionCorrecta
+                ? Boolean(tecchnexMediaDB)
+                : await asegurarBovedaMediaDisponible();
             if (!bovedaDisponible || !tecchnexMediaDB) {
-                throw new Error("IndexedDB no está disponible.");
+                throw new Error("No fue posible reabrir IndexedDB. Revise si hay otra pestaña de TECCHNEX abierta o si el navegador bloquea el almacenamiento del sitio.");
             }
             fotosPersistidas = await guardarFotosHallazgoEnBoveda(fotosParaGuardar);
         } catch (error) {
             console.error("CAM-ALMACENAMIENTO-06A: guardado de hallazgo detenido para proteger las fotografías.", error);
-            alert("No se guardó el hallazgo porque el almacenamiento seguro de fotografías (IndexedDB) no está disponible. Sus datos y fotografías siguen en el formulario. Intente nuevamente cuando se restablezca el almacenamiento.");
+            alert("No se pudo restablecer la bóveda segura de fotografías (IndexedDB). El hallazgo no se guardó y sus datos y fotografías permanecen en el formulario. Cierre otras pestañas de TECCHNEX, verifique que el navegador permita el almacenamiento del sitio y vuelva a intentar. No borre los datos del navegador.");
             return;
         }
     }
