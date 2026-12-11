@@ -12346,6 +12346,8 @@ function editarHallazgo(indice) {
     }
 
     indiceHallazgoEditando = indice;
+    // Un nuevo intento de edición permite reintentar referencias que fallaron antes.
+    tecchnexMediaIntentosFallidosEdicion.clear();
 
     document.getElementById("hallazgoArea").value =
         hallazgo.area || "";
@@ -12362,8 +12364,7 @@ function editarHallazgo(indice) {
     document.getElementById("hallazgoRecomendacion").value =
         hallazgo.recomendacion || "";
 
-    const campoPalabrasClave = document.getElementById("hallazgoPalabrasClaveBiblioteca");
-    if (campoPalabrasClave) campoPalabrasClave.value = "";
+    document.getElementById("hallazgoPalabrasClaveBiblioteca").value = "";
     document.getElementById("hallazgoFotoCamara").value = "";
     document.getElementById("hallazgoFotosGaleria").value = "";
     mostrarRecomendacionesSugeridas();
@@ -12405,81 +12406,71 @@ mostrarFotosHallazgoEditando();
 }
 
     
+// CAM-ALMACENAMIENTO-07A — Evita solicitudes duplicadas y ciclos de repintado
+// cuando una referencia fotográfica no existe o IndexedDB tarda en responder.
+const tecchnexMediaCargasPendientesEdicion = new Set();
+const tecchnexMediaIntentosFallidosEdicion = new Set();
+
 function mostrarFotosHallazgoEditando() {
-
-    const vistaFotos =
-        document.getElementById("vistaFotosHallazgo");
-
-    if (!vistaFotos) {
-        return;
-    }
+    const vistaFotos = document.getElementById("vistaFotosHallazgo");
+    if (!vistaFotos) return;
 
     if (!fotosHallazgoEditando.length) {
         vistaFotos.innerHTML = `
             <div style="padding:12px;border:1px dashed #B8B8B8;border-radius:8px;background:#FFFFFF;color:#555;font-size:13px;">
                 Aún no hay fotografías adjuntas. Puede seleccionar varias imágenes de la galería o tomar fotografías consecutivas; aparecerán aquí antes de guardar.
-            </div>
-        `;
+            </div>`;
         return;
     }
 
-    // CAM-ALMACENAMIENTO-01B — Si una referencia aún no está en memoria,
-    // esperar a IndexedDB antes de pintar las miniaturas.
-    if (fotosHallazgoEditando.some(
-        foto => foto?.mediaId && !tecchnexMediaCache.has(foto.mediaId)
-    )) {
-        vistaFotos.innerHTML =
-            "<p style=\"color:#666;\">Cargando fotografías...</p>";
-        tecchnexMediaReady
-            .then(() => mostrarFotosHallazgoEditando())
-            .catch(error => console.warn(
-                "TECCHNEX: no fue posible cargar las fotografías.",
-                error
-            ));
+    const idsPendientes = [...new Set(fotosHallazgoEditando
+        .filter(foto => foto && typeof foto === "object" && foto.mediaId &&
+            !tecchnexMediaCache.has(foto.mediaId) &&
+            !tecchnexMediaIntentosFallidosEdicion.has(String(foto.mediaId)))
+        .map(foto => String(foto.mediaId)))];
+
+    if (idsPendientes.length) {
+        vistaFotos.innerHTML = '<p style="color:#666;">Recuperando fotografías guardadas...</p>';
+        const nuevasCargas = idsPendientes.filter(id => !tecchnexMediaCargasPendientesEdicion.has(id));
+        if (nuevasCargas.length) {
+            nuevasCargas.forEach(id => tecchnexMediaCargasPendientesEdicion.add(id));
+            Promise.all(nuevasCargas.map(async id => {
+                try {
+                    // La función consulta IndexedDB y, si hace falta, las bóvedas heredadas.
+                    await cargarMediaEnCache({ mediaId: id });
+                    if (!tecchnexMediaCache.has(id)) tecchnexMediaIntentosFallidosEdicion.add(id);
+                } catch (error) {
+                    tecchnexMediaIntentosFallidosEdicion.add(id);
+                    console.warn("TECCHNEX: no fue posible recuperar la fotografía " + id, error);
+                } finally {
+                    tecchnexMediaCargasPendientesEdicion.delete(id);
+                }
+            })).then(() => {
+                // Un único repintado al terminar las cargas. Las referencias no
+                // encontradas se muestran como evidencia no disponible, sin reintento infinito.
+                if (document.getElementById("vistaFotosHallazgo") === vistaFotos) {
+                    mostrarFotosHallazgoEditando();
+                }
+            });
+        }
         return;
     }
 
     vistaFotos.innerHTML = `
         <p style="font-size:12px;color:#123b5d;font-weight:600;">Fotografías adjuntas: ${fotosHallazgoEditando.length}</p>
-        ${fotosHallazgoEditando
-        .map((foto, indice) => `
-            <div
-                style="
-                    display:inline-block;
-                    margin:8px;
-                    vertical-align:top;
-                    text-align:center;
-                "
-            >
-                <img
-                    src="${obtenerImagenDeFoto(foto)}"
-                    alt="Evidencia fotográfica"
-                    style="
-                        width:180px;
-                        height:135px;
-                        object-fit:cover;
-                        display:block;
-                        margin-bottom:6px;
-                    "
-                >
-
-                <button
-                    type="button"
-                    onclick="eliminarFotoHallazgo(${indice})"
-                    style="
-                        background:#b91c1c;
-                        color:white;
-                        border:none;
-                        padding:6px 10px;
-                        border-radius:5px;
-                        cursor:pointer;
-                    "
-                >
-                    🗑️ Eliminar foto
-                </button>
-            </div>
-        `)
-        .join("")}
+        ${fotosHallazgoEditando.map((foto, indice) => {
+            const imagen = obtenerImagenDeFoto(foto);
+            const vista = imagen
+                ? `<img src="${imagen}" alt="Evidencia fotográfica" style="width:180px;height:135px;object-fit:cover;display:block;margin-bottom:6px;">`
+                : `<div role="img" aria-label="Fotografía no disponible" style="width:180px;height:135px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;border:1px dashed #94a3b8;color:#64748b;font-size:12px;margin-bottom:6px;">Evidencia no disponible en esta bóveda</div>`;
+            return `
+                <div style="display:inline-block;margin:8px;vertical-align:top;text-align:center;">
+                    ${vista}
+                    <button type="button" onclick="eliminarFotoHallazgo(${indice})" style="background:#b91c1c;color:white;border:none;padding:6px 10px;border-radius:5px;cursor:pointer;">
+                        🗑️ Eliminar foto
+                    </button>
+                </div>`;
+        }).join("")}
     `;
 }
     
@@ -12916,8 +12907,7 @@ actualizarContadores();
     document.getElementById("hallazgoDescripcion").value = "";
     document.getElementById("hallazgoNivel").value = "";
     document.getElementById("hallazgoRecomendacion").value = "";
-    const campoPalabrasClave = document.getElementById("hallazgoPalabrasClaveBiblioteca");
-    if (campoPalabrasClave) campoPalabrasClave.value = "";
+    document.getElementById("hallazgoPalabrasClaveBiblioteca").value = "";
     document.getElementById("hallazgoFotoCamara").value = "";
     document.getElementById("hallazgoFotosGaleria").value = "";
 
@@ -13352,16 +13342,35 @@ function cargarMatrizRiesgos() {
 }
 // CAM-RIESGOS-02A — Selección de hallazgos que sustentan cada riesgo.
 // La relación se guarda mediante el ID estable del hallazgo; no copia ni modifica evidencias.
+// CAM-RIESGOS-02B — Reutiliza el conjunto de hallazgos de la inspección activa
+// durante el renderizado de todas las tarjetas. Se invalida automáticamente si
+// cambia la inspección o el contenido almacenado de hallazgos/inspecciones.
+let tecchnexCacheHallazgosMatriz = { clave: "", datos: [] };
+
 function obtenerHallazgosDeInspeccionParaMatrizTECCHNEX() {
-    const indice = Number(localStorage.getItem("indiceInspeccionSeleccionadaInforme"));
-    const inspecciones = JSON.parse(localStorage.getItem("inspecciones") || "[]");
-    const inspeccion = inspecciones[indice];
-    const hallazgos = JSON.parse(localStorage.getItem("hallazgos") || "[]");
+    const indiceTexto = localStorage.getItem("indiceInspeccionSeleccionadaInforme");
+    const inspeccionesTexto = localStorage.getItem("inspecciones") || "[]";
+    const hallazgosTexto = localStorage.getItem("hallazgos") || "[]";
+    const clave = `${indiceTexto}|${inspeccionesTexto.length}|${hallazgosTexto.length}|${inspeccionesTexto}|${hallazgosTexto}`;
+    if (tecchnexCacheHallazgosMatriz.clave === clave) return tecchnexCacheHallazgosMatriz.datos;
+
+    const indice = Number(indiceTexto);
+    let inspecciones, hallazgos;
+    try {
+        inspecciones = JSON.parse(inspeccionesTexto);
+        hallazgos = JSON.parse(hallazgosTexto);
+    } catch (error) {
+        console.warn("TECCHNEX: no fue posible leer los hallazgos para la matriz.", error);
+        return [];
+    }
+    const inspeccion = Array.isArray(inspecciones) ? inspecciones[indice] : null;
     if (!inspeccion || !Array.isArray(hallazgos)) return [];
     const asociados = new Set(obtenerRegistrosDeInspeccion(hallazgos, inspeccion, indice));
-    return hallazgos
+    const datos = hallazgos
         .map((hallazgo, indiceReal) => ({ hallazgo, indiceReal }))
         .filter(({ hallazgo }) => asociados.has(hallazgo));
+    tecchnexCacheHallazgosMatriz = { clave, datos };
+    return datos;
 }
 
 function renderizarSelectorHallazgosParaRiesgo(indiceRiesgo, seleccionados = []) {
