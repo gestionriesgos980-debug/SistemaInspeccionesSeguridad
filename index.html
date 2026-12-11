@@ -6114,23 +6114,20 @@ async function migrarFotosAntiguasABoveda() {
         localStorage.setItem("hallazgos", JSON.stringify(hallazgos));
     }
 
-    // Precarga de las referencias restantes para que la interfaz y el informe
-    // puedan seguir utilizando obtenerImagenDeFoto() de forma síncrona.
-    for (const hallazgo of hallazgos) {
-        for (const foto of (Array.isArray(hallazgo.fotos) ? hallazgo.fotos : [])) {
-            try {
-                await cargarMediaEnCache(foto);
-            } catch (error) {
-                console.warn("CAM-ALMACENAMIENTO-01B: no se pudo precargar una fotografía.", error);
-            }
-        }
-    }
+    // CAM-MEMORIA-01:
+    // No precargar en RAM las fotografías que ya están en IndexedDB.
+    // Se recuperarán bajo demanda al abrir el hallazgo o generar el respaldo.
+    // Las fotografías antiguas inline se migran sin alterar sus referencias
+    // y se libera la caché temporal creada durante esa migración.
+    tecchnexMediaCache.clear();
 }
 
 const tecchnexMediaReady = (async function () {
     try {
         await abrirBovedaMedia();
         await migrarFotosAntiguasABoveda();
+        // Las imágenes geográficas conservan su precarga actual en esta fase
+        // para no alterar la vista previa ni el generador de informes.
         await precargarImagenesGeoInspecciones();
         return true;
     } catch (error) {
@@ -11598,7 +11595,13 @@ function cerrarHallazgos() {
     // CAMBIO OM-08 — Al cerrar, liberar el modo edición para que un nuevo hallazgo
     // no pueda sobrescribir accidentalmente el hallazgo editado anteriormente.
     indiceHallazgoEditando = null;
+    // Liberar únicamente las imágenes temporales del hallazgo que se estaba editando.
+    // Esto elimina copias en RAM; no borra archivos ni referencias de IndexedDB.
+    fotosHallazgoEditando.forEach(foto => {
+        if (foto?.mediaId) tecchnexMediaCache.delete(foto.mediaId);
+    });
     fotosHallazgoEditando = [];
+    promesaCargaVistaFotosHallazgo = null;
     const estadoFotos = document.getElementById("estadoCargaFotosHallazgo");
     if (estadoFotos) estadoFotos.textContent = "";
     mostrarFotosHallazgoEditando();
@@ -11610,6 +11613,7 @@ function cerrarHallazgos() {
     let indiceHallazgoEditando = null;
 let fotosHallazgoEditando = [];
 let colaProcesamientoFotosHallazgo = Promise.resolve();
+let promesaCargaVistaFotosHallazgo = null;
 
 // CAM-FOTOGRAFIAS-02 — Agregar cada selección al borrador del hallazgo.
 // Permite tomar varias fotos consecutivas con la cámara o seleccionar varias
@@ -12423,19 +12427,27 @@ function mostrarFotosHallazgoEditando() {
         return;
     }
 
-    // CAM-ALMACENAMIENTO-01B — Si una referencia aún no está en memoria,
-    // esperar a IndexedDB antes de pintar las miniaturas.
-    if (fotosHallazgoEditando.some(
+    // CAM-MEMORIA-01: recuperar únicamente las fotografías del hallazgo abierto.
+    // Evita cargar todas las evidencias históricas al iniciar la aplicación.
+    const fotosPendientes = fotosHallazgoEditando.filter(
         foto => foto?.mediaId && !tecchnexMediaCache.has(foto.mediaId)
-    )) {
+    );
+    if (fotosPendientes.length) {
         vistaFotos.innerHTML =
-            "<p style=\"color:#666;\">Cargando fotografías...</p>";
-        tecchnexMediaReady
-            .then(() => mostrarFotosHallazgoEditando())
-            .catch(error => console.warn(
-                "TECCHNEX: no fue posible cargar las fotografías.",
-                error
-            ));
+            "<p style=\"color:#666;\">Cargando fotografías del hallazgo...</p>";
+        if (!promesaCargaVistaFotosHallazgo) {
+            promesaCargaVistaFotosHallazgo = Promise.all(
+                fotosPendientes.map(foto => cargarMediaEnCache(foto))
+            ).then(() => {
+                mostrarFotosHallazgoEditando();
+            }).catch(error => {
+                console.warn("TECCHNEX: no fue posible cargar las fotografías del hallazgo.", error);
+                vistaFotos.innerHTML =
+                    "<p style=\"color:#b42318;\">No fue posible recuperar una o más fotografías. Los archivos originales se conservaron.</p>";
+            }).finally(() => {
+                promesaCargaVistaFotosHallazgo = null;
+            });
+        }
         return;
     }
 
