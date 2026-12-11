@@ -12439,13 +12439,23 @@ function mostrarFotosHallazgoEditando() {
             promesaCargaVistaFotosHallazgo = Promise.all(
                 fotosPendientes.map(foto => cargarMediaEnCache(foto))
             ).then(() => {
+                // Si el usuario cerró o cambió de hallazgo durante la carga,
+                // retirar de RAM las imágenes que ya no pertenecen a la vista.
+                const idsActuales = new Set(
+                    fotosHallazgoEditando.map(foto => foto?.mediaId).filter(Boolean)
+                );
+                fotosPendientes.forEach(foto => {
+                    if (!idsActuales.has(foto.mediaId)) {
+                        tecchnexMediaCache.delete(foto.mediaId);
+                    }
+                });
+                promesaCargaVistaFotosHallazgo = null;
                 mostrarFotosHallazgoEditando();
             }).catch(error => {
+                promesaCargaVistaFotosHallazgo = null;
                 console.warn("TECCHNEX: no fue posible cargar las fotografías del hallazgo.", error);
                 vistaFotos.innerHTML =
                     "<p style=\"color:#b42318;\">No fue posible recuperar una o más fotografías. Los archivos originales se conservaron.</p>";
-            }).finally(() => {
-                promesaCargaVistaFotosHallazgo = null;
             });
         }
         return;
