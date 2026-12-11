@@ -1,6 +1,6 @@
 /* CAM-CACHE-01 — actualización automática controlada.
    No elimina localStorage ni IndexedDB; solo administra Cache Storage. */
-const CACHE_NAME = "tecchnex-cam-inspecciones-v25-lab-v1-16-12-photo-identity-canonical-v2";
+const CACHE_NAME = "tecchnex-cam-inspecciones-v25-lab-v1-16-12-photo-identity-canonical-v1";
 const ARCHIVOS_BASE = [
   "./",
   "./index.html",
@@ -63,20 +63,18 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Recursos estáticos: red primero para evitar ejecutar JavaScript obsoleto.
-  // Si no hay conexión, se utiliza la última copia válida de Cache Storage.
+  // Recursos estáticos: caché primero, con actualización en segundo plano.
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    try {
-      const respuesta = await fetch(solicitud, { cache: "no-store" });
-      if (respuesta && respuesta.ok) {
-        await cache.put(solicitud, respuesta.clone());
-        return respuesta;
-      }
-      const guardada = await cache.match(solicitud);
-      return guardada || respuesta || Response.error();
-    } catch (error) {
-      return (await cache.match(solicitud)) || Response.error();
+    const guardada = await cache.match(solicitud);
+    const actualizacion = fetch(solicitud).then(async respuesta => {
+      if (respuesta && respuesta.ok) await cache.put(solicitud, respuesta.clone());
+      return respuesta;
+    }).catch(() => null);
+    if (guardada) {
+      event.waitUntil(actualizacion);
+      return guardada;
     }
+    return (await actualizacion) || Response.error();
   })());
 });
