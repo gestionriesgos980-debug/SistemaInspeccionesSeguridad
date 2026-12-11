@@ -12362,7 +12362,8 @@ function editarHallazgo(indice) {
     document.getElementById("hallazgoRecomendacion").value =
         hallazgo.recomendacion || "";
 
-    document.getElementById("hallazgoPalabrasClaveBiblioteca").value = "";
+    const campoPalabrasClave = document.getElementById("hallazgoPalabrasClaveBiblioteca");
+    if (campoPalabrasClave) campoPalabrasClave.value = "";
     document.getElementById("hallazgoFotoCamara").value = "";
     document.getElementById("hallazgoFotosGaleria").value = "";
     mostrarRecomendacionesSugeridas();
@@ -12915,7 +12916,8 @@ actualizarContadores();
     document.getElementById("hallazgoDescripcion").value = "";
     document.getElementById("hallazgoNivel").value = "";
     document.getElementById("hallazgoRecomendacion").value = "";
-    document.getElementById("hallazgoPalabrasClaveBiblioteca").value = "";
+    const campoPalabrasClave = document.getElementById("hallazgoPalabrasClaveBiblioteca");
+    if (campoPalabrasClave) campoPalabrasClave.value = "";
     document.getElementById("hallazgoFotoCamara").value = "";
     document.getElementById("hallazgoFotosGaleria").value = "";
 
