@@ -13857,9 +13857,10 @@ function calcularNivelRiesgo(indice) {
 }
 
 
-// CAM-MATRIZ-01 — identidad estable y fotografía histórica para el informe Word.
-// La matriz histórica se congela en la primera emisión Word de cada inspección.
-// No consulta ni sustituye la matriz general del cliente.
+// CAM-MATRIZ-01 — identidad estable y fotografía de trabajo para el informe Word.
+// Mientras el informe está en preparación, cada generación debe tomar la matriz
+// vigente de ESTA inspección. Los archivos Word ya emitidos son documentos
+// independientes y no se modifican al actualizar esta fotografía local.
 function asegurarIdentidadInternaInspeccionMatrizTECCHNEX(inspecciones, indice) {
     const lista = Array.isArray(inspecciones) ? inspecciones : [];
     const inspeccion = lista[Number(indice)];
@@ -13888,21 +13889,30 @@ function obtenerMatrizHistoricaParaWordTECCHNEX(inspecciones, indice, inspeccion
         throw new Error('No se pudo leer el archivo local de matrices históricas. No se utilizará la matriz general del cliente.');
     }
 
+    const riesgos = Array.isArray(matrizInspeccion)
+        ? matrizInspeccion.map(riesgo => ({ ...riesgo }))
+        : [];
     const existente = historicas.find(registro => String(registro?.idInspeccionInterno || '').trim() === id);
-    if (existente) return Array.isArray(existente.riesgos) ? existente.riesgos : [];
 
-    const riesgos = Array.isArray(matrizInspeccion) ? matrizInspeccion.map(riesgo => ({ ...riesgo })) : [];
-    // No crear un snapshot vacío: permite completar una matriz que aún no existe.
-    if (!riesgos.length) return riesgos;
+    // Actualizar la fotografía de trabajo con TODOS los riesgos vigentes de la
+    // inspección. No se mezcla la matriz general del cliente ni otras inspecciones.
+    if (existente) {
+        existente.riesgos = riesgos;
+        existente.fechaActualizacion = new Date().toISOString();
+        existente.origen = 'actualizacion_informe_en_preparacion';
+    } else if (riesgos.length) {
+        historicas.push({
+            idInspeccionInterno: id,
+            idInforme: String(objetivo.idInforme || objetivo.nombrePuesto || objetivo.puesto || objetivo.cliente || '').trim(),
+            fechaCaptura: new Date().toISOString(),
+            origen: 'primera_generacion_word',
+            riesgos
+        });
+    }
 
-    historicas.push({
-        idInspeccionInterno: id,
-        idInforme: String(objetivo.idInforme || objetivo.nombrePuesto || objetivo.puesto || objetivo.cliente || '').trim(),
-        fechaCaptura: new Date().toISOString(),
-        origen: 'primera_generacion_word',
-        riesgos
-    });
-    localStorage.setItem('matricesRiesgosHistoricas', JSON.stringify(historicas));
+    if (existente || riesgos.length) {
+        localStorage.setItem('matricesRiesgosHistoricas', JSON.stringify(historicas));
+    }
     return riesgos;
 }
 
