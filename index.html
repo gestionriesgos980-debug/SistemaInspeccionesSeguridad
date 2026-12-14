@@ -13697,29 +13697,28 @@ function agregarRiesgoMatriz() {
 
         </p>
 
-        <div class="campo completo" style="margin-top:14px;padding:12px;background:#eef4f8;border:1px solid #cbd8e1;border-radius:8px;">
-            <label style="display:block;color:#123b5d;font-weight:700;margin-bottom:8px;">
-                Hallazgos relacionados con este riesgo
-            </label>
-            <p style="margin:0 0 10px;color:#526170;font-size:13px;">
-                Seleccione uno o varios hallazgos de esta inspección que sustentan el riesgo. La selección no modifica el hallazgo ni sus fotografías.
-            </p>
-            <div id="selectorHallazgosRiesgo_${indice}"></div>
-        </div>
-
-        <div class="campo completo">
-
-            <label>
+        <div class="campo completo" style="margin-top:14px;">
+            <label style="display:block;margin-bottom:6px;">
                 Medida de tratamiento
             </label>
-
             <textarea
                 id="tratamiento_${indice}"
                 rows="3"
-                placeholder="Indique la medida de tratamiento del riesgo"
+                style="width:100%;box-sizing:border-box;"
+                placeholder="Indique las acciones para reducir, controlar o tratar este riesgo"
             ></textarea>
-
         </div>
+
+        <details class="campo completo" style="margin-top:14px;padding:12px;background:#eef4f8;border:1px solid #cbd8e1;border-radius:8px;">
+            <summary style="cursor:pointer;color:#123b5d;font-weight:700;">
+                Hallazgos relacionados con este riesgo
+                <span style="font-weight:400;color:#526170;font-size:13px;"> — desplegar para seleccionar hallazgos</span>
+            </summary>
+            <p style="margin:10px 0;color:#526170;font-size:13px;">
+                Seleccione uno o varios hallazgos de esta inspección que sustentan el riesgo. La selección no modifica el hallazgo ni sus fotografías.
+            </p>
+            <div id="selectorHallazgosRiesgo_${indice}"></div>
+        </details>
     `;
 
     contenedor.appendChild(bloque);
