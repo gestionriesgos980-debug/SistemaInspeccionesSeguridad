@@ -2895,6 +2895,9 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
 #camVulnPanel .primary{background:#123b5d;color:white}
 #camVulnPanel .secondary{background:#e2e8f0;color:#172033}
 #camVulnPanel .cam-v-muted{color:#64748b;font-size:12px}
+#camVulnPanel .cam-v-guidance{padding:12px 14px;border:1px solid #bfdbfe;border-left:4px solid #0284c7;border-radius:8px;background:#eff6ff;color:#1e3a5f;font-size:13px;line-height:1.55}
+#camVulnPanel .cam-v-note-label{display:block;margin:8px 0 4px;font-weight:700;color:#123b5d;font-size:13px}
+#camVulnPanel .cam-v-note-help{display:block;color:#64748b;font-size:12px;line-height:1.45;margin:0 0 5px}
 /* CAM-ANALISIS-01: guía visual para documentar condiciones Parcial/No cumple.
    No cambia el esquema de datos ni obliga a completar observaciones para guardar. */
 #camVulnPanel .cam-v-evidence-warning{display:block;margin:5px 0 0;padding:7px 9px;border:1px solid #fdba74;border-radius:7px;background:#fff7ed;color:#9a3412;font-size:12px;line-height:1.4}
@@ -2904,7 +2907,7 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
 </style>
 <div id="camVulnOverlay" role="dialog" aria-modal="true" aria-labelledby="camVulnTitle">
  <section id="camVulnPanel">
-  <header><div><h2 id="camVulnTitle">Análisis de vulnerabilidades</h2><div style="font-size:12px;opacity:.85;margin-top:4px">Instrumento técnico de análisis preventivo · TECCHNEX</div></div><button type="button" class="secondary" onclick="CAMVulnerabilidades.cerrar()" aria-label="Cerrar">✕</button></header>
+  <header><div><h2 id="camVulnTitle">Análisis de vulnerabilidades</h2><div style="font-size:12px;opacity:.85;margin-top:4px">Evaluación de condiciones de vulnerabilidad · TECCHNEX</div></div><button type="button" class="secondary" onclick="CAMVulnerabilidades.cerrar()" aria-label="Cerrar">✕</button></header>
   <div class="cam-v-body">
    <div class="cam-v-grid">
     <label>Sector<select id="camVulnSector"><option value="Residencial">Residencial</option><option value="Comercial">Comercial</option><option value="Educativo">Educativo</option><option value="Industrial">Industrial</option></select></label>
@@ -2915,7 +2918,7 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
     <label>Fecha<input id="camVulnFecha" type="date"></label>
     <label>Jornada<select id="camVulnJornada"><option>Diurna</option><option>Nocturna</option><option>Ambas</option></select></label>
    </div>
-   <div class="cam-v-muted"><strong>Enfoque técnico:</strong> esta evaluación técnica sustituye la lista de chequeo tradicional en el informe cuando está asociada a la evaluación seleccionada. Identifique el activo o área, describa la condición observada, documente evidencia autorizada y relacione la posible amenaza y consecuencia. Estados: C = Cumple; P = Parcial; NC = No cumple; NA = No aplica; NV = No verificado. Una respuesta NC o P señala una condición por analizar, no asigna automáticamente un nivel de riesgo.</div>
+   <div class="cam-v-guidance"><strong>Cómo diligenciar:</strong> seleccione el estado según lo verificado durante la visita. Cuando marque <b>Parcial</b> o <b>No cumple</b>, describa en la observación <b>dónde</b> está la condición y <b>qué encontró</b>; agregue la evidencia disponible (fotografía, registro, prueba o documento). Escriba hechos verificables, sin anticipar causas, intenciones, consecuencias ni soluciones. Esos elementos se desarrollan posteriormente en el análisis del riesgo y su tratamiento.<br><br><b>Criterio:</b> evalúe la condición física u operativa observada; no marque Cumple solo porque exista un documento o equipo. Si no pudo comprobarla, utilice NV. <br><br><b>Estados:</b> C = Cumple · P = Parcial · NC = No cumple · NA = No aplica · NV = No verificado. Una respuesta P o NC identifica una condición que requiere análisis; no asigna automáticamente un nivel de riesgo.</div>
    <div id="camVulnResumen" aria-live="polite"></div>
    <div id="camVulnPreguntas"></div>
    <label>Observaciones generales<textarea id="camVulnObservaciones" rows="3" placeholder="Contexto general de la inspección"></textarea></label>
@@ -2934,30 +2937,31 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
 <script>
 (function(){
 'use strict';
-const KEY='tecchnex_lista_vulnerabilidades_multisector_v1';
+const KEY='tecchnex_lista_vulnerabilidades_multisector_v1'; // Se conserva la clave para mantener compatibilidad con evaluaciones guardadas.
 const $=id=>document.getElementById(id);
 // CAM-VULN-CATALOGO-ADICIONES-01: preguntas adicionales incorporadas desde el documento aportado. Se anexan al final de grupos existentes para conservar índices históricos de respuestas.
 // CAM-VULN-CATALOGO-DEPURADO-01 — V3 LAB
+// CAM-VULN-GUIA-OBSERVACION-01 — V5: evaluación de condiciones observables; se conserva el orden y cantidad de preguntas para compatibilidad histórica.
 // Se consolidan preguntas repetidas sin eliminar criterios técnicos distintos.
 // Los informes ya emitidos permanecen independientes; esta versión aplica a nuevas evaluaciones.
-const shared=[
+const sharedV5=[
 ['Perímetro y entorno',[
-'¿Se identifican las amenazas externas y las condiciones de seguridad del entorno?',
-'¿El perímetro cuenta con cerramientos, muros, rejas y demás barreras físicas en condiciones adecuadas para dificultar el ingreso no autorizado?',
-'¿La iluminación exterior y la visibilidad permiten observar e identificar personas y movimientos en los puntos críticos, especialmente durante la noche?',
-'¿Se realizan inspecciones periódicas del perímetro y se documentan los daños, anomalías y acciones requeridas?',
-'¿Se encuentran identificados y controlados los puntos ciegos, zonas ocultas y sectores que facilitan aproximaciones o ingresos no detectados?',
-'¿La vegetación, construcciones vecinas, mobiliario, residuos y otros obstáculos generan zonas de ocultamiento o reducen la visibilidad y seguridad del perímetro?',
-'¿Se identifican riesgos ambientales del entorno que puedan afectar la seguridad o la continuidad?',
-'¿Las puertas, portones y puntos de acceso del perímetro cuentan con mecanismos de cierre y protección funcionales?']],
+'¿En el entorno inmediato se observan condiciones que faciliten el ingreso no autorizado, el ocultamiento o la aproximación no detectada a la instalación?',
+'¿El cerramiento perimetral presenta roturas, aberturas, tramos bajos o elementos que permitan trepar, pasar por debajo o atravesarlo sin autorización?',
+'¿Hay sectores del perímetro o accesos donde la iluminación insuficiente impida observar personas o movimientos durante la noche?',
+'¿Se encuentran daños o anomalías del perímetro sin registrar, asignar para corrección o verificar después de su reparación?',
+'¿Existen puntos ciegos o zonas ocultas desde las que una persona pueda aproximarse o ingresar sin ser detectada por vigilancia o monitoreo?',
+'¿La vegetación, objetos, residuos o estructuras cercanas generan ocultamiento, facilitan el acceso o bloquean la visibilidad del perímetro?',
+'¿Se observan condiciones del entorno —inundación, deslizamiento, caída de elementos, incendio externo u otras— que puedan afectar la instalación o interrumpir su operación?',
+'¿Las puertas y portones perimetrales presentan cerraduras dañadas, cierres incompletos, holguras o mecanismos que puedan ser vulnerados fácilmente?']],
 ['Accesos y circulación',[
-'¿Los accesos peatonales y vehiculares tienen procedimientos de control definidos?',
-'¿Se controla el ingreso de visitantes, contratistas, proveedores y personal temporal?',
-'¿Las áreas restringidas están identificadas y su acceso está limitado a personal autorizado?',
-'¿Las salidas y rutas de evacuación permanecen accesibles y sin obstrucciones?',
-'¿Se verifica la identidad y autorización de personas, vehículos, paquetes y elementos que ingresan según el nivel de riesgo?',
-'¿Se controlan llaves, tarjetas, códigos, credenciales y su devolución cuando se retira una autorización?',
-'¿Se dispone de un procedimiento para visitantes no anunciados, entregas, contratistas y situaciones excepcionales?']],
+'¿En los accesos peatonales y vehiculares es posible ingresar sin autorización o sin que quede registro verificable del ingreso?',
+'¿Se permite el ingreso de visitantes, contratistas, proveedores o personal temporal sin verificar su identidad, autorización y motivo de visita?',
+'¿Es posible ingresar a cuartos técnicos, bodegas u otras áreas restringidas sin autorización o sin que el acceso sea detectado?',
+'¿Hay rutas de evacuación, salidas o puertas de emergencia bloqueadas, cerradas con llave o parcialmente obstruidas?',
+'¿Se presentan ingresos de personas, vehículos o elementos sin una verificación acorde con el tipo de acceso y la autorización requerida?',
+'¿Existen llaves, tarjetas, códigos o credenciales sin responsable identificado, compartidos o activos después de retirar la autorización?',
+'¿Los ingresos no anunciados, entregas y situaciones excepcionales se atienden sin validación ni registro de la autorización?']],
 ['Vigilancia y operación',[
 '¿Los procedimientos de vigilancia, rondas y respuesta están documentados?',
 '¿Se registran las novedades y se realiza entrega formal entre turnos?',
@@ -2967,29 +2971,29 @@ const shared=[
 '¿Existen pautas para proteger pertenencias, documentos, equipos y activos críticos según el contexto?',
 '¿Se promueven prácticas de prevención sin exponer a las personas a confrontaciones o intervenciones inseguras?']],
 ['Seguridad electrónica',[
-'¿Los sistemas de CCTV cubren los accesos, perímetros y demás áreas de interés identificadas en el análisis de riesgos?',
-'¿La ubicación, orientación e iluminación de las cámaras permiten obtener imágenes útiles para identificar personas, vehículos o eventos?',
-'¿Las cámaras, alarmas, sensores y medios de comunicación funcionan correctamente al momento de la inspección?',
-'¿El acceso a las plataformas, configuraciones, grabaciones y exportación o divulgación de imágenes está restringido a usuarios autorizados?',
+'¿Hay accesos, tramos perimetrales o áreas críticas sin cobertura de CCTV o con cobertura insuficiente para observar lo que ocurre?',
+'¿La orientación, distancia, iluminación u obstáculos impiden que las cámaras registren imágenes útiles para reconocer personas, vehículos o eventos?',
+'¿Durante las pruebas realizadas se detectan cámaras, alarmas, sensores o medios de comunicación que no activan, no transmiten o presentan fallas?',
+'¿Personas sin autorización pueden acceder a plataformas, modificar configuraciones, consultar grabaciones o copiar/divulgar imágenes?',
 '¿Los sistemas de seguridad cuentan con mantenimiento preventivo y correctivo documentado?',
-'¿Las grabaciones se encuentran disponibles, sincronizadas y conservadas durante el periodo definido por la organización?',
-'¿Existen procedimientos de respuesta y medios alternativos ante fallas de energía, comunicaciones o sistemas electrónicos?']],
+'¿Las grabaciones presentan interrupciones, pérdida de registros, fecha u hora incorrecta o un periodo de conservación inferior al requerido?',
+'¿Una falla de energía, comunicaciones o equipos deja los sistemas de seguridad sin operación y sin un medio alternativo disponible?']],
 ['Emergencias y continuidad',[
 '¿Existe un plan de emergencias vigente y actualizado que contemple las amenazas identificadas para el establecimiento y sea conocido por el personal pertinente?',
-'¿Los sistemas de detección, alarma, extinción y atención de emergencias están disponibles y reciben inspección y mantenimiento?',
-'¿Se realizan simulacros y se documentan sus resultados, deficiencias y oportunidades de mejora?',
+'¿Se encuentran equipos de detección, alarma o extinción fuera de servicio, inaccesibles, vencidos o sin evidencia de inspección vigente?',
+'¿En los simulacros o ejercicios se identifican fallas de evacuación o respuesta que continúan sin corregirse?',
 '¿Existen procedimientos para mantener o recuperar las funciones esenciales ante interrupciones de servicios o eventos críticos?',
 '¿Se encuentran identificados los responsables, contactos de emergencia, recursos y rutas de comunicación?',
 '¿Los procedimientos de emergencia contemplan la asistencia a personas con movilidad reducida, menores y otras personas que requieran apoyo?',
 '¿Se evalúan escenarios de incendio, inundación, sismo, derrame, falla de servicios y otras amenazas pertinentes al lugar?',
 '¿Están identificados los responsables de activar, coordinar y dirigir la respuesta ante emergencias?',
-'¿Las rutas de evacuación, salidas, señalización y puntos de encuentro se encuentran identificados y en condiciones funcionales?']],
+'¿La falta de señalización, iluminación, acceso o identificación dificulta reconocer y utilizar las rutas de evacuación y puntos de encuentro?']],
 ['Gestión y evidencias',[
 '¿Están definidas las responsabilidades de administración, seguridad, mantenimiento y demás áreas involucradas en la protección del establecimiento?',
-'¿Las vulnerabilidades identificadas se documentan indicando su ubicación, descripción y evidencia disponible?',
-'¿Los hallazgos tienen responsables de gestión formalmente asignados?',
-'¿Las acciones correctivas cuentan con plazos, recursos y mecanismos de seguimiento?',
-'¿Se verifica mediante evidencia que las acciones correctivas fueron implementadas y que resultaron eficaces?',
+'¿Las condiciones vulnerables detectadas carecen de ubicación precisa, descripción verificable o evidencia que permita comprobarlas?',
+'¿Las condiciones vulnerables que requieren intervención permanecen sin un responsable de gestión asignado?',
+'¿Las acciones definidas para corregir vulnerabilidades carecen de plazo, recursos o seguimiento verificable?',
+'¿Se cierran acciones correctivas sin comprobar en sitio o mediante evidencia que la condición fue corregida?',
 '¿Existe un plan de seguridad con objetivos, responsables, recursos, indicadores y revisión periódica?',
 '¿Se analizan los incidentes, cambios operativos y nuevas amenazas para actualizar las prioridades de seguridad?',
 '¿Existe coordinación entre administración, vigilancia, mantenimiento, SST y organismos externos cuando corresponde?',
@@ -3002,7 +3006,7 @@ const shared=[
 '¿Existen procedimientos para reportar y atender incidentes ambientales y verificar las acciones implementadas?']]
 ];
 // CAM-VULN-CATALOGO-RESIDENCIAL-DEPURADO-01
-const sector={
+const sectorV5={
 Residencial:[
 ['Portería y convivencia',[
 '¿La portería controla y verifica la identidad y autorización de ingreso de residentes, visitantes y domiciliarios?',
@@ -3034,12 +3038,105 @@ Industrial:[
 ['Protección industrial',['¿Los portones y accesos de vehículos tienen validación y registro de ingreso?','¿Las bodegas e inventarios cuentan con controles de acceso y trazabilidad?','¿Las áreas de producción, cuartos técnicos y maquinaria están restringidas según su función?','¿Se controlan llaves, herramientas críticas y activos de alto valor?']],
 ['Amenazas y continuidad industrial',['¿Se evalúan sabotaje, intrusión, robo interno y amenazas a la continuidad?','¿Las áreas con sustancias peligrosas tienen controles de acceso y respuesta?','¿Se coordinan seguridad física, SST, mantenimiento y respuesta a emergencias?','¿Existen procedimientos para fallas eléctricas, incendio, derrames o interrupción operativa?']]
 ]};
-let state={id:null,answers:{},notes:{},responsibles:{}};
+let state={id:null,catalogVersion:'V6',answers:{},notes:{},responsibles:{}};
 const RESPONSABLES_GESTION_CATALOGO=["Administrador de la copropiedad","Gerente / Dirección","Empresa de vigilancia","Proveedor / mantenimiento especializado","Otro"];
 // Compatibilidad: acepta registros antiguos con un responsable como texto y los nuevos como arreglo.
 function normalizarResponsables(valor){const entrada=Array.isArray(valor)?valor:(typeof valor==='string'&&valor.trim()?[valor]:[]);return [...new Set(entrada.map(v=>String(v??'').trim()).filter(Boolean))]}
 function textoResponsables(valor){return normalizarResponsables(valor).join(' / ')}
-function allSections(){return [...shared,...sector[$('camVulnSector').value]]}
+// Catálogo V6: evaluación directa de condiciones de vulnerabilidad por instalación.
+const shared=[
+['Entorno y perímetro',[
+'¿Existen tramos del cerramiento perimetral con roturas, aberturas o espacios inferiores que permitan el ingreso de personas sin autorización?',
+'¿Hay sectores del cerramiento con alturas, estructuras o elementos cercanos que faciliten trepar o pasar al interior de las instalaciones?',
+'¿Existen puertas, portones o accesos perimetrales con cerraduras dañadas, mecanismos de cierre defectuosos o estructuras que permitan su apertura forzada?',
+'¿Hay sectores del perímetro donde la iluminación insuficiente permita aproximarse o permanecer sin ser observado durante la noche?',
+'¿Existen puntos ciegos, desniveles o zonas ocultas desde donde sea posible aproximarse a los accesos sin quedar expuesto a la observación?',
+'¿La vegetación, los residuos, los vehículos estacionados u otros objetos generan espacios de ocultamiento junto al perímetro o los accesos?',
+'¿Existen terrenos, construcciones o estructuras colindantes desde los cuales sea posible acceder, observar o intervenir las instalaciones sin autorización?',
+'¿Hay condiciones del terreno o del entorno, como inundaciones, deslizamientos, caída de elementos o incendios externos, que puedan afectar directamente las instalaciones?']],
+['Accesos y áreas restringidas',[
+'¿Es posible ingresar por los accesos peatonales sin autorización previa o sin que se compruebe la identidad de quien ingresa?',
+'¿Existen accesos por los que una persona pueda ingresar detrás de otra autorizada sin una validación individual?',
+'¿Es posible ingresar con visitantes, contratistas, proveedores o personal temporal sin comprobar quién autorizó su ingreso y a qué lugar se dirigen?',
+'¿Existen accesos de servicio, entregas o recepción de mercancías que permitan ingresar a las instalaciones sin controles equivalentes a los demás accesos?',
+'¿Hay puertas de cuartos técnicos, bodegas, archivos o áreas restringidas que permanezcan abiertas o puedan abrirse sin autorización?',
+'¿Existen llaves, tarjetas, códigos o credenciales disponibles para personas que ya no tienen autorización de ingreso?',
+'¿Es posible ingresar o retirar vehículos, equipos o elementos de las instalaciones sin comprobar su autorización?',
+'¿Existen rutas internas que permitan llegar desde un acceso público hasta zonas restringidas sin pasar por puntos de control?']],
+['Protección física de bienes e infraestructura',[
+'¿Existen equipos, herramientas o bienes de valor ubicados en lugares de fácil acceso para personas no autorizadas?',
+'¿Hay bodegas o depósitos cuyos cerramientos, puertas o mecanismos de seguridad permitan el ingreso o retiro de elementos sin autorización?',
+'¿Existen materiales, inventarios o mercancías almacenados en lugares donde puedan ser retirados sin ser observados?',
+'¿Hay equipos esenciales para la operación expuestos a manipulación, desconexión o daño por personas no autorizadas?',
+'¿Existen tableros eléctricos, centros de control, sistemas de comunicación o instalaciones técnicas sin protección física suficiente?',
+'¿Hay vehículos, bicicletas u otros bienes ubicados en zonas donde puedan ser sustraídos o manipulados sin dificultad?',
+'¿Existen documentos, archivos físicos, dispositivos o soportes con información sensible disponibles para personas no autorizadas?',
+'¿Hay elementos estructurales, cubiertas, fachadas o instalaciones físicas deterioradas que puedan desprenderse, colapsar o causar daños a personas o bienes?']],
+['Vigilancia y seguridad electrónica',[
+'¿Existen accesos, pasillos, parqueaderos o áreas críticas sin cobertura de cámaras que permitan realizar actividades sin quedar registradas?',
+'¿Hay cámaras cuya orientación, distancia, iluminación u obstáculos impidan reconocer personas, vehículos o situaciones relevantes?',
+'¿Existen cámaras, sensores o alarmas que no respondan ante movimientos, aperturas o eventos para los que fueron instalados?',
+'¿Hay zonas protegidas donde una persona pueda ingresar o permanecer sin activar los sistemas de detección existentes?',
+'¿Existen grabaciones con interrupciones, pérdida de información, fecha u hora incorrectas o periodos de conservación insuficientes para consultar eventos?',
+'¿Es posible acceder a las plataformas de seguridad, modificar configuraciones o consultar grabaciones sin autorización?',
+'¿Existen sistemas de vigilancia, alarmas o comunicaciones que puedan quedar fuera de servicio por fallas de energía o conectividad sin una alternativa disponible?',
+'¿Hay zonas de baja afluencia, horarios o puntos de la instalación donde la ausencia de vigilancia facilite realizar actividades sin detección oportuna?',
+'¿Existen limitaciones físicas o condiciones del puesto de vigilancia que impidan observar los accesos o atender oportunamente una situación?']],
+['Emergencias y continuidad de las operaciones',[
+'¿Existen salidas de emergencia, rutas de evacuación o pasillos bloqueados, obstruidos o cerrados con llave?',
+'¿Hay puertas de emergencia cuyos mecanismos de apertura dificulten la evacuación inmediata?',
+'¿Existen equipos de detección, alarma o extinción de incendios fuera de servicio, inaccesibles, vencidos o con daños visibles?',
+'¿Hay sectores donde la ausencia de señalización o iluminación de emergencia pueda dificultar la evacuación?',
+'¿Existen escaleras, rampas, pasillos o accesos que representen obstáculos para evacuar a personas con movilidad reducida?',
+'¿Hay materiales combustibles, sustancias peligrosas u otros elementos almacenados cerca de fuentes de calor o ignición?',
+'¿Existen instalaciones eléctricas deterioradas, conexiones expuestas, sobrecargas o condiciones que puedan provocar incendios o interrupciones del servicio?',
+'¿Hay equipos, servicios o procesos esenciales cuya interrupción pueda detener la operación de la instalación sin una alternativa disponible?',
+'¿Existen condiciones físicas que dificulten el acceso de los organismos de emergencia a las instalaciones?',
+'¿Hay espacios donde una emergencia pueda propagarse rápidamente debido a la distribución, acumulación de materiales o características constructivas?']]
+];
+const sector={
+Residencial:[['Portería, unidades y convivencia',[
+'¿Es posible que visitantes o domiciliarios ingresen a unidades residenciales diferentes de aquellas que autorizaron su visita?',
+'¿Existen condiciones en los procesos de entrega y retiro de menores que permitan que sean recibidos por personas diferentes de las autorizadas?',
+'¿Hay piscinas, gimnasios, salones sociales o zonas recreativas donde menores o personas no autorizadas puedan ingresar sin supervisión o restricciones?',
+'¿Existen zonas comunes donde las condiciones de acceso permitan hurtos, daños o uso indebido de bienes de los residentes?',
+'¿Hay espacios o circunstancias en los que puedan presentarse riñas, agresiones o amenazas sin posibilidad de solicitar ayuda oportunamente?']],
+['Rondas y zonas comunes',[
+'¿Existen parqueaderos, depósitos, cubiertas o zonas comunes con condiciones que faciliten el ingreso no autorizado o la sustracción de bienes?',
+'¿Hay cuartos técnicos, zonas de mantenimiento o áreas de servicio accesibles desde zonas comunes sin autorización?',
+'¿Existen sectores de la copropiedad que, por su ubicación o baja afluencia, faciliten la permanencia de personas ajenas sin ser advertidas?']]],
+Comercial:[['Centros comerciales, establecimientos y locales',[
+'¿Existen accesos de carga, descarga o servicio que permitan ingresar directamente a zonas internas sin pasar por los controles de acceso?',
+'¿Hay zonas de alta afluencia donde las aglomeraciones faciliten hurtos, agresiones o movimientos de personas sin ser advertidos?',
+'¿Existen cajas, puntos de recaudo o áreas de manejo de valores expuestos al acceso o intervención de personas no autorizadas?',
+'¿Hay locales comerciales, bodegas o establecimientos con mercancías de alto valor ubicadas en espacios de fácil acceso?',
+'¿Existen zonas de comidas, entretenimiento o eventos donde la distribución de espacios facilite aglomeraciones, accidentes o situaciones de difícil atención?',
+'¿Hay áreas de estacionamiento o circulación vehicular donde las condiciones faciliten hurtos de vehículos o pertenencias?',
+'¿Existen espacios de almacenamiento o disposición de residuos que puedan facilitar incendios, contaminación o afectaciones a las instalaciones?',
+'¿Hay lugares donde paquetes u objetos abandonados puedan permanecer sin ser advertidos y generar una situación de riesgo?']]],
+Educativo:[['Comunidad educativa e instalaciones',[
+'¿Existen accesos por los que personas ajenas a la comunidad educativa puedan ingresar y desplazarse sin autorización?',
+'¿Hay condiciones que permitan entregar o retirar estudiantes a personas diferentes de las autorizadas?',
+'¿Existen zonas de recreación, pasillos, baños o espacios de baja visibilidad donde puedan presentarse agresiones, acoso o situaciones contra la integridad de los estudiantes sin detección oportuna?',
+'¿Hay laboratorios, talleres, cocinas o espacios especializados donde personas no autorizadas puedan acceder a equipos, herramientas o sustancias peligrosas?',
+'¿Existen elementos, materiales o sustancias peligrosas al alcance de estudiantes sin restricciones acordes con su nivel de riesgo?',
+'¿Hay zonas de transporte escolar, filas, parqueaderos o puntos de recogida donde la circulación de personas y vehículos pueda generar atropellamientos o accidentes?',
+'¿Existen espacios o condiciones que dificulten la evacuación de estudiantes, docentes o visitantes durante una emergencia?',
+'¿Hay áreas de la institución donde una persona pueda permanecer sin autorización durante horarios de baja ocupación?']]],
+Industrial:[['Instalaciones, producción y procesos',[
+'¿Existen accesos vehiculares o de carga que permitan ingresar o retirar materiales sin autorización?',
+'¿Hay bodegas, patios o zonas de almacenamiento donde los materiales e inventarios puedan ser sustraídos sin detección?',
+'¿Existen áreas de producción, cuartos técnicos o instalaciones de maquinaria donde personas no autorizadas puedan intervenir equipos o procesos?',
+'¿Hay herramientas, equipos críticos o activos de alto valor expuestos a manipulación, daño o retiro no autorizado?',
+'¿Existen áreas de almacenamiento o manipulación de sustancias peligrosas accesibles para personas sin autorización?',
+'¿Hay instalaciones o equipos cuya manipulación pueda provocar sabotaje, incendio, derrame o interrupción de procesos industriales?',
+'¿Existen condiciones en las instalaciones eléctricas, maquinaria o sistemas de suministro que puedan provocar una interrupción de la producción?',
+'¿Hay procesos críticos que puedan quedar detenidos por fallas de energía, agua, comunicaciones, ventilación o suministro de materiales sin una alternativa disponible?',
+'¿Existen zonas de circulación de maquinaria, vehículos industriales y peatones donde la distribución física facilite atropellamientos o colisiones?',
+'¿Hay espacios confinados, alturas, zonas de presión o áreas de alta temperatura con condiciones físicas que puedan exponer a las personas a accidentes graves?']]]
+};
+const CATALOGO_V6='V6';
+function allSections(){const sectorActual=$('camVulnSector').value;return state.catalogVersion==='V5'?[...sharedV5,...(sectorV5[sectorActual]||[])]:[...shared,...(sector[sectorActual]||[])]}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // CAM-TRAZABILIDAD-02: el nombre normalizado del cliente es la referencia primaria.
 // La fecha de la inspección distingue visitas sucesivas del mismo cliente; el ID es auxiliar.
@@ -3100,16 +3197,16 @@ function actualizarGuiaObservacion(item,key){
  const respuesta=state.answers[key]||'';
  const requiereDetalle=respuesta==='NC'||respuesta==='P';
  nota.placeholder=requiereDetalle
-  ? 'Recomendado para Parcial/No cumple: describa ubicación, condición observada, evidencia disponible y consecuencia potencial.'
-  : 'Observación, ubicación o evidencia (opcional)';
+  ? 'Describa dónde está la condición, qué encontró y qué evidencia la respalda. No incluya aquí consecuencias ni soluciones.'
+  : 'Registre una aclaración objetiva, ubicación o evidencia si resulta necesaria.';
  const sinDetalle=requiereDetalle&&!String(state.notes[key]||'').trim();
  nota.classList.toggle('cam-v-note-needed',sinDetalle);
  let guia=item.querySelector('[data-note-guidance="'+key+'"]');
  if(requiereDetalle){
   if(!guia){guia=document.createElement('small');guia.className='cam-v-evidence-warning';guia.setAttribute('data-note-guidance',key);nota.insertAdjacentElement('afterend',guia)}
   guia.textContent=sinDetalle
-   ? 'Pendiente de documentar: ubicación, evidencia u observación técnica. La aplicación permitirá guardar; esta advertencia ayuda a completar el análisis.'
-   : 'Observación registrada. Verifique que sustente la condición y su posible consecuencia.';
+   ? 'Pendiente: documente la ubicación y la condición encontrada. Añada la evidencia disponible. Puede guardar la evaluación, pero la observación es necesaria para sustentar el análisis.'
+   : 'Observación registrada. Compruebe que describa hechos verificables y que la evidencia corresponda a la condición.';
   guia.hidden=false;
  }else if(guia){guia.hidden=true}
 }
@@ -3165,12 +3262,21 @@ function vulnObsEdit(id){
  allSections().forEach((g,gi)=>g[1].forEach((q,qi)=>vulnObsRefreshSelect(gi+'-'+qi)));
 }
 function vulnObsDelete(id){if(!confirm('¿Eliminar esta observación de la biblioteca? Las observaciones ya guardadas en evaluaciones anteriores se conservarán.'))return;vulnObsWriteLibrary(vulnObsReadLibrary().filter(x=>x.id!==id));vulnObsRenderLibrary();allSections().forEach((g,gi)=>g[1].forEach((q,qi)=>vulnObsRefreshSelect(gi+'-'+qi)))}
+const CRITERIOS_VULN={
+'Perímetro y entorno':'Verifique físicamente todo el límite de la instalación. Observe aberturas, daños, alturas, posibilidad de trepar o pasar por debajo, iluminación nocturna, obstáculos, puntos de ocultamiento y exposición a amenazas del entorno. Registre el tramo exacto y tome fotografías generales y de detalle.',
+'Accesos y circulación':'Observe el ingreso real de personas y vehículos. Compruebe identificación, autorización, registro, validación de visitantes, control de credenciales y protección de áreas restringidas. No dé por eficaz un control solo porque exista un procedimiento escrito.',
+'Vigilancia y operación':'Compruebe cómo se ejecutan los turnos, rondas, entrega de novedades y escalamiento. Contraste lo informado con registros, entrevistas y observación de la operación. Identifique brechas entre el procedimiento y la práctica.',
+'Seguridad electrónica':'Realice o solicite pruebas funcionales autorizadas. Revise cobertura, puntos ciegos, calidad de imagen, activación de alarmas, transmisión, grabación, conservación, control de usuarios y respuesta ante fallas. Registre equipo, ubicación y resultado de cada prueba.',
+'Emergencias y continuidad':'Verifique disponibilidad y accesibilidad de equipos, rutas, salidas, señalización, contactos y recursos. Revise fechas de inspección, mantenimiento y resultados de simulacros. Considere amenazas pertinentes al sitio, no escenarios genéricos sin sustento.',
+'Gestión y evidencias':'Compruebe trazabilidad de cada condición: ubicación, evidencia, responsable, acción, plazo y verificación de cierre. Distinga la existencia de documentos de su aplicación efectiva. Los aspectos ambientales deben evaluarse solo cuando sean pertinentes al establecimiento.'
+};
 function render(){
  const old=allSections(),host=$('camVulnPreguntas');host.innerHTML='';
  old.forEach((g,gi)=>{const details=document.createElement('details');details.className='cam-v-section';details.open=gi===0;
  const sum=document.createElement('summary');sum.textContent=g[0]+' · '+g[1].filter((_,ii)=>state.answers[gi+'-'+ii]).length+'/'+g[1].length+' respondidos';details.appendChild(sum);
+ const criterio=document.createElement('div');criterio.className='cam-v-guidance';criterio.style.margin='10px 12px';criterio.innerHTML='<strong>Guía de verificación para el analista:</strong> '+esc(CRITERIOS_VULN[g[0]]||'Observe la condición en el contexto del sector. Compruebe su existencia mediante recorrido, prueba, entrevista o documento y registre evidencia verificable.');details.appendChild(criterio);
  g[1].forEach((q,ii)=>{const key=gi+'-'+ii,item=document.createElement('div');item.className='cam-v-item';
- item.innerHTML='<div class="cam-v-item-title">'+(gi+1)+'.'+(ii+1)+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 5px;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1;min-width:220px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"><option value="">Biblioteca de esta pregunta (0)</option></select><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:8px 10px;">Guardar observación en biblioteca</button></div><textarea rows="2" data-note="'+key+'" placeholder="Observación, ubicación o evidencia (opcional)">'+esc(state.notes[key]||'')+'</textarea>';
+ item.innerHTML='<div class="cam-v-item-title">'+(gi+1)+'.'+(ii+1)+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 5px;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1;min-width:220px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"><option value="">Biblioteca de esta pregunta (0)</option></select><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:8px 10px;">Guardar observación en biblioteca</button></div><label class="cam-v-note-label" for="camVulnNote_'+key+'">Observación de la condición encontrada</label><small class="cam-v-note-help">Indique ubicación + condición concreta + evidencia disponible. Ejemplo: “En la cámara del acceso norte se observa vegetación que obstruye parcialmente el campo visual”. Evite escribir aquí el riesgo o la solución.</small><textarea id="camVulnNote_'+key+'" rows="3" data-note="'+key+'" placeholder="Describa dónde está la condición, qué encontró y qué evidencia la respalda.">'+esc(state.notes[key]||'')+'</textarea>';
  item.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{state.answers[key]=r.value;actualizarGuiaObservacion(item,key);updateSummary();persistCurrent(false)}));
  item.querySelector('textarea').addEventListener('input',e=>{state.notes[key]=e.target.value;actualizarGuiaObservacion(item,key);updateSummary();persistCurrent(false)});
  vulnObsRefreshSelect(key);
@@ -3187,7 +3293,7 @@ function render(){
  host.appendChild(details)});
  updateSummary()
 }
-function data(){return {schema:'TECCHNEX-VULNERABILIDADES-1',id:state.id||('VUL-'+Date.now()),actualizado:new Date().toISOString(),...readMeta(),respuestas:state.answers,observacionesPorPregunta:state.notes,responsablesGestion:state.responsibles}}
+function data(){return {schema:'TECCHNEX-VULNERABILIDADES-1',catalogVersion:state.catalogVersion||'V6',id:state.id||('VUL-'+Date.now()),actualizado:new Date().toISOString(),...readMeta(),respuestas:state.answers,observacionesPorPregunta:state.notes,responsablesGestion:state.responsibles}}
 function updateSummary(){
  const vals=Object.values(state.answers),secciones=allSections(),total=secciones.reduce((n,g)=>n+g[1].length,0),reviewed=vals.length;
  const nc=vals.filter(v=>v==='NC').length,partial=vals.filter(v=>v==='P').length,cumple=vals.filter(v=>v==='C').length,noAplica=vals.filter(v=>v==='NA').length,noVerificado=vals.filter(v=>v==='NV').length;
@@ -3222,7 +3328,7 @@ function persistCurrent(showMessage){
   return true;
  }catch(e){if(showMessage)$('camVulnMensaje').textContent='No se pudo guardar. Verifique el almacenamiento disponible del navegador.';return false}
 }
-function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
+function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,catalogVersion:d.catalogVersion||(d.id?'V5':'V6'),answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
 function abrir(){
  $('camVulnOverlay').style.display='block';
  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -3258,7 +3364,7 @@ function abrir(){
 }
 function cerrar(){persistCurrent(false);$('camVulnOverlay').style.display='none'}
 function guardar(){const pendientes=Object.entries(state.answers).filter(([key,valor])=>(valor==='NC'||valor==='P')&&!normalizarResponsables(state.responsibles[key]).length).map(([key])=>key);if(pendientes.length){const primero=pendientes[0].split('-').map(Number);const secciones=allSections();const pregunta=secciones[primero[0]]&&secciones[primero[0]][1][primero[1]];const item=Array.from(document.querySelectorAll('#camVulnPreguntas .cam-v-item')).find(el=>el.querySelector('[data-responsible="'+pendientes[0]+'"]'));if(item){item.scrollIntoView({behavior:'smooth',block:'center'});item.querySelector('input[type=checkbox][data-responsible]').focus();} $('camVulnMensaje').textContent='No se puede completar el guardado: seleccione uno o varios Responsables de la gestión para cada pregunta marcada Parcial o No cumple. Pendientes: '+pendientes.length+(pregunta?' · Primera pregunta: '+pregunta:'')+'.';return;}if(persistCurrent(true)){updateSummary();TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR('camVulnOverlay')}}
-function nueva(){if(!confirm('¿Crear una nueva evaluación? La evaluación actual se guardará antes de iniciar otra.'))return;persistCurrent(false);state={id:null,answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)});$('camVulnMensaje').textContent='Nueva evaluación. Las respuestas se guardarán automáticamente.';render()}
+function nueva(){if(!confirm('¿Crear una nueva evaluación V6? La evaluación actual se guardará antes de iniciar otra.'))return;persistCurrent(false);state={id:null,catalogVersion:'V6',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)});$('camVulnMensaje').textContent='Nueva evaluación. Las respuestas se guardarán automáticamente.';render()}
 function exportarJSON(){const d=data(),blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TECCHNEX_Vulnerabilidades_'+(d.sector||'sector')+'_'+(d.fecha||'sin-fecha')+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function exportarTexto(){const d=data(),sections=allSections();let out='TECCHNEX — ANÁLISIS DE VULNERABILIDADES\nSector: '+d.sector+'\nEstablecimiento: '+d.lugar+'\nCiudad: '+d.ciudad+'\nAnalista de Riesgos: '+d.inspector+'\nFecha: '+d.fecha+'\nJornada: '+d.jornada+'\n\n';sections.forEach((g,gi)=>{out+=g[0]+'\n';g[1].forEach((q,ii)=>{const k=gi+'-'+ii;out+=(gi+1)+'.'+(ii+1)+' '+q+'\nEstado: '+(state.answers[k]||'Pendiente')+'\nResponsables de la gestión: '+(textoResponsables(state.responsibles[k])||'No asignado')+'\nObservación: '+(state.notes[k]||'—')+'\n'})});out+='Observaciones generales: '+d.observaciones;const blob=new Blob([out],{type:'text/plain;charset=utf-8'});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(()=>$('camVulnMensaje').textContent='Resumen copiado.').catch(()=>downloadText(out))}else downloadText(out);function downloadText(t){const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='TECCHNEX_Resumen_Vulnerabilidades.txt';a.click();URL.revokeObjectURL(u)}}
 $('camVulnSector').addEventListener('change',()=>{const meta=readMeta();const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=d?'Evaluación recuperada para el cliente y la última inspección seleccionada.':'Sector actualizado. No se reutilizarán respuestas de una visita anterior.'});
@@ -3266,10 +3372,11 @@ $('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSO
 ['camVulnLugar','camVulnCiudad','camVulnInspector','camVulnFecha','camVulnJornada','camVulnObservaciones'].forEach(id=>{const el=$(id);el.addEventListener('change',()=>persistCurrent(false));el.addEventListener('input',()=>persistCurrent(false))});
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
-// CAM-VULN-INFORME-CATALOGO-01: el informe consulta el mismo catálogo que muestra la evaluación.
+// CAM-VULN-CATALOGO-V6-01: V6 para nuevas evaluaciones; V5 se conserva para lectura histórica.
+// CAM-VULN-INFORME-CATALOGO-01: el informe consulta el catálogo correspondiente a la versión guardada.
 window.CAMVulnerabilidades={
  abrir,cerrar,guardar,nueva,exportarJSON,exportarTexto,
- obtenerSecciones:(nombreSector)=>[...shared,...(sector[nombreSector]||[])],
+ obtenerSecciones:(nombreSector,version)=>version==='V5'?[...sharedV5,...(sectorV5[nombreSector]||[])]:[...shared,...(sector[nombreSector]||[])],
  abrirBibliotecaObservaciones:vulnObsOpenLibrary
 };
 })();
@@ -4462,7 +4569,7 @@ function actualizarIndicadoresRiesgoDashboardCAM01() {
     let preguntasCatalogo = 0, pendientes = 0, observacionesPendientes = 0;
     evPorUltima.forEach(({ ev }) => {
         const secciones = window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function"
-            ? window.CAMVulnerabilidades.obtenerSecciones(ev.sector)
+            ? window.CAMVulnerabilidades.obtenerSecciones(ev.sector,ev.catalogVersion||'V5')
             : [];
         const respuestas = ev.respuestas || {};
         const notas = ev.observacionesPorPregunta || {};
@@ -9698,7 +9805,7 @@ function revisarCalidadDatosInforme() {
     let totalPreguntas = 0, noAplican = 0, pendientes = 0, noCumple = 0, parcial = 0, sinObservacion = 0;
     if (evaluacion) {
         const secciones = window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function"
-            ? window.CAMVulnerabilidades.obtenerSecciones(evaluacion.sector)
+            ? window.CAMVulnerabilidades.obtenerSecciones(evaluacion.sector,evaluacion.catalogVersion||'V5')
             : [];
         const respuestas = evaluacion.respuestas || {};
         const notas = evaluacion.observacionesPorPregunta || {};
@@ -15949,7 +16056,7 @@ async function generarWordPlantillaMaestra() {
         // Cobertura = (C + P + NC + NV) / preguntas aplicables; No aplica se excluye.
         const metricasVulnerabilidadesResumen = evaluacionTecnicaAsociadaResumen ? (() => {
             const secciones = window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function"
-                ? window.CAMVulnerabilidades.obtenerSecciones(evaluacionVulnerabilidadesResumen.sector)
+                ? window.CAMVulnerabilidades.obtenerSecciones(evaluacionVulnerabilidadesResumen.sector,evaluacionVulnerabilidadesResumen.catalogVersion||'V5')
                 : [];
             const respuestas = evaluacionVulnerabilidadesResumen.respuestas || {};
             let total = 0, C = 0, P = 0, NC = 0, NA = 0, NV = 0;
@@ -16273,7 +16380,7 @@ async function generarWordPlantillaMaestra() {
             const responsablesEv = ev.responsablesGestion || {};
             // CAM-VULN-INFORME-CATALOGO-01: usa el mismo catálogo y orden que la evaluación guardada.
             const todosEv = (window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function")
-                ? window.CAMVulnerabilidades.obtenerSecciones(ev.sector)
+                ? window.CAMVulnerabilidades.obtenerSecciones(ev.sector,ev.catalogVersion||'V5')
                 : [];
             const etiquetaEv = {C:"Cumple",P:"Parcial",NC:"No cumple",NA:"No aplica",NV:"No verificado"};
             if (!todosEv.length) {
@@ -17017,7 +17124,7 @@ function obtenerSeccionAnalisisVulnerabilidadesTECCHNEX(indiceInspeccion) {
     const respuestas = d.respuestas || {}, notas = d.observacionesPorPregunta || {};
     // CAM-VULN-INFORME-CATALOGO-01: reutiliza las mismas preguntas e índices de la evaluación.
     const all = (window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function")
-        ? window.CAMVulnerabilidades.obtenerSecciones(d.sector)
+        ? window.CAMVulnerabilidades.obtenerSecciones(d.sector,d.catalogVersion||'V5')
         : [];
     if (!all.length) {
         return '<section class="bloque-pdf analisis-vulnerabilidades-pdf"><h2>Análisis técnico de vulnerabilidades</h2><p>No se pudo cargar el catálogo de preguntas de esta evaluación. Verifique la versión del módulo antes de generar el informe.</p></section>';
