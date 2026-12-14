@@ -9733,7 +9733,9 @@ function revisarCalidadDatosInforme() {
         : [];
     const matricesClienteRaw = leerJSON("matricesRiesgosClientes", []);
     const matricesCliente = (Array.isArray(matricesClienteRaw) ? matricesClienteRaw : []).filter(r => normalizarCliente(r && r.cliente) === cliente && cliente);
-    const matrizInforme = matricesCliente.length ? matricesCliente : listaMatriz;
+    // La matriz del informe corresponde a la inspección seleccionada.
+    // La matriz general del cliente es independiente y no debe sustituirla.
+    const matrizInforme = listaMatriz;
     if (!matrizInforme.length) {
         agregarChequeo(resultados, "advertencia", "Matriz de riesgos", "No se encontraron riesgos en la matriz de la inspección ni en la matriz independiente del cliente. Verifique si corresponde registrar riesgos para esta visita.");
     } else {
@@ -13501,6 +13503,15 @@ function aplicarBorradorRiesgoDesdeHallazgosTECCHNEX(indiceRiesgo) {
     campo.focus();
 }
 
+function eliminarRiesgoMatriz(boton) {
+    const bloque = boton?.closest("#contenedorRiesgos > div");
+    if (!bloque) return;
+    bloque.remove();
+    // Guardar inmediatamente la matriz restante para que el informe
+    // no recupere el registro que acaba de eliminarse.
+    guardarMatrizRiesgos();
+}
+
 function agregarRiesgoMatriz() {
 
     const contenedor =
@@ -13540,7 +13551,7 @@ function agregarRiesgoMatriz() {
 
             <button
     type="button"
-    onclick="this.closest('div[style]').remove()"
+    onclick="eliminarRiesgoMatriz(this)"
     style="
         background:#b91c1c;
         color:white;
@@ -14003,6 +14014,11 @@ function guardarMatrizRiesgos() {
             bloque.querySelector(
                 `[id^="tratamiento_"]`
             )?.value || "";
+
+        // No almacenar tarjetas vacías o recién agregadas sin diligenciar.
+        if (![area, peligro, riesgo, tratamiento].some(valor => String(valor || "").trim())) {
+            return;
+        }
 
         nuevosRiesgos.push({
 
@@ -17214,10 +17230,8 @@ console.log("RESULTADOS CATEGORÍAS:", resultadosCategorias);
 // IDENTIFICADOR: MAPA-CALOR-MATRIZ-PARA-INFORME
 // =====================================================
 
-const matrizParaMapaCalor =
-    matrizCliente.length > 0
-        ? matrizCliente
-        : matriz;
+// El mapa de calor debe representar únicamente los riesgos de esta inspección.
+const matrizParaMapaCalor = matriz;
     /* =========================
        MAPA DE CALOR DE RIESGOS
     ========================= */
@@ -17707,10 +17721,8 @@ const porcentajeGeneral = (() => {
 
 let filasMatriz = "";
 
-const matrizParaInforme =
-    matrizCliente.length > 0
-        ? matrizCliente
-        : matriz;
+// La tabla del informe utiliza la matriz específica de la inspección.
+const matrizParaInforme = matriz;
 
 matrizParaInforme.forEach((riesgo, indice) => {
 
