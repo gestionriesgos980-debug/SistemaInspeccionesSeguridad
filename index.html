@@ -3038,7 +3038,7 @@ Industrial:[
 ['Protección industrial',['¿Los portones y accesos de vehículos tienen validación y registro de ingreso?','¿Las bodegas e inventarios cuentan con controles de acceso y trazabilidad?','¿Las áreas de producción, cuartos técnicos y maquinaria están restringidas según su función?','¿Se controlan llaves, herramientas críticas y activos de alto valor?']],
 ['Amenazas y continuidad industrial',['¿Se evalúan sabotaje, intrusión, robo interno y amenazas a la continuidad?','¿Las áreas con sustancias peligrosas tienen controles de acceso y respuesta?','¿Se coordinan seguridad física, SST, mantenimiento y respuesta a emergencias?','¿Existen procedimientos para fallas eléctricas, incendio, derrames o interrupción operativa?']]
 ]};
-let state={id:null,catalogVersion:'V6',answers:{},notes:{},responsibles:{}};
+let state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};
 const RESPONSABLES_GESTION_CATALOGO=["Administrador de la copropiedad","Gerente / Dirección","Empresa de vigilancia","Proveedor / mantenimiento especializado","Otro"];
 // Compatibilidad: acepta registros antiguos con un responsable como texto y los nuevos como arreglo.
 function normalizarResponsables(valor){const entrada=Array.isArray(valor)?valor:(typeof valor==='string'&&valor.trim()?[valor]:[]);return [...new Set(entrada.map(v=>String(v??'').trim()).filter(Boolean))]}
@@ -3136,7 +3136,69 @@ Industrial:[['Instalaciones, producción y procesos',[
 '¿Hay espacios confinados, alturas, zonas de presión o áreas de alta temperatura con condiciones físicas que puedan exponer a las personas a accidentes graves?']]]
 };
 const CATALOGO_V6='V6';
-function allSections(){const sectorActual=$('camVulnSector').value;return state.catalogVersion==='V5'?[...sharedV5,...(sectorV5[sectorActual]||[])]:[...shared,...(sector[sectorActual]||[])]}
+// CAM-VULN-CATALOGO-RESIDENCIAL-V6.1: catálogo residencial aprobado.
+// Se conserva V6 para evaluaciones históricas; V6.1 aplica a nuevas evaluaciones residenciales.
+const residencialAprobadoV61=[
+['Cerramiento perimetral',[
+'¿El cerramiento perimetral cuenta con condiciones de integridad física y elementos de protección o detección que dificulten o permitan detectar el ingreso no autorizado?',
+'¿Hay sectores del cerramiento con alturas, estructuras o elementos cercanos que faciliten trepar o pasar al interior de las instalaciones?',
+'¿Existen puertas, portones o accesos perimetrales con cerraduras dañadas, mecanismos de cierre defectuosos o estructuras que permitan su apertura forzada?',
+'¿Hay sectores del perímetro donde la iluminación insuficiente permita aproximarse o permanecer sin ser observado durante la noche?',
+'¿Existen condiciones en los terrenos, edificaciones o espacios colindantes que faciliten a personas ajenas aproximarse, observar, ocultarse o realizar acciones que comprometan la seguridad de las instalaciones?',
+'¿Existen amenazas externas o condiciones del terreno que puedan afectar la seguridad de las instalaciones?']],
+['Control de acceso',[
+'¿En los accesos se verifica la identidad y autorización de cada persona, evitando que personas no autorizadas entren detrás de otras?',
+'¿El ingreso de visitantes, contratistas, proveedores y personal de servicio requiere verificar su identidad, autorización, destino y motivo de ingreso?',
+'¿Las áreas restringidas, cuartos técnicos, bodegas y archivos cuentan con barreras y controles que impidan el ingreso de personas no autorizadas?',
+'¿Las llaves, tarjetas, códigos y credenciales de acceso se encuentran bajo control y se retiran o desactivan cuando termina la autorización de uso?',
+'¿El ingreso de vehículos a las instalaciones está sujeto a verificación y autorización?',
+'¿El retiro de equipos, materiales o bienes de las instalaciones está sujeto a verificación y autorización?',
+'¿La altura y configuración de las puertas y portones de acceso dificultan el paso de personas por encima de ellos?',
+'¿Los mecanismos de apertura y cierre de los accesos se encuentran operativos y funcionan correctamente?',
+'¿Los accesos vehiculares cuentan con dispositivos de seguridad, como sensores de detección de obstáculos y mecanismos de parada de emergencia, que permitan detener el movimiento del portón ante una situación de riesgo?',
+'¿Los accesos cuentan con dispositivos de comunicación, como videoporteros o intercomunicadores, que permitan establecer contacto con el personal de vigilancia y verificar a quien solicita ingresar?',
+'¿Los accesos vehiculares cuentan con un mecanismo de apertura manual o alternativa ante fallas eléctricas o del sistema automático?']],
+['Portería y sus controles',[
+'¿La ubicación y las condiciones físicas de la portería permiten observar adecuadamente los accesos peatonales y vehiculares?',
+'¿La estructura, ventanas e iluminación de la portería presentan condiciones adecuadas para realizar las labores de vigilancia?',
+'¿La portería cuenta con medios de comunicación operativos para establecer contacto y solicitar apoyo cuando sea necesario?',
+'¿La portería cuenta con una fuente de energía alternativa para mantener operativos los equipos esenciales ante interrupciones eléctricas?']],
+['CCTV y dispositivos electrónicos',[
+'¿Los accesos, pasillos, parqueaderos y demás áreas críticas cuentan con cobertura de cámaras de vigilancia?',
+'¿La ubicación y orientación de las cámaras permiten observar claramente las áreas que se encuentran bajo vigilancia?',
+'¿Las zonas que cuentan con sistemas de detección permiten identificar oportunamente la presencia o el movimiento de personas?',
+'¿Las plataformas de seguridad y sus grabaciones cuentan con restricciones de acceso para evitar consultas o modificaciones por personas no autorizadas?']],
+['Parqueaderos',[
+'¿Los parqueaderos cuentan con iluminación suficiente para identificar personas, vehículos y condiciones del entorno?',
+'¿Los parqueaderos cuentan con barreras físicas o cerramientos que dificulten el ingreso de personas no autorizadas?',
+'¿La distribución de los parqueaderos permite mantener visibilidad sobre los vehículos y las áreas de circulación, sin puntos ocultos que faciliten actividades no autorizadas?',
+'¿Las zonas de circulación vehicular y peatonal se encuentran delimitadas y permiten el desplazamiento seguro dentro de los parqueaderos?',
+'¿Existen bicicletas, motocicletas, vehículos u otros bienes ubicados en los parqueaderos que permanezcan expuestos a la manipulación o sustracción por falta de protección física?']],
+['Zonas de uso común',[
+'¿Las piscinas, gimnasios, salones sociales y demás espacios recreativos cuentan con condiciones físicas que permitan delimitar y controlar su uso de acuerdo con sus características?',
+'¿Los cuartos técnicos, zonas de mantenimiento y áreas de servicio ubicados en zonas comunes cuentan con barreras físicas que impidan el ingreso de personas no autorizadas?',
+'¿Existen sectores de las zonas comunes cuya ubicación, distribución o condiciones de visibilidad faciliten la permanencia de personas ajenas sin ser advertidas?',
+'¿Existen bienes, equipos o elementos de uso común ubicados en lugares donde puedan ser manipulados, dañados o sustraídos con facilidad?']],
+['Viviendas',[
+'¿Las viviendas cuentan con puertas, cerraduras y otros elementos de protección física que dificulten el ingreso de personas no autorizadas?',
+'¿Las ventanas, balcones, patios u otros puntos de acceso de las viviendas cuentan con elementos de protección que dificulten el ingreso no autorizado?',
+'¿Las viviendas cuentan con sistemas de alarma propios que permitan detectar o alertar sobre intentos de ingreso no autorizado?',
+'¿Las viviendas cuentan con cámaras de vigilancia propias que permitan observar y registrar sus accesos o espacios interiores?']],
+['Emergencias',[
+'¿La copropiedad cuenta con un plan de emergencias vigente para sus instalaciones?',
+'¿Los equipos de detección, alarma y extinción de incendios se encuentran operativos, accesibles y con mantenimiento vigente?',
+'¿Las rutas de evacuación, salidas y puertas de emergencia se encuentran despejadas, señalizadas y cuentan con iluminación de emergencia operativa?',
+'¿Se realizan simulacros de emergencia y se corrigen las condiciones deficientes identificadas durante estos ejercicios?',
+'¿La copropiedad tiene identificadas las amenazas que pueden afectar sus instalaciones y definidos los responsables y medios de comunicación para activar y coordinar la atención de emergencias?',
+'¿El punto de encuentro se encuentra identificado y señalizado para facilitar la concentración de las personas durante una evacuación?']]
+];
+
+function allSections(){
+ const sectorActual=$('camVulnSector').value;
+ if(state.catalogVersion==='V5')return [...sharedV5,...(sectorV5[sectorActual]||[])];
+ if(state.catalogVersion==='V6.1'&&sectorActual==='Residencial')return residencialAprobadoV61;
+ return [...shared,...(sector[sectorActual]||[])];
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // CAM-TRAZABILIDAD-02: el nombre normalizado del cliente es la referencia primaria.
 // La fecha de la inspección distingue visitas sucesivas del mismo cliente; el ID es auxiliar.
@@ -3328,7 +3390,7 @@ function persistCurrent(showMessage){
   return true;
  }catch(e){if(showMessage)$('camVulnMensaje').textContent='No se pudo guardar. Verifique el almacenamiento disponible del navegador.';return false}
 }
-function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,catalogVersion:d.catalogVersion||(d.id?'V5':'V6'),answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
+function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,catalogVersion:d.catalogVersion||(d.id?'V5':'V6.1'),answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
 function abrir(){
  $('camVulnOverlay').style.display='block';
  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -3364,7 +3426,7 @@ function abrir(){
 }
 function cerrar(){persistCurrent(false);$('camVulnOverlay').style.display='none'}
 function guardar(){const pendientes=Object.entries(state.answers).filter(([key,valor])=>(valor==='NC'||valor==='P')&&!normalizarResponsables(state.responsibles[key]).length).map(([key])=>key);if(pendientes.length){const primero=pendientes[0].split('-').map(Number);const secciones=allSections();const pregunta=secciones[primero[0]]&&secciones[primero[0]][1][primero[1]];const item=Array.from(document.querySelectorAll('#camVulnPreguntas .cam-v-item')).find(el=>el.querySelector('[data-responsible="'+pendientes[0]+'"]'));if(item){item.scrollIntoView({behavior:'smooth',block:'center'});item.querySelector('input[type=checkbox][data-responsible]').focus();} $('camVulnMensaje').textContent='No se puede completar el guardado: seleccione uno o varios Responsables de la gestión para cada pregunta marcada Parcial o No cumple. Pendientes: '+pendientes.length+(pregunta?' · Primera pregunta: '+pregunta:'')+'.';return;}if(persistCurrent(true)){updateSummary();TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR('camVulnOverlay')}}
-function nueva(){if(!confirm('¿Crear una nueva evaluación V6? La evaluación actual se guardará antes de iniciar otra.'))return;persistCurrent(false);state={id:null,catalogVersion:'V6',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)});$('camVulnMensaje').textContent='Nueva evaluación. Las respuestas se guardarán automáticamente.';render()}
+function nueva(){if(!confirm('¿Crear una nueva evaluación V6.1? La evaluación actual se guardará antes de iniciar otra.'))return;persistCurrent(false);state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)});$('camVulnMensaje').textContent='Nueva evaluación. Las respuestas se guardarán automáticamente.';render()}
 function exportarJSON(){const d=data(),blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='TECCHNEX_Vulnerabilidades_'+(d.sector||'sector')+'_'+(d.fecha||'sin-fecha')+'.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
 function exportarTexto(){const d=data(),sections=allSections();let out='TECCHNEX — ANÁLISIS DE VULNERABILIDADES\nSector: '+d.sector+'\nEstablecimiento: '+d.lugar+'\nCiudad: '+d.ciudad+'\nAnalista de Riesgos: '+d.inspector+'\nFecha: '+d.fecha+'\nJornada: '+d.jornada+'\n\n';sections.forEach((g,gi)=>{out+=g[0]+'\n';g[1].forEach((q,ii)=>{const k=gi+'-'+ii;out+=(gi+1)+'.'+(ii+1)+' '+q+'\nEstado: '+(state.answers[k]||'Pendiente')+'\nResponsables de la gestión: '+(textoResponsables(state.responsibles[k])||'No asignado')+'\nObservación: '+(state.notes[k]||'—')+'\n'})});out+='Observaciones generales: '+d.observaciones;const blob=new Blob([out],{type:'text/plain;charset=utf-8'});if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out).then(()=>$('camVulnMensaje').textContent='Resumen copiado.').catch(()=>downloadText(out))}else downloadText(out);function downloadText(t){const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='TECCHNEX_Resumen_Vulnerabilidades.txt';a.click();URL.revokeObjectURL(u)}}
 $('camVulnSector').addEventListener('change',()=>{const meta=readMeta();const d=findSaved(meta);loadRecord(d||{...meta,fecha:new Date().toISOString().slice(0,10),jornada:'Diurna'});render();$('camVulnMensaje').textContent=d?'Evaluación recuperada para el cliente y la última inspección seleccionada.':'Sector actualizado. No se reutilizarán respuestas de una visita anterior.'});
@@ -3372,11 +3434,11 @@ $('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSO
 ['camVulnLugar','camVulnCiudad','camVulnInspector','camVulnFecha','camVulnJornada','camVulnObservaciones'].forEach(id=>{const el=$(id);el.addEventListener('change',()=>persistCurrent(false));el.addEventListener('input',()=>persistCurrent(false))});
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
-// CAM-VULN-CATALOGO-V6-01: V6 para nuevas evaluaciones; V5 se conserva para lectura histórica.
+// CAM-VULN-CATALOGO-V6.1: catálogo residencial aprobado para nuevas evaluaciones; V5 y V6 se conservan para lectura histórica.
 // CAM-VULN-INFORME-CATALOGO-01: el informe consulta el catálogo correspondiente a la versión guardada.
 window.CAMVulnerabilidades={
  abrir,cerrar,guardar,nueva,exportarJSON,exportarTexto,
- obtenerSecciones:(nombreSector,version)=>version==='V5'?[...sharedV5,...(sectorV5[nombreSector]||[])]:[...shared,...(sector[nombreSector]||[])],
+ obtenerSecciones:(nombreSector,version)=>version==='V5'?[...sharedV5,...(sectorV5[nombreSector]||[])]:(version==='V6.1'&&nombreSector==='Residencial'?residencialAprobadoV61:[...shared,...(sector[nombreSector]||[])]),
  abrirBibliotecaObservaciones:vulnObsOpenLibrary
 };
 })();
