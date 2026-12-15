@@ -3436,7 +3436,7 @@ $('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSO
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
 // CAM-BUILD-IDENTITY-01: identificador verificable de esta compilación.
-console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.1.3-PUBLICACION | catálogo residencial V6.1');
+console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.1.4-FORMULARIO-NUEVO | catálogo residencial V6.1');
 // CAM-VULN-CATALOGO-V6.1: catálogo residencial aprobado para nuevas evaluaciones; V5 y V6 se conservan para lectura histórica.
 // CAM-VULN-INFORME-CATALOGO-01: el informe consulta el catálogo correspondiente a la versión guardada.
 window.CAMVulnerabilidades={
@@ -3858,6 +3858,19 @@ function agregarServicioSeguridad(tipo) {
     }
 
     function abrirNuevaInspeccion() {
+        // CAM-INSPECCION-NUEVA-01: iniciar siempre desde un formulario limpio.
+        // reset() devuelve los controles a sus valores iniciales sin tocar registros guardados.
+        const formularioNuevo = document.getElementById("formInspeccion");
+        if (formularioNuevo) formularioNuevo.reset();
+        // Las filas agregadas dinámicamente no son eliminadas por form.reset().
+        // Restablecer los dispositivos a una fila vacía por cada tabla.
+        ["cuerpoSeguridadActual", "cuerpoSeguridadSugerido"].forEach(id => {
+            const cuerpo = document.getElementById(id);
+            if (cuerpo) {
+                cuerpo.innerHTML = "";
+                agregarServicioSeguridad(id === "cuerpoSeguridadActual" ? "actual" : "sugerido");
+            }
+        });
         camMarcarFormularioInspeccionLimpio();
         document.getElementById("formInspeccion").removeAttribute("data-editando");
         document.getElementById("formInspeccion").removeAttribute("data-id-cliente-om17");
