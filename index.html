@@ -18,6 +18,7 @@ Correcciones: precarga dirigida de fotografías para informes y respaldo/restaur
 CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el análisis detallado Word; se conserva completa en la matriz. CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final en panel desplegable. Cambio exclusivamente visual/estructural; conserva funciones y almacenamiento.\nRegla: almacenamiento central en nube NO conectado todavía; esta fase conserva trabajo offline.
 -->
 <head>
+<meta name="tecchnex-build" content="TECCHNEX-CAM-INSPECCIONES-V6.1.2-PUBLICACION-20261215">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -3434,6 +3435,8 @@ $('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSO
 ['camVulnLugar','camVulnCiudad','camVulnInspector','camVulnFecha','camVulnJornada','camVulnObservaciones'].forEach(id=>{const el=$(id);el.addEventListener('change',()=>persistCurrent(false));el.addEventListener('input',()=>persistCurrent(false))});
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
+// CAM-BUILD-IDENTITY-01: identificador verificable de esta compilación.
+console.info('[TECCHNEX BUILD] '+build+' | catálogo residencial V6.1');
 // CAM-VULN-CATALOGO-V6.1: catálogo residencial aprobado para nuevas evaluaciones; V5 y V6 se conservan para lectura histórica.
 // CAM-VULN-INFORME-CATALOGO-01: el informe consulta el catálogo correspondiente a la versión guardada.
 window.CAMVulnerabilidades={
