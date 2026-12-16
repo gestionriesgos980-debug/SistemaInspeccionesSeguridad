@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <!--
+CAM-VULN-CATALOGO-RESOLUCION-02 — V6.2.6: nuevas evaluaciones sin respuestas cargan V6.1; evaluaciones con respuestas históricas sin versión conservan V6.
 TECCHNEX CAM-INSPECCIONES — V6.1.9 CATÁLOGO Y RESPUESTAS TRAZABLES
 CAM-INSPECCIONES-LAB-V25 — CAM-HALLAZGOS-UI-RESTORE-01 / LAB V1 · CATÁLOGO V3 DEPURADO
 Cambio controlado: encabezado/acentos azules oscuros del panel a negro; el gráfico visual reemplaza la tabla numérica de resumen por área. Se conserva el detalle de la lista de chequeo.
@@ -19,7 +20,7 @@ Correcciones: precarga dirigida de fotografías para informes y respaldo/restaur
 CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el análisis detallado Word; se conserva completa en la matriz. CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final en panel desplegable. Cambio exclusivamente visual/estructural; conserva funciones y almacenamiento.\nRegla: almacenamiento central en nube NO conectado todavía; esta fase conserva trabajo offline.
 -->
 <head>
-<meta name="tecchnex-build" content="TECCHNEX-CAM-INSPECCIONES-V6.2.5-OCULTAR-CARACTERISTICAS-RESIDENCIALES-20261216">
+<meta name="tecchnex-build" content="TECCHNEX-CAM-INSPECCIONES-V6.2.6-CATALOGO-V61-NUEVAS-EVALUACIONES-20261216">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -3401,7 +3402,7 @@ function persistCurrent(showMessage){
   return true;
  }catch(e){if(showMessage)$('camVulnMensaje').textContent='No se pudo guardar. Verifique el almacenamiento disponible del navegador.';return false}
 }
-function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,catalogVersion:d.catalogVersion||'',answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
+function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});const respuestas=d.respuestas||{};const tieneRespuestasHistoricas=Object.keys(respuestas).some(k=>/^\d+-\d+$/.test(k));const versionCatalogo=d.catalogVersion||(tieneRespuestasHistoricas?'V6':'V6.1');state={id:d.id||null,catalogVersion:versionCatalogo,answers:respuestas,notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
 function abrir(){
  $('camVulnOverlay').style.display='block';
  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -3446,7 +3447,7 @@ $('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSO
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
 // CAM-BUILD-IDENTITY-01: identificador verificable de esta compilación.
-console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.2.4-MATRIZ-IDENTIFICADORES | fuente única V6.1');
+console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.2.6-CATALOGO-V61-NUEVAS-EVALUACIONES | V6/V5 históricos conservados');
 // CAM-VULN-CATALOGO-V6.1: catálogo residencial aprobado para nuevas evaluaciones; V5 y V6 se conservan para lectura histórica.
 // CAM-VULN-INFORME-CATALOGO-01: el informe consulta el catálogo correspondiente a la versión guardada.
 window.CAMVulnerabilidades={
