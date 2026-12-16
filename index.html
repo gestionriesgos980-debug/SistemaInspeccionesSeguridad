@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <!--
+TECCHNEX CAM-INSPECCIONES — V6.1.9 CATÁLOGO Y RESPUESTAS TRAZABLES
 CAM-INSPECCIONES-LAB-V25 — CAM-HALLAZGOS-UI-RESTORE-01 / LAB V1 · CATÁLOGO V3 DEPURADO
 Cambio controlado: encabezado/acentos azules oscuros del panel a negro; el gráfico visual reemplaza la tabla numérica de resumen por área. Se conserva el detalle de la lista de chequeo.
 Base de trabajo: V9. No modifica la plantilla maestra Word ni las estructuras de almacenamiento.
@@ -18,7 +19,7 @@ Correcciones: precarga dirigida de fotografías para informes y respaldo/restaur
 CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el análisis detallado Word; se conserva completa en la matriz. CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final en panel desplegable. Cambio exclusivamente visual/estructural; conserva funciones y almacenamiento.\nRegla: almacenamiento central en nube NO conectado todavía; esta fase conserva trabajo offline.
 -->
 <head>
-<meta name="tecchnex-build" content="TECCHNEX-CAM-INSPECCIONES-V6.1.3-CORRECCION-BOTON-20261215">
+<meta name="tecchnex-build" content="TECCHNEX-CAM-INSPECCIONES-V6.2.5-OCULTAR-CARACTERISTICAS-RESIDENCIALES-20261216">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -608,6 +609,12 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
     padding: 12px;
     background: #fff;
 }
+/* CAM-CARACTERISTICAS-02 — Se retira del formulario la tarjeta residencial redundante.
+   Los campos e IDs permanecen en el DOM, ocultos, para compatibilidad con
+   inspecciones históricas, precarga, guardado y generación de informes.
+   La captura actual se realiza en el campo unificado de descripción. */
+#caracteristicasResidencial { display: none !important; }
+
 </style>
 
 <style id="cam-dashboard-visual-02">
@@ -1526,6 +1533,9 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
     #dashboard .dashboard-kpi-grid > .dashboard-kpi-card:hover { transform: none !important; }
 }
 </style>
+
+
+<!-- CAM-VULN-CATALOGO-RESPUESTAS-02 — V6.1.9: resolver catálogo por versión guardada o huella de respuestas; Word, PDF y resumen comparten la misma resolución. -->
 
 </head>
 
@@ -3391,7 +3401,7 @@ function persistCurrent(showMessage){
   return true;
  }catch(e){if(showMessage)$('camVulnMensaje').textContent='No se pudo guardar. Verifique el almacenamiento disponible del navegador.';return false}
 }
-function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,catalogVersion:d.catalogVersion||(d.id?'V5':'V6.1'),answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
+function loadRecord(d){if(d){const responsables={};Object.entries(d.responsablesGestion||{}).forEach(([k,v])=>{responsables[k]=normalizarResponsables(v)});state={id:d.id||null,catalogVersion:d.catalogVersion||'',answers:d.respuestas||{},notes:d.observacionesPorPregunta||{},responsibles:responsables};loadMeta(d)}else{state={id:null,catalogVersion:'V6.1',answers:{},notes:{},responsibles:{}};loadMeta({fecha:new Date().toISOString().slice(0,10),sector:$('camVulnSector').value,inspeccionIndice:$('camVulnInspeccion').value===''?null:Number($('camVulnInspeccion').value)})}}
 function abrir(){
  $('camVulnOverlay').style.display='block';
  let legacy=null;try{legacy=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -3436,12 +3446,29 @@ $('camVulnInspeccion').addEventListener('change',()=>{let lista=[];try{lista=JSO
 $('camVulnOverlay').addEventListener('click',e=>{if(e.target===$('camVulnOverlay'))cerrar()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('camVulnOverlay').style.display==='block')cerrar()});
 // CAM-BUILD-IDENTITY-01: identificador verificable de esta compilación.
-console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.1.4-FORMULARIO-NUEVO | catálogo residencial V6.1');
+console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.2.4-MATRIZ-IDENTIFICADORES | fuente única V6.1');
 // CAM-VULN-CATALOGO-V6.1: catálogo residencial aprobado para nuevas evaluaciones; V5 y V6 se conservan para lectura histórica.
 // CAM-VULN-INFORME-CATALOGO-01: el informe consulta el catálogo correspondiente a la versión guardada.
 window.CAMVulnerabilidades={
  abrir,cerrar,guardar,nueva,exportarJSON,exportarTexto,
- obtenerSecciones:(nombreSector,version)=>version==='V5'?[...sharedV5,...(sectorV5[nombreSector]||[])]:(version==='V6.1'&&nombreSector==='Residencial'?residencialAprobadoV61:[...shared,...(sector[nombreSector]||[])]),
+ obtenerSecciones:(nombreSector,version)=>version==='V5'?[...sharedV5,...(sectorV5[nombreSector]||[])]:((version==='V6.1'||version==='V6')&&nombreSector==='Residencial'?residencialAprobadoV61:[...shared,...(sector[nombreSector]||[])]),
+ // Resuelve el catálogo guardado; si falta la versión, compara la cantidad de respuestas
+ // válidas con la cantidad de preguntas de cada catálogo. Evita asumir V5 por defecto.
+ obtenerSeccionesEvaluacion:(evaluacion)=>{
+  const d=evaluacion||{}, sectorNombre=d.sector||'Residencial';
+  const version=String(d.catalogVersion||'').trim();
+  if(version) return window.CAMVulnerabilidades.obtenerSecciones(sectorNombre,version);
+  const respuestas=d.respuestas||{};
+  const claves=Object.keys(respuestas).filter(k=>/^\d+-\d+$/.test(k)&&['C','P','NC','NA','NV'].includes(respuestas[k]));
+  const v61=window.CAMVulnerabilidades.obtenerSecciones(sectorNombre,'V6.1');
+  const v5=window.CAMVulnerabilidades.obtenerSecciones(sectorNombre,'V5');
+  const total=secciones=>secciones.reduce((n,g)=>n+(Array.isArray(g[1])?g[1].length:0),0);
+  if(claves.length===total(v61)) return v61;
+  if(claves.length===total(v5)) return v5;
+  // Si el respaldo contiene respuestas parciales, escoger el catálogo cuya longitud
+  // se aproxime más al conjunto de claves guardadas; en empate, priorizar el vigente.
+  return Math.abs(total(v61)-claves.length)<=Math.abs(total(v5)-claves.length)?v61:v5;
+ },
  abrirBibliotecaObservaciones:vulnObsOpenLibrary
 };
 })();
@@ -4647,7 +4674,7 @@ function actualizarIndicadoresRiesgoDashboardCAM01() {
     let preguntasCatalogo = 0, pendientes = 0, observacionesPendientes = 0;
     evPorUltima.forEach(({ ev }) => {
         const secciones = window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function"
-            ? window.CAMVulnerabilidades.obtenerSecciones(ev.sector,ev.catalogVersion||'V5')
+            ? window.CAMVulnerabilidades.obtenerSeccionesEvaluacion(ev)
             : [];
         const respuestas = ev.respuestas || {};
         const notas = ev.observacionesPorPregunta || {};
@@ -9883,7 +9910,7 @@ function revisarCalidadDatosInforme() {
     let totalPreguntas = 0, noAplican = 0, pendientes = 0, noCumple = 0, parcial = 0, sinObservacion = 0;
     if (evaluacion) {
         const secciones = window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function"
-            ? window.CAMVulnerabilidades.obtenerSecciones(evaluacion.sector,evaluacion.catalogVersion||'V5')
+            ? window.CAMVulnerabilidades.obtenerSeccionesEvaluacion(evaluacion)
             : [];
         const respuestas = evaluacion.respuestas || {};
         const notas = evaluacion.observacionesPorPregunta || {};
@@ -15621,7 +15648,7 @@ async function generarWordPlantillaMaestra() {
                 }
             });
 
-            return encontrados.join("\n");
+            return encontrados.map(texto => normalizarEspaciadoTextoWord(texto)).join("\n");
         }
         
         
@@ -15690,6 +15717,18 @@ async function generarWordPlantillaMaestra() {
             return String(valor ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
         }
         function textoWord(valor) { return escaparXmlWord(valor).replace(/\r?\n/g, "<w:br/>"); }
+        // CAM-WORD-LECTURA-ESPACIADO-02:
+        // Normaliza el texto al construir el DOCX, sin modificar datos almacenados.
+        function normalizarEspaciadoTextoWord(valor) {
+            return String(valor ?? "")
+                .replace(/\r\n?/g, "\n")
+                .replace(/([.!?;:])(?=[A-ZÁÉÍÓÚÑ¿¡])/gu, "$1 ")
+                .replace(/([.!?;:])(?=[a-záéíóúñ])/gu, "$1 ")
+                .replace(/([.!?;:])(?=(?:Hallazgo|Se recomienda|Se evidenció|Durante|Asimismo|La instalación|El establecimiento)\b)/gu, "$1 ")
+                .replace(/[ \t]{2,}/g, " ")
+                .replace(/ *\n */g, "\n")
+                .trim();
+        }
         function runWord(valor, opciones={}) {
             const r=[];
             if(opciones.bold) r.push("<w:b/><w:bCs/>");
@@ -16134,7 +16173,7 @@ async function generarWordPlantillaMaestra() {
         // Cobertura = (C + P + NC + NV) / preguntas aplicables; No aplica se excluye.
         const metricasVulnerabilidadesResumen = evaluacionTecnicaAsociadaResumen ? (() => {
             const secciones = window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function"
-                ? window.CAMVulnerabilidades.obtenerSecciones(evaluacionVulnerabilidadesResumen.sector,evaluacionVulnerabilidadesResumen.catalogVersion||'V5')
+                ? window.CAMVulnerabilidades.obtenerSeccionesEvaluacion(evaluacionVulnerabilidadesResumen)
                 : [];
             const respuestas = evaluacionVulnerabilidadesResumen.respuestas || {};
             let total = 0, C = 0, P = 0, NC = 0, NA = 0, NV = 0;
@@ -16183,7 +16222,7 @@ async function generarWordPlantillaMaestra() {
             : (matrizParaInforme.length ? `${riesgosConNivel} de ${matrizParaInforme.length} riesgos con nivel consignado` : "No hay matriz de riesgos registrada");
         const filasResumenISO = [
             ["Tipo de inspección", textoDisponible(inspeccion.tipo, "No registrado"), "Alcance indicado en el registro de inspección."],
-            [evaluacionTecnicaAsociadaResumen ? "Cumplimiento del análisis de vulnerabilidades" : "Resultado del checklist", evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "Sin base verificable" : `${metricasVulnerabilidadesResumen.porcentajeCumplimiento}%`) : (porcentajeChecklistResumen === null ? (esDiagnosticoInicial ? "No aplica" : "No vinculada / verificar asociación") : `${porcentajeChecklistResumen}% — ${perfilChecklistResumen}`), evaluacionTecnicaAsociadaResumen ? `Cumple: ${metricasVulnerabilidadesResumen.C}; Parcial: ${metricasVulnerabilidadesResumen.P}; No cumple: ${metricasVulnerabilidadesResumen.NC}. Fórmula: Cumple / (Cumple + Parcial + No cumple). Cobertura: ${metricasVulnerabilidadesResumen.cobertura}%; No verificado: ${metricasVulnerabilidadesResumen.NV}; No aplica excluido.` : "Se presenta por separado; no equivale al nivel global de riesgo."],
+            [evaluacionTecnicaAsociadaResumen ? "Cumplimiento del análisis de vulnerabilidades" : "Resultado del checklist", evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "Sin base verificable" : `${metricasVulnerabilidadesResumen.porcentajeCumplimiento}%`) : (porcentajeChecklistResumen === null ? (esDiagnosticoInicial ? "No aplica" : "No vinculada / verificar asociación") : `${porcentajeChecklistResumen}% — ${perfilChecklistResumen}`), evaluacionTecnicaAsociadaResumen ? `Respuestas: ${metricasVulnerabilidadesResumen.C} Cumple, ${metricasVulnerabilidadesResumen.P} Parcial y ${metricasVulnerabilidadesResumen.NC} No cumple. Cobertura de evaluación: ${metricasVulnerabilidadesResumen.cobertura}%.` : "Se presenta por separado; no equivale al nivel global de riesgo."],
             [esDiagnosticoInicial ? "Nivel evidenciado durante la visita" : "Riesgos registrados en la matriz", esDiagnosticoInicial ? nivelResumen : String(matrizParaInforme.length), esDiagnosticoInicial ? textoDisponible(datosDiagnosticoResumen.observaciones, "No se registró observación sustentadora.") : `${riesgosConNivel} con nivel consignado; ${riesgosConTratamiento} con tratamiento registrado.`],
             ["Riesgos altos o críticos registrados", esDiagnosticoInicial ? "No aplica a esta modalidad" : String(riesgosAltosCriticos), "Conteo basado únicamente en la clasificación escrita en la matriz."],
             ["Hallazgos documentados", String(hallazgosVariables.length), `${hallazgosAltosCriticos} con nivel Alto o Crítico consignado.`]
@@ -16195,9 +16234,9 @@ async function generarWordPlantillaMaestra() {
             .sort((a,b) => (Number(b.puntuacion) || 0) - (Number(a.puntuacion) || 0))
             .slice(0,3);
         const filasPrioridadesResumen = riesgosPrioritariosResumen.length
-            ? riesgosPrioritariosResumen.map(r => [textoDisponible(camRiesgos04BEventoRiesgoWord(r)) || textoDisponible(r.peligro) || "Riesgo registrado", textoDisponible(r.nivel, "Nivel no consignado"), textoDisponible(camRiesgos04BValorTratamientoWord(r), "Tratamiento no consignado")])
-            : hallazgos.slice(0,3).map(h => [textoDisponible(h.hallazgo) || textoDisponible(h.descripcion) || textoDisponible(h.observacion) || "Hallazgo registrado", textoDisponible(h.nivel, "Nivel no consignado"), textoDisponible(h.accion) || textoDisponible(h.accionPreventiva) || textoDisponible(h.recomendacion) || "Recomendación no consignada"]);
-        if (!filasPrioridadesResumen.length) filasPrioridadesResumen.push(["No hay riesgos ni hallazgos registrados para resumir.", "No disponible", "Completar los registros correspondientes, si aplica."]);
+            ? riesgosPrioritariosResumen.map(r => [textoDisponible(camRiesgos04BEventoRiesgoWord(r)) || textoDisponible(r.peligro) || "Riesgo registrado", textoDisponible(r.nivel, "Nivel no consignado")])
+            : hallazgos.slice(0,3).map(h => [textoDisponible(h.hallazgo) || textoDisponible(h.descripcion) || textoDisponible(h.observacion) || "Hallazgo registrado", textoDisponible(h.nivel, "Nivel no consignado")]);
+        if (!filasPrioridadesResumen.length) filasPrioridadesResumen.push(["No hay riesgos ni hallazgos registrados para resumir.", "No disponible"]);
         const clienteResumen = textoDisponible(inspeccion.cliente, "la organización");
         const textoResumenEjecutivo = esDiagnosticoInicial
             ? `El diagnóstico inicial de ${clienteResumen} registra el nivel de riesgo evidenciado como “${nivelResumen}”. La observación que sustenta la calificación se presenta en los indicadores anteriores. Se integran además ${CAM14_RECOMENDACIONES_PERMANENTES.length} recomendaciones permanentes de SG-SST y planeación en una sección diferenciada. Este diagnóstico no incorpora resultado de checklist ni matriz de riesgos, salvo que esos datos estén registrados por separado.`
@@ -16226,20 +16265,11 @@ async function generarWordPlantillaMaestra() {
         // riesgos prioritarios: el resumen se limita al nivel y su observación sustentadora.
         if (!esDiagnosticoInicial) {
             cuerpo += tablaGenerica(["INDICADOR", "RESULTADO", "LECTURA"], filasResumenISO, [2450, 1750, 4838])
-                + titulo("Riesgos prioritarios y medidas registradas", 2)
-                + tablaGenerica(["RIESGO / HALLAZGO", "NIVEL", "TRATAMIENTO / RECOMENDACIÓN"], filasPrioridadesResumen, [3600, 1300, 4138]);
+                + titulo("Riesgos prioritarios", 2)
+                + tablaGenerica(["RIESGO / HALLAZGO", "NIVEL"], filasPrioridadesResumen, [7600, 1438]);
         }
-        if (!esDiagnosticoInicial) {
-            cuerpo += titulo("Marco de lectura — proceso de gestión del riesgo", 2)
-                + parrafoWord("La organización del informe toma como referencia metodológica las etapas de gestión del riesgo descritas en ISO 31000:2018. Esta referencia no constituye certificación ni declaración de conformidad integral con la norma.", {font:"Century Gothic",size:"17",after:80,line:250})
-                + tablaGenerica(["ETAPA", "APLICACIÓN EN ESTE INFORME"], [
-                    ["Contexto y criterios", "Objetivo, alcance, características observadas y metodología."],
-                    ["Identificación", "Hallazgos, elementos o peligros registrados y evidencias disponibles."],
-                    ["Análisis y evaluación", "Probabilidad, impacto, nivel consignado en la matriz y mapa de calor, cuando existen registros."],
-                    ["Tratamiento", "Acciones preventivas y recomendaciones registradas para los riesgos y hallazgos."],
-                    ["Seguimiento", "Plan de trabajo y revisión posterior de las acciones implementadas."]
-                ], [2600, 6438]);
-        }
+        // Se omite el cuadro explicativo de etapas: la metodología y las secciones
+        // técnicas desarrollan esas fases sin repetir una tabla descriptiva.
 
         // 01. INFORMACIÓN GENERAL
         const info=camposDiligenciados([
@@ -16348,26 +16378,15 @@ async function generarWordPlantillaMaestra() {
             if((inspeccion.seguridadSugerida||[]).length) cuerpo+=titulo("Dispositivo de Seguridad sugerido",2)+tablaGenerica(["SERVICIO","HORARIO","JORNADA","DÍAS DE SERVICIO","MODALIDAD"],serviciosRows(inspeccion.seguridadSugerida),[2400,1500,1400,1800,1738],true);
         }
 
-        // 06. OBJETIVO Y METODOLOGÍA
+        // 06. METODOLOGÍA — el objetivo ya se presenta una sola vez en información general.
         const objetivoGeneral=esDiagnosticoInicial ? objetivoDiagnosticoInicial : (inspeccion.objetivo||"Realizar un diagnóstico integral de las condiciones de seguridad de la copropiedad.");
-        const objetivos=[
-            "Identificar los aspectos positivos y los puntos críticos para la seguridad de la copropiedad mediante la aplicación de la lista de verificación.",
-            "Evaluar las condiciones de los accesos y cerramientos, identificando posibles vulnerabilidades frente a ingresos no autorizados.",
-            "Revisar las condiciones de los sistemas tecnológicos de seguridad, incluyendo CCTV, alarmas e iluminación.",
-            "Identificar condiciones que puedan favorecer la materialización de riesgos y establecer medidas preventivas y de mitigación.",
-            "Formular recomendaciones orientadas al fortalecimiento de las condiciones de seguridad de la copropiedad."
-        ];
         const metodologia="Para la elaboración del presente Informe Preventivo de Seguridad se recopila información mediante observación del entorno, revisión de controles, entrevistas y análisis de vulnerabilidades. Se identifican activos expuestos, amenazas pertinentes, brechas de control y posibles consecuencias, con soporte en evidencias disponibles. Los resultados orientan la valoración de riesgos y las medidas preventivas; las respuestas de evaluación no asignan automáticamente un nivel de riesgo.";
         const metodologiaDiagnostico="Para elaborar el diagnóstico inicial se recopila y organiza la información registrada durante la visita, mediante observación del entorno, revisión de las condiciones y controles de seguridad, entrevistas y análisis de las evidencias disponibles. Se documentan las condiciones identificadas, los hallazgos y las recomendaciones correspondientes. La calificación inicial del riesgo se presenta junto con la observación que la sustenta y no se deriva de una lista de chequeo ni de una matriz de riesgos.";
         if (esDiagnosticoInicial) {
-            cuerpo+=titulo("5. Alcance y metodología del diagnóstico inicial",1)
-                + bloqueTexto("Objetivo del diagnóstico",objetivoGeneral)
+            cuerpo+=titulo("5. Metodología del diagnóstico inicial",1)
                 + bloqueTexto("Metodología",metodologiaDiagnostico);
         } else {
-            cuerpo+=titulo("6. Contexto, objetivos y metodología del análisis preventivo",1)
-                + bloqueTexto("Objetivo General",objetivoGeneral)
-                + titulo("Objetivos Específicos",2)
-                + listaParrafos(objetivos)
+            cuerpo+=titulo("6. Metodología de evaluación",1)
                 + bloqueTexto("Metodología",metodologia);
         }
 
@@ -16445,9 +16464,16 @@ async function generarWordPlantillaMaestra() {
         // 07. INSTRUMENTO PRINCIPAL DEL INFORME PREVENTIVO
         // Si existe una evaluación técnica asociada a esta inspección, sus resultados sustituyen
         // en el informe la lista de chequeo tradicional. Los datos antiguos se conservan intactos.
-        let evaluacionVulnerabilidadesWord = null;
-        try { evaluacionVulnerabilidadesWord = obtenerEvaluacionVulnerabilidadesAsociada(indice); } catch (_) {}
-        const tieneVulnerabilidadesAsociadas = !!(evaluacionVulnerabilidadesWord && Number(evaluacionVulnerabilidadesWord.inspeccionIndice) === Number(indice));
+        // CAM-VULN-WORD-FUENTE-UNICA-02:
+        // El resumen ejecutivo y el punto 7 consumen la misma evaluación ya asociada
+        // y validada para esta inspección. No se vuelve a buscar otra evaluación.
+        const evaluacionVulnerabilidadesWord = evaluacionVulnerabilidadesResumen;
+        const tieneVulnerabilidadesAsociadas = !!(
+            evaluacionTecnicaAsociadaResumen &&
+            evaluacionVulnerabilidadesWord &&
+            Number(evaluacionVulnerabilidadesWord.inspeccionIndice) === Number(indice) &&
+            metricasVulnerabilidadesResumen
+        );
         if (tieneVulnerabilidadesAsociadas) {
             const ev = evaluacionVulnerabilidadesWord;
             const respuestasEv = ev.respuestas || {};
@@ -16458,7 +16484,7 @@ async function generarWordPlantillaMaestra() {
             const responsablesEv = ev.responsablesGestion || {};
             // CAM-VULN-INFORME-CATALOGO-01: usa el mismo catálogo y orden que la evaluación guardada.
             const todosEv = (window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function")
-                ? window.CAMVulnerabilidades.obtenerSecciones(ev.sector,ev.catalogVersion||'V5')
+                ? window.CAMVulnerabilidades.obtenerSeccionesEvaluacion(ev)
                 : [];
             const etiquetaEv = {C:"Cumple",P:"Parcial",NC:"No cumple",NA:"No aplica",NV:"No verificado"};
             if (!todosEv.length) {
@@ -16515,6 +16541,12 @@ async function generarWordPlantillaMaestra() {
                     cobertura: aplicables ? Math.round(respondidasAplicables / aplicables * 100) + "%" : "—"
                 };
             });
+            // CAM-VULN-INDICADOR-UNICO-01:
+            // El punto 7 y su gráfico toman los indicadores de la suma de las mismas
+            // respuestas por área. Evita recalcular con una segunda asociación/catálogo.
+            // Indicadores agregados compartidos con el resumen ejecutivo.
+            // El gráfico por área conserva su desglose, pero no recalcula el total general.
+            const metricasPunto7 = metricasVulnerabilidadesResumen;
             // CAM-VULN-DASHBOARD-GRAFICO-02: encabezado negro y gráfico como resumen por áreas.
             // Render gráfico compacto para el punto 7. Se incrusta como imagen en el Word
             // generado; no modifica la plantilla maestra ni los datos guardados.
@@ -16533,12 +16565,12 @@ async function generarWordPlantillaMaestra() {
                 const C = sum("C"), P = sum("P"), NC = sum("NC"), NV = sum("NV"), Pend = sum("pendientes"), NA = sum("NA");
                 const aplicables = sum("aplicables");
                 const baseCumpl = C + P + NC;
-                const cumplimientoGlobal = baseCumpl ? Math.round(C / baseCumpl * 100) : null;
-                const coberturaGlobal = aplicables ? Math.round((C + P + NC + NV) / aplicables * 100) : null;
+                const cumplimientoGlobal = metricasPunto7.porcentajeCumplimiento;
+                const coberturaGlobal = metricasPunto7.cobertura;
                 const colores = { C:"#16834A", P:"#E6A700", NC:"#D64545", NV:"#64748B", Pend:"#CBD5E1", navy:"#000000", cyan:"#16A6C8", gris:"#F3F6F9", borde:"#D9E2EA", texto:"#243746", muted:"#64748B" };
                 const total = C + P + NC + NV + Pend;
                 const cards = [
-                    {label:"CUMPLIMIENTO OBSERVADO",value:cumplimientoGlobal===null?"—":cumplimientoGlobal+"%",sub:"C / (C + P + NC)",color:colores.navy,width:320},
+                    {label:"CUMPLIMIENTO OBSERVADO",value:cumplimientoGlobal===null?"—":cumplimientoGlobal+"%",sub:"Respuestas conformes",color:colores.navy,width:320},
                     {label:"COBERTURA DE EVALUACIÓN",value:coberturaGlobal===null?"—":coberturaGlobal+"%",sub:"Respuestas / aplicables",color:"#000000",width:310},
                     {label:"CUMPLE",value:String(C),sub:"Controles conformes",color:colores.C,width:170},
                     {label:"PARCIAL",value:String(P),sub:"Brecha parcial",color:"#9A6A00",width:170},
@@ -16594,7 +16626,7 @@ async function generarWordPlantillaMaestra() {
                     svg += `<rect x="${lx}" y="${yLegend}" width="18" height="18" rx="3" fill="${color}"/><text x="${lx+26}" y="${yLegend+15}" font-family="Arial,sans-serif" font-size="15" fill="${colores.texto}">${label}</text>`;
                     lx += label==="No verificado"?220:label==="Pendiente"?165:150;
                 });
-                svg += `<text x="${margen}" y="${alto-27}" font-family="Arial,sans-serif" font-size="13" fill="${colores.muted}">Fórmulas: cumplimiento = C/(C+P+NC); cobertura = (C+P+NC+NV)/preguntas aplicables. NA se excluye. Indicadores descriptivos; la valoración del riesgo permanece en la matriz.</text>`;
+                svg += `<text x="${margen}" y="${alto-27}" font-family="Arial,sans-serif" font-size="13" fill="${colores.muted}">Los indicadores resumen las respuestas registradas. La valoración y priorización de los riesgos se presenta en la matriz.</text>`;
                 svg += `</svg>`;
                 const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));
                 try{
@@ -16609,28 +16641,16 @@ async function generarWordPlantillaMaestra() {
 
             // CAM-INFORME-APARIENCIA-02: metadata del informe en líneas independientes.
             // Solo modifica el contenido generado; la plantilla Word maestra permanece intacta.
-            cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
-                + parrafoWord(`Sector evaluado: ${ev.sector || "No consignado"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
-                + parrafoWord(`Establecimiento: ${ev.lugar || ev.inspeccionCliente || inspeccion.cliente || "No consignado"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
-                + parrafoWord(`Ciudad: ${ev.ciudad || inspeccion.ciudad || "No consignada"}. Fecha: ${ev.fecha || inspeccion.fecha || "No consignada"}.`,{font:"Century Gothic",size:"17",after:35,line:250})
-                + parrafoWord(`Analista de Riesgos: ${ev.inspector || inspeccion.inspector || "No consignado"}.`,{font:"Century Gothic",size:"17",after:70,line:250})
-                + parrafoWord(`Se registraron ${totalEv-pendientesEv} respuestas de ${totalEv}; ${ncEv} condiciones No cumple y ${parcialEv} condiciones Parcial; ${pendientesEv} preguntas permanecen pendientes. Estos conteos describen respuestas y no representan por sí solos un nivel de riesgo.`,{font:"Century Gothic",size:"17",after:45,line:250})
-                + parrafoWord(`Cumplimiento observado: ${(() => { const base = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>["C","P","NC"].includes(respuestasEv[gi+"-"+ii]||"")).length,0); const cumple = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>(respuestasEv[gi+"-"+ii]||"")==="C").length,0); return base ? Math.round(cumple/base)+"%" : "No calculable (sin respuestas verificables)"; })()}. Fórmula: Cumple / (Cumple + Parcial + No cumple). No aplica, No verificado y preguntas pendientes se excluyen de este porcentaje.`,{font:"Century Gothic",size:"17",after:35,line:250})
-                + parrafoWord(`Cobertura de evaluación: ${(() => { const total = todosEv.reduce((n,g)=>n+g[1].length,0); const estados = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>["C","P","NC","NV","NA"].includes(respuestasEv[gi+"-"+ii]||"")).length,0); const na = todosEv.reduce((n,g,gi)=>n+g[1].filter((q,ii)=>(respuestasEv[gi+"-"+ii]||"")==="NA").length,0); const aplicables=Math.max(0,total-na); return aplicables ? Math.round((estados-na)/aplicables*100)+"%" : "No calculable"; })()}. Se excluye No aplica del denominador; No verificado cuenta como respuesta para cobertura, pero no como cumplimiento.`,{font:"Century Gothic",size:"17",after:45,line:250})
-                + titulo("Resumen visual por áreas evaluadas",2)
-                + parrafoWord("El siguiente panel permite comparar la distribución de respuestas y los indicadores de cumplimiento y cobertura por área. Sus porcentajes describen la lista de chequeo y no sustituyen la valoración de riesgos.",{font:"Century Gothic",size:"15",after:35,line:230})
-                + (dashboardAreasImagenWord ? tablaContenedoraImagenAlineadaWord(dashboardAreasImagenWord) : parrafoWord("El resumen visual no estuvo disponible en esta generación. Revise la evaluación y vuelva a generar el informe.",{font:"Century Gothic",size:"15",color:"666666",after:45,line:230}))
-                + titulo("Detalle de la lista de chequeo",2)
+            cuerpo += titulo("7. Resultados de la evaluación de vulnerabilidades",1)
+                // Los indicadores ya están presentados en el resumen ejecutivo y el dashboard.
+                // Se evita repetir porcentajes y explicaciones genéricas en el cuerpo del informe.
+                + (dashboardAreasImagenWord ? tablaContenedoraImagenAlineadaWord(dashboardAreasImagenWord) : "")
+                + titulo("Detalle de resultados",2)
                 + tablaGenerica(["ÁREA","ASPECTO EVALUADO","RESULTADO","RESPONSABLE DE LA GESTIÓN","OBSERVACIÓN / EVIDENCIA"],filasEv,[1050,3150,950,1650,2188])
-                // CAM-VULN-OBS-GENERALES-WORD-01: imprimir las observaciones generales
-                // guardadas en la evaluación asociada, después de la tabla y antes del criterio.
-                // Se modifica solo el contenido generado; no se altera la plantilla maestra Word.
                 + (String(ev.observaciones || "").trim()
                     ? titulo("Observaciones generales",2)
                         + parrafoWord(String(ev.observaciones).trim(),{font:"Century Gothic",size:"17",after:70,line:250})
-                    : "")
-                + titulo("Criterio de interpretación técnica",2)
-                + parrafoWord("Las condiciones registradas deben analizarse en relación con los activos expuestos, las amenazas pertinentes, los controles existentes, la posibilidad de ocurrencia y las consecuencias potenciales. La valoración y priorización se documentan en la matriz de riesgos con la metodología vigente de TECCHNEX; una respuesta NC o Parcial no asigna automáticamente un nivel de riesgo.",{font:"Century Gothic",size:"17",after:80,line:250});
+                    : "");
             }
         } else {
             cuerpo += titulo("7. Análisis técnico de riesgos y vulnerabilidades",1)
@@ -16639,21 +16659,11 @@ async function generarWordPlantillaMaestra() {
 
 
         if(matrizParaInforme.length){
-            cuerpo+=titulo("9. Análisis y evaluación de riesgos — matriz",1)
-                +tablaGenerica(["#","Área","Peligro / amenaza","Escenario de riesgo","Probabilidad","Impacto","Puntuación","Nivel","Tratamiento"],matrizParaInforme.map((r,i)=>[String(i+1),r.area||"",r.peligroBase||r.peligro||r.amenaza||"No consignado",camRiesgos04BEventoRiesgoWord(r),r.probabilidad||"",r.impacto||"",r.puntuacion||"",r.nivel||"",camRiesgos04BValorTratamientoWord(r)]),[350,850,1250,2200,650,650,700,700,1438]);
-            matrizParaInforme.forEach((r,i)=>{
-                const texto = String(r.riesgo || "");
-                const evento = camRiesgos04BEventoRiesgoWord(r);
-                const elementos = camRiesgos04BTextoApartadoRiesgoWord(texto,"ELEMENTOS QUE PODRÍAN VERSE AFECTADOS",["CONSECUENCIAS POSIBLES"]);
-                const consecuencias = camRiesgos04BTextoApartadoRiesgoWord(texto,"CONSECUENCIAS POSIBLES",[]);
-                const descripcionLibre = texto.trim() && !evento && !elementos && !consecuencias ? texto.trim() : "";
-                cuerpo += titulo(`R-${String(i+1).padStart(2,"0")} · Análisis del riesgo`,2)
-                    + parrafoWord("Hallazgos relacionados: " + referenciasHallazgosRiesgoWordTECCHNEX(r),{font:"Century Gothic",size:"16",after:65,line:230})
-                    + (evento ? titulo("Evento o situación de riesgo",3)+parrafoWord(evento,{font:"Century Gothic",size:"16",after:55,line:230}) : "")
-                    + (elementos ? titulo("Elementos que podrían verse afectados",3)+parrafoWord(elementos,{font:"Century Gothic",size:"16",after:55,line:230}) : "")
-                    + (consecuencias ? titulo("Consecuencias posibles",3)+parrafoWord(consecuencias,{font:"Century Gothic",size:"16",after:55,line:230}) : "")
-                    + (descripcionLibre ? parrafoWord("Descripción del riesgo: " + descripcionLibre,{font:"Century Gothic",size:"16",after:65,line:230}) : "");
-            });
+            // CAM-MATRIZ-RIESGO-ID-01: el identificador R-xx vive en la columna Número.
+            // Se elimina el bloque narrativo duplicado: hallazgos y evidencias se desarrollan
+            // una sola vez en el apartado 10. La matriz conserva su contenido y calificación.
+            cuerpo+=titulo("8. Análisis y evaluación de riesgos — matriz",1)
+                +tablaGenerica(["Número","Área","Peligro / amenaza","Escenario de riesgo","Probabilidad","Impacto","Puntuación","Nivel","Tratamiento"],matrizParaInforme.map((r,i)=>[`R-${String(i+1).padStart(2,"0")}`,r.area||"",r.peligroBase||r.peligro||r.amenaza||"No consignado",camRiesgos04BEventoRiesgoWord(r),r.probabilidad||"",r.impacto||"",r.puntuacion||"",r.nivel||"",camRiesgos04BValorTratamientoWord(r)]),[500,850,1200,2100,650,650,700,700,1200]);
         }
 
         // CAM-MAPA-CALOR-IMAGEN-01: mapa renderizado a PNG para preservar la apariencia al exportar a Word.
@@ -16698,12 +16708,12 @@ async function generarWordPlantillaMaestra() {
                 const p=Number(r.probabilidad),imp=Number(r.impacto);
                 if(Number.isInteger(p)&&p>=1&&p<=5&&Number.isInteger(imp)&&imp>=1&&imp<=5){
                     const k=`${p}-${imp}`;
-                    (celdas[k]||(celdas[k]=[])).push(String(i+1));
+                    (celdas[k]||(celdas[k]=[])).push(`R-${String(i+1).padStart(2,"0")}`);
                 }
             });
             const mapaCalorDataUrl=await crearImagenMapaCalorWord(celdas);
             const mapaCalorImagen=await agregarImagenWord(mapaCalorDataUrl,"mapa_calor","Mapa de calor de riesgos",17.2,8.2);
-            cuerpo+=titulo("10. Mapa de calor — distribución de riesgos",1)
+            cuerpo+=titulo("9. Mapa de calor — distribución de riesgos",1)
                 +(mapaCalorImagen ? tablaContenedoraImagenAlineadaWord(mapaCalorImagen) : tablaMapaCalorWord(celdas))
                 +parrafoWord("El valor principal corresponde a probabilidad × impacto. Los códigos R- identifican los riesgos de la matriz. Las filas representan probabilidad y las columnas impacto.",{font:'Century Gothic',size:'16',color:'666666',before:60,after:60})
                 +leyendaMapaCalorWord()
@@ -16846,13 +16856,13 @@ async function generarWordPlantillaMaestra() {
                 }
 
                 rowsXmlHallazgos += `<w:tr><w:trPr><w:cantSplit/></w:trPr>
-                    ${celdaWord(textoHallazgo,{
+                    ${celdaWord(normalizarEspaciadoTextoWord(textoHallazgo),{
                         width:anchosHallazgos[0],
                         size:"16",
                         align:"left",
                         vAlign:"center"
                     })}
-                    ${celdaWord(recomendacion,{
+                    ${celdaWord(normalizarEspaciadoTextoWord(recomendacion),{
                         width:anchosHallazgos[1],
                         size:"16",
                         align:"left",
@@ -16880,7 +16890,7 @@ async function generarWordPlantillaMaestra() {
                 ${rowsXmlHallazgos}
             </w:tbl>`;
 
-            cuerpo += titulo(esDiagnosticoInicial ? "7. Hallazgos, evidencias y medidas de tratamiento" : "11. Hallazgos, evidencias y medidas de tratamiento",1) + tablaHallazgosWord;
+            cuerpo += titulo(esDiagnosticoInicial ? "7. Hallazgos, evidencias y medidas de tratamiento" : "10. Hallazgos, evidencias y medidas de tratamiento",1) + tablaHallazgosWord;
         }
 
         // Guardar las relaciones y tipos de contenido de imágenes dentro del mismo
@@ -16923,7 +16933,7 @@ async function generarWordPlantillaMaestra() {
         // Analista de riesgos + nombre; Director Operativo + nombre.
         // Se elimina la etiqueta anterior "Responsable del cliente".
         // El cambio afecta únicamente a la tabla de responsables del contenido generado.
-        cuerpo+=titulo(esDiagnosticoInicial ? "8. Responsables" : "12. Responsables",1)+tabla4([
+        cuerpo+=titulo(esDiagnosticoInicial ? "8. Responsables" : "11. Responsables",1)+tabla4([
             ["Analista de riesgos",inspeccion.inspector||""],
             ["Director Operativo",inspeccion.director||""]
         ]);
@@ -17202,17 +17212,17 @@ function obtenerSeccionAnalisisVulnerabilidadesTECCHNEX(indiceInspeccion) {
     const respuestas = d.respuestas || {}, notas = d.observacionesPorPregunta || {};
     // CAM-VULN-INFORME-CATALOGO-01: reutiliza las mismas preguntas e índices de la evaluación.
     const all = (window.CAMVulnerabilidades && typeof window.CAMVulnerabilidades.obtenerSecciones === "function")
-        ? window.CAMVulnerabilidades.obtenerSecciones(d.sector,d.catalogVersion||'V5')
+        ? window.CAMVulnerabilidades.obtenerSeccionesEvaluacion(d)
         : [];
     if (!all.length) {
         return '<section class="bloque-pdf analisis-vulnerabilidades-pdf"><h2>Análisis técnico de vulnerabilidades</h2><p>No se pudo cargar el catálogo de preguntas de esta evaluación. Verifique la versión del módulo antes de generar el informe.</p></section>';
     }
     const labels = {C:"Cumple",P:"Parcial",NC:"No cumple",NA:"No aplica",NV:"No verificado"};
-    let total=0, nc=0, parcial=0, pendientes=0, rows="";
+    let total=0, cumple=0, nc=0, parcial=0, nv=0, pendientes=0, rows="";
     all.forEach((g,gi)=>g[1].forEach((q,ii)=>{const k=gi+'-'+ii,v=respuestas[k]||"",note=notas[k]||"";
         // CAM-VULN-NA-INFORME-01: no imprimir los ítems marcados "No aplica" ni contarlos en el resumen.
         if(v==="NA") return;
-        total++;if(v==="NC")nc++;if(v==="P")parcial++;if(!v)pendientes++;
+        total++;if(v==="C")cumple++;if(v==="NC")nc++;if(v==="P")parcial++;if(v==="NV")nv++;if(!v)pendientes++;
         if(v==="NC"||v==="P"||note.trim()){
             const colorResultado = v === "C" ? "#00B050" : v === "P" ? "#FFFF00" : v === "NC" ? "#FF0000" : v === "NV" ? "#DCEAF7" : "#E5E7EB";
             const textoResultado = v === "C" || v === "NC" ? "#FFFFFF" : "#111111";
@@ -17223,12 +17233,9 @@ function obtenerSeccionAnalisisVulnerabilidadesTECCHNEX(indiceInspeccion) {
     if (!rows) rows='<tr><td colspan="5">No se registraron respuestas NC, parciales ni observaciones para detallar.</td></tr>';
     // CAM-INFORME-APARIENCIA-02: mismo orden visual del bloque Word, dentro del informe generado.
     return `<section class="bloque-pdf analisis-vulnerabilidades-pdf">
-        <h2>7. Análisis técnico de riesgos y vulnerabilidades</h2>
-        <p><strong>Sector evaluado:</strong> ${esc(d.sector||"No consignado")}.</p>
-        <p><strong>Establecimiento:</strong> ${esc(d.lugar||d.inspeccionCliente||"No consignado")}.</p>
-        <p><strong>Ciudad:</strong> ${esc(d.ciudad||"No consignada")}. <strong>Fecha:</strong> ${esc(d.fecha||"No consignada")}.</p>
-        <p><strong>Analista de Riesgos:</strong> ${esc(d.inspector||"No consignado")}.</p>
-        <p>Se registraron ${total-pendientes} respuestas de ${total}; ${nc} condiciones No cumple y ${parcial} condiciones Parcial; ${pendientes} preguntas permanecen pendientes. Estos conteos describen respuestas y no representan por sí solos un nivel de riesgo.</p>
+        <h2>7. Resultados de la evaluación de vulnerabilidades</h2>
+        <p>La evaluación registra ${cumple} condiciones Cumple, ${parcial} de cumplimiento parcial y ${nc} que no cumplen.</p>
+        <p>${pendientes ? `Preguntas sin respuesta: ${pendientes}.` : 'La lista de chequeo no registra preguntas pendientes.'}</p>
         <table class="tabla-vulnerabilidades"><thead><tr><th>Área</th><th>Aspecto evaluado</th><th>Resultado</th><th>Observación / evidencia registrada</th><th>Lectura técnica preliminar</th></tr></thead><tbody>${rows}</tbody></table>
         <h3>Criterio técnico de interpretación</h3>
         <p>Las condiciones identificadas deben analizarse considerando el activo expuesto, la amenaza pertinente, la probabilidad o posibilidad de ocurrencia, las consecuencias y la eficacia de los controles existentes. El nivel de riesgo debe consignarse y justificarse en la matriz de riesgos de la inspección; no se asigna automáticamente a partir de una respuesta de checklist.</p>
