@@ -6389,44 +6389,51 @@ async function obtenerDataUrlMedia(foto) {
     return tecchnexMediaCache.get(foto.mediaId) || "";
 }
 
-async function exportarMediosParaRespaldo(hallazgos) {
+async function exportarMediosParaRespaldo(hallazgos, opciones = {}) {
     const medios = [];
+    const faltantes = [];
     const vistos = new Set();
 
-    for (const hallazgo of (Array.isArray(hallazgos) ? hallazgos : [])) {
-        for (const foto of (Array.isArray(hallazgo.fotos) ? hallazgo.fotos : [])) {
-            if (!foto || !foto.mediaId || vistos.has(foto.mediaId)) {
-                continue;
-            }
+    for (const [indiceHallazgo, hallazgo] of (Array.isArray(hallazgos) ? hallazgos : []).entries()) {
+        for (const [indiceFoto, foto] of (Array.isArray(hallazgo?.fotos) ? hallazgo.fotos : []).entries()) {
+            if (!foto || (!foto.mediaId && !foto.dataUrl && !foto.imagen && !foto.data)) continue;
+            const clave = foto.mediaId || `inline-${indiceHallazgo}-${indiceFoto}`;
+            if (vistos.has(clave)) continue;
 
-            // CAM-RESPALDO-FOTOS-01 — Compatibilidad con fotografías que
-            // conservan la imagen inline aunque su mediaId ya no exista en IndexedDB.
-            // La recuperación por mediaId sigue siendo prioritaria.
             const dataUrlRecuperada = await obtenerDataUrlMedia(foto);
             const dataUrlInline = [foto.dataUrl, foto.imagen, foto.data]
                 .find(valor => typeof valor === "string" && /^data:image\//i.test(valor)) || "";
             const dataUrl = dataUrlRecuperada || dataUrlInline;
 
             if (!dataUrl) {
-                throw new Error(
-                    "No se pudo recuperar la fotografía " + foto.mediaId +
-                    " asociada a un hallazgo. El respaldo se canceló para no crear una copia incompleta."
-                );
+                faltantes.push({
+                    mediaId: foto.mediaId || null,
+                    timestamp: foto.timestamp || null,
+                    hashSha256: foto.hashSha256 || null,
+                    idControl: foto.idControl || hallazgo.idControl || null,
+                    numeroHallazgo: hallazgo.numero || hallazgo.hallazgo || indiceHallazgo + 1,
+                    indiceHallazgo: indiceHallazgo,
+                    indiceFoto: indiceFoto,
+                    motivo: "Referencia conservada, pero archivo de imagen no localizado en el almacenamiento disponible."
+                });
+                vistos.add(clave);
+                continue;
             }
 
-            const registro = await leerMediaPorId(foto.mediaId);
+            const registro = foto.mediaId ? await leerMediaPorId(foto.mediaId) : null;
             let originalDataUrl = "";
             if (registro?.originalBlob) {
                 originalDataUrl = await dataUrlDesdeBlob(registro.originalBlob);
                 if (!/^data:image\//i.test(originalDataUrl)) {
-                    throw new Error(
-                        "No se pudo verificar la fotografía original " + foto.mediaId +
-                        ". El respaldo se canceló para no omitir el archivo original."
-                    );
+                    if (opciones.permitirFaltantes) {
+                        faltantes.push({ mediaId: foto.mediaId, motivo: "Se recuperó la imagen de visualización, pero no se pudo verificar el archivo original." });
+                    } else {
+                        throw new Error("No se pudo verificar la fotografía original " + foto.mediaId + ". El respaldo se canceló para no omitir el archivo original.");
+                    }
                 }
             }
 
-            vistos.add(foto.mediaId);
+            vistos.add(clave);
             medios.push({
                 ...foto,
                 dataUrl,
@@ -6442,6 +6449,11 @@ async function exportarMediosParaRespaldo(hallazgos) {
         }
     }
 
+    // El modo estricto se conserva para exportaciones individuales.
+    if (opciones.permitirFaltantes) return { medios, faltantes };
+    if (faltantes.length) {
+        throw new Error("No se pudieron recuperar " + faltantes.length + " fotografía(s). " + faltantes[0].mediaId);
+    }
     return medios;
 }
 
@@ -6631,12 +6643,14 @@ async function crearRespaldo() {
 
         await tecchnexMediaReady;
 
-        const mediosRespaldo =
-            await exportarMediosParaRespaldo(hallazgosRespaldo);
+        const resultadoMediosRespaldo =
+            await exportarMediosParaRespaldo(hallazgosRespaldo, { permitirFaltantes: true });
+        const mediosRespaldo = resultadoMediosRespaldo.medios;
+        const fotografiasNoDisponibles = resultadoMediosRespaldo.faltantes;
 
         const respaldo = {
             sistema: "Sistema de Inspecciones de Seguridad",
-            versionRespaldo: "1.3", // CAM-DATOS-01: declara el soporte explícito de evaluaciones técnicas.
+            versionRespaldo: "1.4", // CAM-RESPALDO-PARCIAL-FOTOS-02: identifica evidencias no recuperables sin cancelar datos estructurados.
             fechaRespaldo: new Date().toISOString(),
 
             datos: {
@@ -6651,6 +6665,8 @@ async function crearRespaldo() {
                 // Las fotografías se incluyen solo durante la exportación.
                 // No se duplican permanentemente en localStorage.
                 mediosFotograficos: mediosRespaldo,
+                fotografiasNoDisponibles: fotografiasNoDisponibles,
+                respaldoFotograficoCompleto: fotografiasNoDisponibles.length === 0,
 
                 matrizRiesgos:
                     JSON.parse(localStorage.getItem("matrizRiesgos")) || [],
