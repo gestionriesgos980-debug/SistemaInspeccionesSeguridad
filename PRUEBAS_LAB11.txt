@@ -1,0 +1,16 @@
+TECCHNEX LAB 11 — RESULTADOS
+
+Fuente original SHA-256:
+9411ca8e05c12b7cd3c1c57c71ce15013fa2702ba197a912da45951ba0d4a208
+
+Fuente modificada SHA-256:
+bb027f10fc0c9ab2b80edee47c5bc4ac41f81904f52e02d816486008012838a9
+
+Cambio: retirada de una única declaración local `claveEv`.
+Bloques JavaScript internos extraídos: 8
+Comprobaciones `node --check` aprobadas: 8
+Fallos de sintaxis: 0
+Referencias restantes a `claveEv`: 0
+Líneas funcionales adicionales modificadas: 0
+
+Limitación: no se ejecutó prueba E2E de navegador ni comparación de la interfaz del resumen. La aprobación funcional queda pendiente.

@@ -1,0 +1,27 @@
+TECCHNEX CAM-INSPECCIONES — LAB 12: depuración piloto
+=====================================================
+
+Base: TECCHNEX_LAB11_LOCAL_COMPLETO.zip
+
+Cambio único:
+- Se eliminó la función calcularVigenciaTECCHNEX(fechaActualizacion, estadoPuesto).
+- La función aparecía una sola vez en todo el index.html: su declaración.
+- No se encontraron llamadas, referencias HTML ni referencias textuales adicionales.
+- No se eliminó el conjunto de datos de seguimiento ni otras funciones.
+
+Validación estática:
+- 8 bloques inline de JavaScript: node --check aprobado.
+- Los 10 archivos .js externos se conservaron sin cambios.
+- No quedan referencias a calcularVigenciaTECCHNEX.
+- Solo se modificó index.html; los demás archivos se conservaron.
+- No se ejecutó prueba funcional E2E en navegador.
+
+Prueba solicitada:
+1. Abrir LAB 12 en localhost.
+2. Verificar apertura de la aplicación y navegación habitual.
+3. Comprobar especialmente el Directorio de clientes/seguimiento, si se utiliza.
+4. Confirmar inspecciones, bibliotecas, análisis, fotografías y generación Word/PDF.
+
+Reversión:
+Restaurar index.html desde TECCHNEX_LAB11_LOCAL_COMPLETO.zip.
+No desplegar en producción sin aprobación funcional.

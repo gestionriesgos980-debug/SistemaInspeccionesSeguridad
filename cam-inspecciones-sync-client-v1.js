@@ -816,6 +816,236 @@
         return byRemoteId;
     }
 
+
+    // CAM-SYNC-01: vista remota estrictamente de solo lectura.
+    // No importa datos, no escribe en IndexedDB/localStorage y no solicita URLs de medios.
+    function showSelectedRemoteInspectionReadOnly() {
+        const select = $("camSyncRemoteInspectionV1");
+        const index = Number(select?.value);
+        const output = $("camSyncRemotePreviewV1");
+        if (!output) throw new Error("No está disponible el panel de vista remota.");
+        if (!Number.isInteger(index) || !remoteInspectionPackages[index]) {
+            output.textContent = "Primero consulta y selecciona una inspección remota.";
+            return;
+        }
+
+        const item = remoteInspectionPackages[index];
+        const record = item.record || {};
+        const payload = record.payload && typeof record.payload === "object" ? record.payload : {};
+        const children = Array.isArray(item.related_records) ? item.related_records : [];
+        const manifest = Array.isArray(item.photo_manifest) ? item.photo_manifest : [];
+
+        // Crear nodos con textContent: nunca interpretar payload remoto como HTML.
+        output.replaceChildren();
+        const heading = document.createElement("div");
+        heading.style.cssText = "font-weight:800;color:#123b5d;margin-bottom:6px";
+        heading.textContent = "FICHA REMOTA · SOLO LECTURA";
+        output.appendChild(heading);
+
+        const notice = document.createElement("div");
+        notice.textContent = "Información consultada directamente desde Supabase. No se ha importado ni modificado información local o remota.";
+        notice.style.cssText = "color:#146d4a;margin-bottom:8px";
+        output.appendChild(notice);
+
+        const summary = document.createElement("div");
+        summary.style.cssText = "white-space:pre-wrap;margin-bottom:10px";
+        const identity = [
+            `Identificador remoto: ${String(record.record_sync_id || "No disponible")}`,
+            `Inspección: ${String(payload.nombrePuesto || payload.cliente || "Sin nombre")}`,
+            `Fecha: ${String(payload.fecha || "No disponible")}`,
+            `Código: ${String(payload.codigoInspeccion || payload.idInspeccion || payload.idInspeccionInterno || "No informado")}`,
+            `Registros relacionados: ${children.length}`,
+            `Fotografías declaradas: ${manifest.length}`
+        ];
+        summary.textContent = identity.join("\n");
+        output.appendChild(summary);
+
+        const safeValue = value => {
+            if (value === null || value === undefined) return "";
+            if (typeof value === "string") return value;
+            if (typeof value === "number" || typeof value === "boolean") return String(value);
+            if (Array.isArray(value)) return value.map(v => typeof v === "object" ? JSON.stringify(v) : String(v)).join(", ");
+            if (typeof value === "object") return JSON.stringify(value);
+            return String(value);
+        };
+        const hiddenKey = key => /token|password|secret|authorization|service.?role|api.?key|base64|dataurl/i.test(String(key));
+
+        const details = document.createElement("details");
+        details.open = true;
+        details.style.cssText = "border-top:1px solid #dbe5ef;padding-top:7px;margin-top:7px";
+        const summaryNode = document.createElement("summary");
+        summaryNode.style.cssText = "cursor:pointer;font-weight:800;color:#123b5d";
+        summaryNode.textContent = `REGISTROS RELACIONADOS (${children.length})`;
+        details.appendChild(summaryNode);
+
+        if (!children.length) {
+            const empty = document.createElement("div");
+            empty.textContent = "No hay registros relacionados en la respuesta remota.";
+            details.appendChild(empty);
+        }
+        children.forEach((child, i) => {
+            const childDetails = document.createElement("details");
+            childDetails.style.cssText = "border:1px solid #dbe5ef;border-radius:6px;padding:6px;margin:6px 0";
+            const childSummary = document.createElement("summary");
+            childSummary.style.cssText = "cursor:pointer;font-weight:700;color:#334155";
+            childSummary.textContent = `${i + 1}. ${String(child.record_type || "registro")} · ${String(child.record_sync_id || "").slice(0, 12)}…`;
+            childDetails.appendChild(childSummary);
+            const childPayload = child.payload && typeof child.payload === "object" ? child.payload : {};
+            const keys = Object.keys(childPayload).filter(k => !hiddenKey(k));
+            if (!keys.length) {
+                const noPayload = document.createElement("div");
+                noPayload.textContent = "Sin campos de detalle disponibles.";
+                childDetails.appendChild(noPayload);
+            } else {
+                keys.forEach(key => {
+                    const line = document.createElement("div");
+                    line.style.cssText = "font-size:11px;white-space:pre-wrap;margin-top:3px;overflow-wrap:anywhere";
+                    line.textContent = `${key}: ${safeValue(childPayload[key])}`;
+                    childDetails.appendChild(line);
+                });
+            }
+            details.appendChild(childDetails);
+        });
+        output.appendChild(details);
+
+        const photos = document.createElement("details");
+        photos.style.cssText = "border-top:1px solid #dbe5ef;padding-top:7px;margin-top:7px";
+        const photosSummary = document.createElement("summary");
+        photosSummary.style.cssText = "cursor:pointer;font-weight:800;color:#123b5d";
+        photosSummary.textContent = `MANIFIESTO FOTOGRÁFICO (${manifest.length})`;
+        photos.appendChild(photosSummary);
+        manifest.forEach((photo, i) => {
+            const line = document.createElement("div");
+            line.style.cssText = "font-size:11px;white-space:pre-wrap;margin-top:4px;overflow-wrap:anywhere";
+            line.textContent = `${i + 1}. ${String(photo.finding_number || "Sin hallazgo")} · ${String(photo.media_id || photo.id || "Sin identificador")} · ${String(photo.sha256 || "Sin hash declarado")}`;
+            photos.appendChild(line);
+        });
+        const photoNote = document.createElement("div");
+        photoNote.style.cssText = "color:#64748b;font-size:11px;margin-top:6px";
+        photoNote.textContent = "Esta vista muestra el manifiesto y sus referencias; todavía no descarga ni presenta las imágenes.";
+        photos.appendChild(photoNote);
+        output.appendChild(photos);
+    }
+
+
+    async function loadRemotePhotosReadOnly() {
+        const select = $("camSyncRemoteInspectionV1");
+        const index = Number(select?.value);
+        const host = $("camSyncRemotePhotoResultsV1");
+        if (!host) throw new Error("No está disponible el panel fotográfico remoto.");
+        if (!Number.isInteger(index) || !remoteInspectionPackages[index]) {
+            throw new Error("Primero consulta y selecciona una inspección remota.");
+        }
+        const item = remoteInspectionPackages[index];
+        const rootRecord = item.record || {};
+        const root = rootRecord.payload && typeof rootRecord.payload === "object" ? rootRecord.payload : {};
+        const rootId = String(rootRecord.record_sync_id || "").trim();
+        const manifest = Array.isArray(item.photo_manifest) ? item.photo_manifest : [];
+        const normalizePost = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
+        const date = String(root.fecha || "").slice(0, 10);
+        const post = String(root.nombrePuesto || root.cliente || "").trim();
+        const expectedKey = `${normalizePost(post)}|${date}`;
+        if (!rootId || !date || !post || root.claveInspeccionPuestoFecha !== expectedKey) {
+            throw new Error("La identidad funcional de la inspección no coincide. No se solicitaron fotografías.");
+        }
+        const rootManifest = root._tecchnex_media_manifest_v1;
+        if (!rootManifest || rootManifest.completed !== true || rootManifest.inspection_sync_id !== rootId ||
+            !Array.isArray(rootManifest.photos) || rootManifest.photos.length !== manifest.length || manifest.length === 0) {
+            throw new Error("El manifiesto fotográfico no está completo o no coincide con la inspección.");
+        }
+        const expectedById = new Map();
+        for (const photo of rootManifest.photos) {
+            const id = String(photo?.media_id || "");
+            const hash = String(photo?.hash_sha256 || "").toLowerCase();
+            if (!id || expectedById.has(id) || !/^[a-f0-9]{64}$/.test(hash)) {
+                throw new Error("El manifiesto contiene identificadores duplicados o huellas SHA-256 ausentes. No se solicitaron fotografías.");
+            }
+            expectedById.set(id, { hash, finding_number: String(photo.finding_number || "") });
+        }
+
+        for (const url of mediaObjectUrls) URL.revokeObjectURL(url);
+        mediaObjectUrls = [];
+        host.replaceChildren();
+        const status = document.createElement("div");
+        status.textContent = "Solicitando autorización temporal de lectura para las fotografías…";
+        host.appendChild(status);
+
+        const client = await getClient();
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError || !sessionData?.session?.access_token) throw new Error("No hay una sesión autenticada para consultar fotografías.");
+        const { data, error } = await client.functions.invoke("tecchnex-cam-inspecciones-media-read", {
+            body: { record_sync_id: rootId, expected_key: expectedKey }
+        });
+        if (error || !data || data.ok !== true || data.code !== "PHOTO_URLS_CREATED" ||
+            data.identity_key !== expectedKey || !Array.isArray(data.photos) || data.photos.length !== expectedById.size) {
+            throw new Error(`No fue posible autorizar la lectura fotográfica (${String(data?.code || error?.message || "MEDIA_READ_FAILED")}).`);
+        }
+        const returned = new Set();
+        for (const photo of data.photos) {
+            const id = String(photo?.media_id || "");
+            const expected = expectedById.get(id);
+            if (!expected || returned.has(id) || String(photo.hash_sha256 || "").toLowerCase() !== expected.hash ||
+                typeof photo.signed_url !== "string" || !photo.signed_url.startsWith(CONFIG.projectUrl)) {
+                throw new Error("La respuesta fotográfica no coincide con la identidad y el manifiesto. No se mostrarán imágenes.");
+            }
+            returned.add(id);
+        }
+
+        let ok = 0, failed = 0;
+        const grid = document.createElement("div");
+        grid.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px";
+        status.textContent = `Descargando y verificando ${data.photos.length} fotografías…`;
+        host.appendChild(grid);
+        for (let offset = 0; offset < data.photos.length; offset += 3) {
+            const batch = data.photos.slice(offset, offset + 3);
+            const results = await Promise.all(batch.map(async photo => {
+                try {
+                    const response = await fetch(photo.signed_url, { cache: "no-store" });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const blob = await response.blob();
+                    if (blob.size !== Number(photo.size_bytes)) throw new Error("El tamaño no coincide con el manifiesto.");
+                    const mime = String(photo.mime_type || blob.type || "image/jpeg").toLowerCase();
+                    if (blob.type && blob.type.toLowerCase() !== mime) throw new Error("El tipo MIME no coincide.");
+                    const normalizedBlob = blob.type === mime ? blob : new Blob([blob], { type: mime });
+                    const dataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(String(reader.result || ""));
+                        reader.onerror = () => reject(new Error("No fue posible preparar la verificación SHA-256."));
+                        reader.readAsDataURL(normalizedBlob);
+                    });
+                    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(dataUrl));
+                    const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+                    if (hash.toLowerCase() !== String(photo.hash_sha256).toLowerCase()) throw new Error("La huella SHA-256 no coincide.");
+                    return { ok: true, photo, blob: normalizedBlob };
+                } catch (e) { return { ok: false, photo, error: String(e?.message || e) }; }
+            }));
+            for (const result of results) {
+                const cell = document.createElement("div");
+                cell.style.cssText = "min-width:0;border:1px solid #dbe5ef;border-radius:6px;padding:5px";
+                if (result.ok) {
+                    ok++;
+                    const img = document.createElement("img");
+                    const objectUrl = URL.createObjectURL(result.blob);
+                    mediaObjectUrls.push(objectUrl);
+                    img.src = objectUrl;
+                    img.alt = `Fotografía del hallazgo ${result.photo.finding_number || ""}`;
+                    img.style.cssText = "width:100%;aspect-ratio:1;object-fit:contain;background:#f8fafc";
+                    const cap = document.createElement("div");
+                    cap.textContent = `Hallazgo ${result.photo.finding_number || "sin número"} · SHA-256 verificado`;
+                    cell.append(img, cap);
+                } else {
+                    failed++;
+                    cell.textContent = `No verificada: ${result.photo.media_id}. ${result.error}`;
+                    cell.style.color = "#a22626";
+                }
+                grid.appendChild(cell);
+            }
+        }
+        status.textContent = `Resultado: ${ok}/${data.photos.length} fotografías verificadas por tamaño y SHA-256; ${failed} fallidas. Solo lectura: no se guardó ni modificó información.`;
+        setStatus(status.textContent, failed ? "error" : "ok");
+    }
+
     async function incorporateSelectedRemoteInspection() {
         const select = $("camSyncRemoteInspectionV1");
         const index = Number(select?.value);
@@ -865,13 +1095,73 @@
         root.idInspeccionInterno = rootId;
         root.claveInspeccionPuestoFecha = key;
         const normalizeChild = payload => ({ ...payload, idInspeccionInterno: rootId, claveInspeccionPuestoFecha: key, inspeccion: newIndex, idControlInspeccion: root.idControl || payload.idControlInspeccion || "" });
+        // CAM-SYNC-RECONCILIATION-03 (LAB): prevalidar la evaluación antes
+        // de descargar medios a IndexedDB. Así un conflicto no deja fotografías
+        // huérfanas por detener la incorporación a mitad del proceso.
+        const remoteVulnerabilityRows = related.filter(x => String(x?.record_type || "") === "vulnerabilidad");
+        if (remoteVulnerabilityRows.length > 1) {
+            throw new Error("La inspección remota contiene más de una evaluación de vulnerabilidades. Se requiere conciliación manual antes de descargar fotografías.");
+        }
+        if (remoteVulnerabilityRows.length === 1) {
+            const remotePayload = remoteVulnerabilityRows[0]?.payload;
+            if (!remotePayload || typeof remotePayload !== "object" || Array.isArray(remotePayload)) {
+                throw new Error("La evaluación de vulnerabilidades remota no tiene un contenido válido.");
+            }
+            const existingRows = staged.vulnerabilidades.filter(x => String(x?.idInspeccionInterno || "") === rootId);
+            if (existingRows.length > 1) {
+                throw new Error("Hay más de una evaluación local asociada a esta inspección. Se requiere conciliación manual; no se descargaron fotografías ni se modificaron datos.");
+            }
+            if (existingRows.length === 1) {
+                const comparable = value => {
+                    const copy = { ...(value || {}) };
+                    delete copy.inspeccion;
+                    delete copy.claveInspeccionPuestoFecha;
+                    const canonical = item => {
+                        if (Array.isArray(item)) return item.map(canonical);
+                        if (item && typeof item === "object") {
+                            return Object.fromEntries(Object.keys(item).sort().map(k => [k, canonical(item[k])]));
+                        }
+                        return item;
+                    };
+                    return JSON.stringify(canonical(copy));
+                };
+                if (comparable(existingRows[0]) !== comparable(remotePayload)) {
+                    throw new Error("La evaluación de vulnerabilidades local y la remota tienen contenidos diferentes para la misma inspección. Se bloqueó la incorporación antes de descargar fotografías o modificar datos; conserva ambas versiones y resuelve el conflicto antes de sincronizar.");
+                }
+            }
+        }
+
+        // CAM-SYNC-RECONCILIATION-04 (LAB): validar la estructura básica de
+        // TODOS los registros relacionados antes de descargar fotografías.
+        // Así un registro malformado no deja medios escritos sin inspección.
+        const relatedTypes = new Set([
+            "hallazgo", "checklist", "matriz_riesgos", "matriz_cliente",
+            "vulnerabilidad", "resultado_checklist"
+        ]);
+        const resultCategories = new Set();
+        for (const child of related) {
+            const type = String(child?.record_type || "");
+            const payload = child?.payload;
+            if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+                throw new Error(`Registro relacionado ${type || "sin tipo"} sin contenido válido. No se descargaron fotografías ni se modificaron datos.`);
+            }
+            if (!relatedTypes.has(type)) {
+                throw new Error(`Tipo de registro relacionado no admitido para incorporación: ${type || "vacío"}. No se descargaron fotografías ni se modificaron datos.`);
+            }
+            if (type === "resultado_checklist") {
+                const category = String(payload.categoria || "").trim();
+                if (!category) throw new Error("Un resultado de checklist remoto no tiene categoría. No se descargaron fotografías ni se modificaron datos.");
+                if (resultCategories.has(category)) throw new Error(`Resultado duplicado para la categoría ${category}. No se descargaron fotografías ni se modificaron datos.`);
+                resultCategories.add(category);
+            }
+        }
+
         const findingNumbers = new Set();
         const mediaMap = await downloadRemotePhotos(rootRecord, item.photo_manifest || []);
 
         for (const child of related) {
             const type = String(child?.record_type || "");
             const payload = child?.payload;
-            if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error(`Registro relacionado ${type} sin contenido válido.`);
             if (type === "hallazgo") {
                 const h = normalizeChild(payload);
                 h.idControl = root.idControl || h.idControl || "";
@@ -926,8 +1216,32 @@
             } else if (type === "matriz_riesgos") staged.matrizRiesgos.push(normalizeChild(payload));
             else if (type === "matriz_cliente") staged.matricesRiesgosClientes.push(normalizeChild(payload));
             else if (type === "vulnerabilidad") {
-                const existing = staged.vulnerabilidades.find(x => String(x?.idInspeccionInterno || "") === rootId);
-                if (existing) {
+                // CAM-SYNC-RECONCILIATION-02 (LAB): impedir que una evaluación
+                // remota distinta sea ignorada silenciosamente.
+                const existingRows = staged.vulnerabilidades.filter(x =>
+                    String(x?.idInspeccionInterno || "") === rootId
+                );
+                if (existingRows.length > 1) {
+                    throw new Error("Hay más de una evaluación local asociada a esta inspección. Se requiere conciliación manual; no se modificaron datos.");
+                }
+                if (existingRows.length === 1) {
+                    const existing = existingRows[0];
+                    const comparable = value => {
+                        const copy = { ...(value || {}) };
+                        delete copy.inspeccion;
+                        delete copy.claveInspeccionPuestoFecha;
+                        const canonical = item => {
+                            if (Array.isArray(item)) return item.map(canonical);
+                            if (item && typeof item === "object") {
+                                return Object.fromEntries(Object.keys(item).sort().map(k => [k, canonical(item[k])]));
+                            }
+                            return item;
+                        };
+                        return JSON.stringify(canonical(copy));
+                    };
+                    if (comparable(existing) !== comparable(payload)) {
+                        throw new Error("La evaluación de vulnerabilidades local y la remota tienen contenidos diferentes para la misma inspección. Se bloqueó la incorporación para evitar pérdida de información; conserva ambas versiones y resuelve el conflicto antes de sincronizar.");
+                    }
                     existing.inspeccion = newIndex;
                     existing.claveInspeccionPuestoFecha = key;
                 } else staged.vulnerabilidades.push(normalizeChild(payload));
@@ -1006,6 +1320,10 @@
             setStatus("Prueba local preparada en memoria. Aún no se ha enviado ni guardado en Supabase.", "ok");
         }));
         if (listButton) listButton.addEventListener("click", () => withBusy(retrieveRemoteInspectionList));
+        const previewRemoteButton = $("camSyncPreviewRemoteV1");
+        if (previewRemoteButton) previewRemoteButton.addEventListener("click", showSelectedRemoteInspectionReadOnly);
+        const remotePhotosButton = $("camSyncRemotePhotosV1");
+        if (remotePhotosButton) remotePhotosButton.addEventListener("click", () => withBusy(loadRemotePhotosReadOnly));
         const importRemoteButton = $("camSyncImportRemoteV1");
         if (importRemoteButton) importRemoteButton.addEventListener("click", () => withBusy(incorporateSelectedRemoteInspection));
         if (mediaButton) mediaButton.addEventListener("click", () => withBusy(async () => {
@@ -1461,6 +1779,20 @@
             await syncImportedPackage();
         });
     }
+
+    // Delegación de eventos para paneles que puedan montarse dinámicamente.
+    // La acción solo presenta en pantalla datos que ya fueron leídos por LIST.
+    document.addEventListener("click", (event) => {
+        const target = event.target && event.target.closest
+            ? event.target.closest("#camSyncPreviewRemoteV1") : null;
+        if (!target) return;
+        try {
+            showSelectedRemoteInspectionReadOnly();
+            setStatus("Ficha remota presentada en modo de solo lectura. No se modificaron datos.", "ok");
+        } catch (error) {
+            setStatus(`No fue posible mostrar la ficha remota: ${String(error?.message || error)}`, "error");
+        }
+    });
 
     window.TECCHNEXCamInspeccionesSyncClientV1 = Object.freeze({
         sendAuditReport, getPendingInspectionCandidates, getPendingInspectionRemoteStatus, sendPendingInspection

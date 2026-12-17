@@ -1,0 +1,53 @@
+TECCHNEX CAM-INSPECCIONES — LAB 11 LOCAL COMPLETO
+=================================================
+
+Contenido
+---------
+Este paquete es una carpeta ejecutable localmente. El archivo index.html
+está en la raíz y todos los módulos locales que referencia están junto a él
+(o dentro de adapters/). No abrir el HTML desde una subcarpeta.
+
+Base y cambio
+------------
+- Base de referencia: V6.2.6 utilizada en LAB 08.
+- Cambio LAB 11: retirada únicamente la declaración local `claveEv`.
+- Los módulos externos se conservaron exactamente desde la referencia LAB 08.
+- No se modificó Supabase, datos, credenciales, configuración comercial ni
+  funciones remotas.
+- manifest.json, sw.js e imágenes se incorporaron para completar los recursos
+  que el HTML espera en la raíz.
+
+Cómo abrir en Windows
+---------------------
+1. Extrae TODO el ZIP en una carpeta, por ejemplo:
+   C:\TECCHNEX_LAB11_LOCAL_COMPLETO
+2. Abre esa carpeta en el Explorador de archivos.
+3. Haz clic en la barra de direcciones, escribe cmd y pulsa Enter.
+4. Ejecuta:
+   py -m http.server 8000
+   (si no funciona, prueba: python -m http.server 8000)
+5. Abre:
+   http://localhost:8000/
+
+IMPORTANTE:
+- No entres en una subcarpeta llamada referencia.
+- Mantén abierta la terminal mientras pruebas.
+- Para detener el servidor, vuelve a la terminal y pulsa Ctrl+C.
+- Si ya hay otro servidor en el puerto 8000, detén el anterior o usa:
+  py -m http.server 8001
+  y abre http://localhost:8001/
+
+Alcance de validación
+--------------------
+- Se comprobó que todos los archivos locales referenciados por index.html
+  están presentes en la raíz/estructura esperada.
+- Los 10 archivos JavaScript, incluido sw.js, pasaron `node --check`.
+- El HTML LAB 11 difiere de la referencia V6.2.6 únicamente por la
+  eliminación de la declaración `claveEv`.
+- Esto NO sustituye una prueba funcional completa en navegador.
+- El acceso comercial puede seguir dependiendo de la disponibilidad y
+  configuración del servicio de autorización. Este paquete no modifica ese
+  servicio ni intenta omitirlo.
+
+No desplegar a GitHub Pages ni reemplazar la versión estable con este paquete
+sin completar las pruebas funcionales y aprobar expresamente el laboratorio.
