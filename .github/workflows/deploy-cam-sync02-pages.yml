@@ -6,7 +6,7 @@ on:
   push:
     branches:
       - cam-sync02-limpieza
-
+ 
 permissions:
   contents: read
   pages: write
