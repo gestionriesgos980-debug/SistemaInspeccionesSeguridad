@@ -6228,6 +6228,23 @@ async function cargarMediaEnCache(referencia) {
 
     // Si la referencia no existe en la bóveda activa, buscar en otras bóvedas del mismo origen.
     await buscarMediaEnOtrasBovedas(referencia.mediaId);
+    if (tecchnexMediaCache.has(referencia.mediaId)) return;
+
+    // Último recurso controlado: recuperar desde Supabase usando la identidad
+    // remota completa; nunca buscar una foto solo por nombre o por número de hallazgo.
+    const syncClient = window.TECCHNEXCamInspeccionesSyncClientV1;
+    if (referencia.remoteMediaId && referencia.remoteRootSyncId && referencia.remoteIdentityKey &&
+        syncClient && typeof syncClient.recoverRemotePhoto === "function") {
+        const recovered = await syncClient.recoverRemotePhoto(referencia);
+        if (!recovered?.mediaId || !tecchnexMediaCache.has(recovered.mediaId)) {
+            throw new Error("La fotografía remota se guardó, pero no se pudo verificar su caché local.");
+        }
+        const dataUrlRecovered = tecchnexMediaCache.get(recovered.mediaId);
+        tecchnexMediaCache.set(referencia.mediaId, dataUrlRecovered);
+        // Actualiza la referencia viva para que el siguiente respaldo use el ID local válido.
+        referencia.mediaId = recovered.mediaId;
+        Object.assign(referencia, recovered);
+    }
 }
 
 // CAM-ALMACENAMIENTO-04C — Imágenes geográficas fuera de localStorage.
@@ -12491,11 +12508,12 @@ function mostrarFotosHallazgoEditando() {
         return;
     }
 
-    const idsPendientes = [...new Set(fotosHallazgoEditando
+    const referenciasPendientes = [...new Map(fotosHallazgoEditando
         .filter(foto => foto && typeof foto === "object" && foto.mediaId &&
             !tecchnexMediaCache.has(foto.mediaId) &&
             !tecchnexMediaIntentosFallidosEdicion.has(String(foto.mediaId)))
-        .map(foto => String(foto.mediaId)))];
+        .map(foto => [String(foto.mediaId), foto])).values()];
+    const idsPendientes = referenciasPendientes.map(foto => String(foto.mediaId));
 
     if (idsPendientes.length) {
         vistaFotos.innerHTML = '<p style="color:#666;">Recuperando fotografías guardadas...</p>';
@@ -12504,9 +12522,11 @@ function mostrarFotosHallazgoEditando() {
             nuevasCargas.forEach(id => tecchnexMediaCargasPendientesEdicion.add(id));
             Promise.all(nuevasCargas.map(async id => {
                 try {
-                    // La función consulta IndexedDB y, si hace falta, las bóvedas heredadas.
-                    await cargarMediaEnCache({ mediaId: id });
-                    if (!tecchnexMediaCache.has(id)) tecchnexMediaIntentosFallidosEdicion.add(id);
+                    // Conserva la referencia completa para habilitar recuperación remota autenticada.
+                    const referencia = referenciasPendientes.find(foto => String(foto.mediaId) === id);
+                    await cargarMediaEnCache(referencia || { mediaId: id });
+                    const idFinal = String(referencia?.mediaId || id);
+                    if (!tecchnexMediaCache.has(idFinal) && !tecchnexMediaCache.has(id)) tecchnexMediaIntentosFallidosEdicion.add(id);
                 } catch (error) {
                     tecchnexMediaIntentosFallidosEdicion.add(id);
                     console.warn("TECCHNEX: no fue posible recuperar la fotografía " + id, error);
