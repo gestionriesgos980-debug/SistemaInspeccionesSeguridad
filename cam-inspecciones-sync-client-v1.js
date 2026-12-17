@@ -1168,7 +1168,7 @@
                 if (Array.isArray(h.fotos)) h.fotos = h.fotos.map(photo => {
                     const remoteId = String(photo?.mediaId || ""); const mapped = mediaMap.get(remoteId);
                     if (!mapped) throw new Error(`El hallazgo contiene una fotografía no incluida en el manifiesto: ${remoteId}.`);
-                    return { ...photo, mediaId: mapped.mediaId, remoteMediaId: mapped.remoteMediaId || remoteId, hashSha256: mapped.hashSha256 || photo.hashSha256, idControl: root.nombrePuesto || root.idControl || "", hallazgo: photo.hallazgo || mapped.finding_number, finding_number: mapped.finding_number || photo.finding_number || photo.hallazgo || "" };
+                    return { ...photo, ...mapped, mediaId: mapped.mediaId, remoteMediaId: mapped.remoteMediaId || remoteId, hashSha256: mapped.hashSha256 || photo.hashSha256, idControl: root.nombrePuesto || root.idControl || "", hallazgo: photo.hallazgo || mapped.finding_number, finding_number: mapped.finding_number || photo.finding_number || photo.hallazgo || "" };
                 });
                 for (const photo of h.fotos || []) if (photo?.hallazgo) findingNumbers.add(String(photo.hallazgo));
 
