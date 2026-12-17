@@ -1,10 +1,11 @@
 name: Publicar CAM-SYNC-02 (pruebas)
 
+# Publicacion aislada: solo se ejecuta al actualizar cam-sync02-limpieza.
+# La ejecucion manual workflow_dispatch requiere que el archivo exista en la rama por defecto.
 on:
   push:
     branches:
       - cam-sync02-limpieza
-  workflow_dispatch:
 
 permissions:
   contents: read
