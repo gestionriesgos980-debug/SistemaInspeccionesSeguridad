@@ -24,6 +24,15 @@ jobs:
       - name: Descargar código de la rama de pruebas
         uses: actions/checkout@v4
 
+      - name: Verificar sintaxis JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            case "$file" in .github/*|supabase/*|tests/*) continue ;; esac
+            node --check "$file"
+          done < <(git ls-files -z '*.js')
+
       - name: Preparar sitio estático de pruebas
         shell: bash
         run: |
