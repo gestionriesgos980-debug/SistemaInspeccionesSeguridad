@@ -6399,7 +6399,14 @@ async function exportarMediosParaRespaldo(hallazgos) {
                 continue;
             }
 
-            const dataUrl = await obtenerDataUrlMedia(foto);
+            // CAM-RESPALDO-FOTOS-01 — Compatibilidad con fotografías que
+            // conservan la imagen inline aunque su mediaId ya no exista en IndexedDB.
+            // La recuperación por mediaId sigue siendo prioritaria.
+            const dataUrlRecuperada = await obtenerDataUrlMedia(foto);
+            const dataUrlInline = [foto.dataUrl, foto.imagen, foto.data]
+                .find(valor => typeof valor === "string" && /^data:image\//i.test(valor)) || "";
+            const dataUrl = dataUrlRecuperada || dataUrlInline;
+
             if (!dataUrl) {
                 throw new Error(
                     "No se pudo recuperar la fotografía " + foto.mediaId +
