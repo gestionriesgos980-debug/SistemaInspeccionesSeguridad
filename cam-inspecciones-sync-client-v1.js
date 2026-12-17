@@ -1192,10 +1192,23 @@
                     existingFinding.inspeccion = newIndex;
                     existingFinding.claveInspeccionPuestoFecha = key;
                     const currentPhotos = Array.isArray(existingFinding.fotos) ? existingFinding.fotos : [];
-                    const photoKeys = new Set(currentPhotos.map(x => String(x?.hashSha256 || x?.mediaId || "")));
                     for (const photo of h.fotos || []) {
-                        const photoKey = String(photo?.hashSha256 || photo?.mediaId || "");
-                        if (!photoKeys.has(photoKey)) { currentPhotos.push(photo); photoKeys.add(photoKey); }
+                        const photoHash = String(photo?.hashSha256 || "").toLowerCase();
+                        const photoRemoteId = String(photo?.remoteMediaId || "");
+                        const existingIndex = currentPhotos.findIndex(current => {
+                            const currentHash = String(current?.hashSha256 || "").toLowerCase();
+                            const currentRemoteId = String(current?.remoteMediaId || "");
+                            return (photoHash && currentHash === photoHash) ||
+                                (photoRemoteId && currentRemoteId === photoRemoteId) ||
+                                (!photoHash && !photoRemoteId && String(current?.mediaId || "") === String(photo?.mediaId || ""));
+                        });
+                        if (existingIndex >= 0) {
+                            // Reincorporar la referencia recién verificada permite reparar IDs locales
+                            // huérfanos sin duplicar la evidencia ni perder metadatos anteriores.
+                            currentPhotos[existingIndex] = { ...currentPhotos[existingIndex], ...photo };
+                        } else {
+                            currentPhotos.push(photo);
+                        }
                     }
                     existingFinding.fotos = currentPhotos;
                 } else {
