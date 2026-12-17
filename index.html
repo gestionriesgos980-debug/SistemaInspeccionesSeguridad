@@ -6537,13 +6537,13 @@ async function restaurarMediosDesdeRespaldo(medios, hallazgosRespaldo) {
 }
 
 async function prepararFotografiasParaInforme(indiceInspeccion) {
-    // CAM-FOTOGRAFIAS-02 / CAM-FOTOGRAFIAS-LAB-RECUPERACION-01:
-    // preparar y validar evidencias; antes de fallar, cargarMediaEnCache intenta
-    // recuperar referencias desde otras bóvedas IndexedDB del mismo origen.
-    // Si no existe ninguna copia, se conserva el bloqueo para no ocultar evidencia perdida.
-    const almacenamientoListo = await tecchnexMediaReady;
-    if (!almacenamientoListo) {
-        throw new Error("El almacenamiento de fotografías no está disponible. No se generó el informe para evitar evidencias en blanco.");
+    // CAM-FOTOGRAFIAS-INFORME-V4: recuperar todo lo posible sin bloquear
+    // el informe por evidencias históricas ausentes. Las faltantes se identifican
+    // y se representan explícitamente; nunca se sustituyen por imágenes ficticias.
+    let almacenamientoListo = false;
+    try { almacenamientoListo = await tecchnexMediaReady; }
+    catch (errorAlmacenamiento) {
+        console.warn("TECCHNEX: no fue posible inicializar la bóveda fotográfica.", errorAlmacenamiento);
     }
 
     const hallazgos = JSON.parse(localStorage.getItem("hallazgos")) || [];
@@ -6573,12 +6573,12 @@ async function prepararFotografiasParaInforme(indiceInspeccion) {
         indiceInspeccion
     );
 
-    const errores = [];
+    const fotografiasNoDisponibles = [];
     for (const [indiceHallazgo, hallazgo] of hallazgosInspeccion.entries()) {
         const fotos = Array.isArray(hallazgo.fotos) ? hallazgo.fotos : [];
         for (const [indiceFoto, foto] of fotos.entries()) {
             if (!foto) {
-                errores.push(`Hallazgo ${indiceHallazgo + 1}, foto ${indiceFoto + 1}: referencia vacía`);
+                fotografiasNoDisponibles.push({ hallazgo: indiceHallazgo + 1, foto: indiceFoto + 1, motivo: "referencia vacía" });
                 continue;
             }
 
@@ -6589,31 +6589,30 @@ async function prepararFotografiasParaInforme(indiceInspeccion) {
 
                 const imagen = obtenerImagenDeFoto(foto);
                 if (!imagen || !/^data:image\//i.test(imagen)) {
-                    errores.push(
-                        `Hallazgo ${indiceHallazgo + 1}, foto ${indiceFoto + 1}`
-                        + (foto.mediaId ? ` (mediaId: ${foto.mediaId})` : "")
-                    );
+                    fotografiasNoDisponibles.push({
+                        hallazgo: indiceHallazgo + 1, foto: indiceFoto + 1,
+                        mediaId: foto.mediaId || null, motivo: "archivo fotográfico no disponible"
+                    });
                 }
             } catch (error) {
-                errores.push(
-                    `Hallazgo ${indiceHallazgo + 1}, foto ${indiceFoto + 1}`
-                    + (foto.mediaId ? ` (mediaId: ${foto.mediaId})` : "")
-                    + `: ${error?.message || "no se pudo recuperar"}`
-                );
+                fotografiasNoDisponibles.push({
+                    hallazgo: indiceHallazgo + 1, foto: indiceFoto + 1,
+                    mediaId: foto.mediaId || null,
+                    motivo: String(error?.message || "no se pudo recuperar")
+                });
             }
         }
     }
 
-    if (errores.length) {
-        const detalle = errores.slice(0, 8).join("; ");
-        const adicionales = errores.length > 8 ? `; y ${errores.length - 8} más` : "";
-        throw new Error(
-            `No se generó el informe porque ${errores.length} fotografía(s) no pudieron validarse. `
-            + `Revise el almacenamiento o restaure un respaldo íntegro. Detalle: ${detalle}${adicionales}`
-        );
+    if (fotografiasNoDisponibles.length) {
+        console.warn("TECCHNEX: el informe continuará con evidencias fotográficas no disponibles.", fotografiasNoDisponibles);
     }
 
-    return { inspeccion: inspeccionSeleccionada, fotografiasValidadas: true };
+    return {
+        inspeccion: inspeccionSeleccionada,
+        fotografiasValidadas: fotografiasNoDisponibles.length === 0,
+        fotografiasNoDisponibles
+    };
 }
 
 async function crearRespaldo() {
@@ -17425,13 +17424,18 @@ function riesgosEnCelda(probabilidad, impacto) {
             const anchoFotoPx = esFotoUnica ? 283 : 144; // aprox. 7,5 cm o 3,8 cm
             const altoFotoPx = esFotoUnica ? 189 : 98;   // aprox. 5 cm o 2,6 cm
 
+            const obtenerHTMLFotoInforme = foto => {
+                let src = "";
+                try { src = (typeof foto === "string" && foto.startsWith("data:")) ? foto : obtenerImagenDeFoto(foto); }
+                catch (errorFoto) { console.warn("TECCHNEX: evidencia no disponible al construir el informe.", errorFoto); }
+                return src
+                    ? `<img src="${src}" width="${anchoFotoPx}" height="${altoFotoPx}" style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;" alt="Registro fotográfico">`
+                    : '<span class="sin-foto">Evidencia fotográfica no disponible</span>';
+            };
             if (esFotoUnica) {
                 filasFotos.push(`
                     <tr><td colspan="2" style="text-align:center;vertical-align:middle;">
-                        <img src="${(typeof hallazgo.fotos[0] === "string" && hallazgo.fotos[0].startsWith("data:")) ? hallazgo.fotos[0] : obtenerImagenDeFoto(hallazgo.fotos[0])}"
-                             width="${anchoFotoPx}" height="${altoFotoPx}"
-                             style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;"
-                             alt="Registro fotográfico">
+                        ${obtenerHTMLFotoInforme(hallazgo.fotos[0])}
                     </td></tr>
                 `);
             } else {
@@ -17441,16 +17445,10 @@ function riesgosEnCelda(probabilidad, impacto) {
                     filasFotos.push(`
                         <tr>
                             <td style="text-align:center;vertical-align:middle;">
-                                <img src="${(typeof foto1 === "string" && foto1.startsWith("data:")) ? foto1 : obtenerImagenDeFoto(foto1)}"
-                                     width="${anchoFotoPx}" height="${altoFotoPx}"
-                                     style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;"
-                                     alt="Registro fotográfico">
+                                ${obtenerHTMLFotoInforme(foto1)}
                             </td>
                             <td style="text-align:center;vertical-align:middle;">
-                                ${foto2 ? `<img src="${(typeof foto2 === "string" && foto2.startsWith("data:")) ? foto2 : obtenerImagenDeFoto(foto2)}"
-                                     width="${anchoFotoPx}" height="${altoFotoPx}"
-                                     style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;"
-                                     alt="Registro fotográfico">` : ""}
+                                ${foto2 ? obtenerHTMLFotoInforme(foto2) : ""}
                             </td>
                         </tr>
                     `);
