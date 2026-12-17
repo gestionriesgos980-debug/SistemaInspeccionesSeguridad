@@ -810,7 +810,7 @@
                 timestamp: photo.timestamp || expected.timestamp || new Date().toISOString()
             });
             if (!ref?.mediaId) throw new Error(`IndexedDB no confirmó el almacenamiento de ${photo.media_id}.`);
-            byRemoteId.set(String(photo.media_id), { ...ref, remoteMediaId: String(photo.media_id), finding_number: String(photo.finding_number || expected.finding_number || "") });
+            byRemoteId.set(String(photo.media_id), { ...ref, remoteMediaId: String(photo.media_id), remoteRootSyncId: String(rootRecord.record_sync_id), remoteIdentityKey: key, remoteHashSha256: String(photo.hash_sha256), remoteSizeBytes: Number(photo.size_bytes), remoteMimeType: String(photo.mime_type || "image/jpeg"), finding_number: String(photo.finding_number || expected.finding_number || "") });
         }
         if (byRemoteId.size !== manifest.length) throw new Error("No se recuperaron todas las fotografías declaradas.");
         return byRemoteId;
@@ -1794,8 +1794,57 @@
         }
     });
 
+    // Recuperación puntual de una fotografía cuando la referencia local ya no existe.
+    // Revalida sesión, identidad funcional, manifiesto, tamaño y SHA-256 antes de guardar.
+    async function recoverRemotePhoto(reference) {
+        const remoteId = String(reference?.remoteMediaId || "").trim();
+        const rootId = String(reference?.remoteRootSyncId || "").trim();
+        const expectedKey = String(reference?.remoteIdentityKey || "").trim();
+        const expectedHash = String(reference?.remoteHashSha256 || reference?.hashSha256 || "").toLowerCase();
+        if (!remoteId || !rootId || !expectedKey || !/^[0-9a-f]{64}$/.test(expectedHash)) {
+            throw new Error("La referencia no contiene identidad remota suficiente para recuperar la fotografía.");
+        }
+        const client = await getClient();
+        const { data: sessionData, error: sessionError } = await client.auth.getSession();
+        if (sessionError || !sessionData?.session?.access_token) throw new Error("Inicia sesión para recuperar la fotografía remota.");
+        const { data, error } = await client.functions.invoke("tecchnex-cam-inspecciones-media-read", {
+            body: { record_sync_id: rootId, expected_key: expectedKey }
+        });
+        if (error || !data || data.ok !== true || data.code !== "PHOTO_URLS_CREATED" || data.identity_key !== expectedKey || !Array.isArray(data.photos)) {
+            throw new Error("Supabase no confirmó la identidad de la inspección para recuperar la fotografía.");
+        }
+        const remote = data.photos.find(item => String(item?.media_id || "") === remoteId);
+        if (!remote || !remote.signed_url || !/^https:\/\//i.test(remote.signed_url) || String(remote.hash_sha256 || "").toLowerCase() !== expectedHash) {
+            throw new Error("La fotografía remota no coincide con la identidad y huella registradas.");
+        }
+        if (reference.remoteSizeBytes && Number(remote.size_bytes) !== Number(reference.remoteSizeBytes)) {
+            throw new Error("El tamaño de la fotografía remota no coincide con el registro local.");
+        }
+        const response = await fetch(remote.signed_url, { cache: "no-store" });
+        if (!response.ok) throw new Error(`No se pudo descargar la fotografía remota (HTTP ${response.status}).`);
+        const blob = await response.blob();
+        if (blob.size !== Number(remote.size_bytes)) throw new Error("El tamaño descargado de la fotografía no es válido.");
+        const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader(); reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("No se pudo leer la fotografía descargada.")); reader.readAsDataURL(blob);
+        });
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(dataUrl));
+        const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+        if (hash.toLowerCase() !== expectedHash) throw new Error("La fotografía descargada no superó la verificación SHA-256.");
+        if (typeof window.guardarMediaEnBoveda !== "function") throw new Error("La bóveda local no está disponible.");
+        const saved = await window.guardarMediaEnBoveda({
+            dataUrl, hashSha256: hash, idControl: reference.idControl || "",
+            hallazgo: reference.hallazgo || reference.finding_number || "",
+            timestamp: remote.timestamp || reference.timestamp || new Date().toISOString()
+        });
+        if (!saved?.mediaId) throw new Error("IndexedDB no confirmó el almacenamiento de la fotografía recuperada.");
+        return { ...saved, remoteMediaId: remoteId, remoteRootSyncId: rootId, remoteIdentityKey: expectedKey,
+            remoteHashSha256: expectedHash, remoteSizeBytes: Number(remote.size_bytes), remoteMimeType: String(remote.mime_type || blob.type || "image/jpeg") };
+    }
+
     window.TECCHNEXCamInspeccionesSyncClientV1 = Object.freeze({
-        sendAuditReport, getPendingInspectionCandidates, getPendingInspectionRemoteStatus, sendPendingInspection
+        sendAuditReport, getPendingInspectionCandidates, getPendingInspectionRemoteStatus, sendPendingInspection,
+        recoverRemotePhoto
     });
 
     if (document.readyState === "loading") {
