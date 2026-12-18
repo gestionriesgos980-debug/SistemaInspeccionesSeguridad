@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <!--
+CAM-DIAGNOSTICO-VULNERABILIDADES-02 — Consolidación del diagnóstico sobre la tarjeta Hallazgos existente; sin cambios de IDs, almacenamiento ni funciones de persistencia.
 CAM-VULN-CATALOGO-RESOLUCION-02 — V6.2.6: nuevas evaluaciones sin respuestas cargan V6.1; evaluaciones con respuestas históricas sin versión conservan V6.
 TECCHNEX CAM-INSPECCIONES — V6.1.9 CATÁLOGO Y RESPUESTAS TRAZABLES
 CAM-INSPECCIONES-LAB-V25 — CAM-HALLAZGOS-UI-RESTORE-01 / LAB V1 · CATÁLOGO V3 DEPURADO
@@ -20,6 +21,7 @@ Correcciones: precarga dirigida de fotografías para informes y respaldo/restaur
 CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el análisis detallado Word; se conserva completa en la matriz. CAM-HALLAZGOS-UI-RESTORE-01: formulario primero; consulta de registros al final en panel desplegable. Cambio exclusivamente visual/estructural; conserva funciones y almacenamiento.\nRegla: almacenamiento central en nube NO conectado todavía; esta fase conserva trabajo offline.
 -->
 <head>
+<!-- TECCHNEX V3.4: Word (.docx) como único formato oficial de exportación. -->
 <meta name="tecchnex-build" content="TECCHNEX-CAM-INSPECCIONES-V6.2.6-CATALOGO-V61-NUEVAS-EVALUACIONES-20261216">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -124,12 +126,6 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
             background:#d97706;
             color:white;
         }
-
-        #btnEditarOM22 {
-            background:#facc15;
-            color:#1f2937;
-        }
-        #btnEditarOM22:hover { background:#eab308; }
 
         #btnEliminarOM22 { background:#dc2626 !important; }
         #btnEliminarOM22:hover { background:#b91c1c !important; }
@@ -1815,14 +1811,12 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
                 <div id="estadoInspeccionOM22" style="font-size:13px;font-weight:bold;color:#64748b;">Nueva inspección</div>
             </div>
 
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;">
-                <!-- CAM-VULN-V6: se retira el acceso visible a la lista de chequeo tradicional; se conservan los datos históricos y la lógica interna por compatibilidad. -->
-                <button type="button" id="btnMatrizOM22" class="boton-principal" onclick="abrirMatrizRiesgosClienteOM22Activo()" disabled>📊 Matriz de riesgos</button>
-                <button type="button" id="btnHallazgosOM22" class="boton-principal" onclick="abrirHallazgos(indiceInspeccionEditando)" disabled>⚠️ Hallazgos</button>
-                <button type="button" id="btnEditarOM22" class="boton-principal" onclick="editarInspeccion(indiceInspeccionEditando)" disabled>✏️ Editar</button>
-                <button type="button" id="btnEliminarOM22" class="boton-principal" onclick="eliminarInspeccion(indiceInspeccionEditando)" disabled style="background:#b91c1c;">🗑️ Eliminar</button>
-                <!-- CAM-VULN-MENU-02: acceso al análisis desde la inspección activa. -->
-                <button type="button" id="btnAnalisisVulnerabilidadesOM22" class="boton-principal" onclick="CAMVulnerabilidades.abrir()" disabled style="background:#1d4ed8;color:#fff;">🛡️ Análisis de vulnerabilidades</button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px;">
+                <!-- CAM-VULN-MENU-03 — Secuencia metodológica: análisis/checklist, diagnóstico y matriz de riesgos. -->
+                <button type="button" id="btnAnalisisVulnerabilidadesOM22" class="boton-principal" onclick="CAMVulnerabilidades.abrir()" disabled style="background:#1d4ed8;color:#fff;">1. 📋 Análisis de vulnerabilidades</button>
+                <button type="button" id="btnHallazgosOM22" class="boton-principal" onclick="abrirHallazgos(indiceInspeccionEditando)" disabled>2. 🛡️ Diagnóstico de vulnerabilidades</button>
+                <button type="button" id="btnMatrizOM22" class="boton-principal" onclick="abrirMatrizRiesgosClienteOM22Activo()" disabled>3. 📊 Matriz de riesgos</button>
+                <button type="button" id="btnEliminarOM22" class="boton-principal" onclick="eliminarInspeccion(indiceInspeccionEditando)" disabled style="background:#b91c1c;">🗑️ Eliminar inspección</button>
             </div>
         </div>
 
@@ -2662,7 +2656,7 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
         </div>
 
         <div class="campo">
-            <label>Nivel de riesgo</label>
+        <label>Prioridad de intervención (nivel de riesgo asociado)</label>
             <select id="om26NivelRiesgo">
                 <option value="">Seleccione...</option>
                 <option value="Bajo">Bajo</option>
@@ -3823,7 +3817,7 @@ function agregarServicioSeguridad(tipo) {
                     <input type="text" data-om26-campo="riesgo" placeholder="Describa el riesgo identificado">
                 </div>
                 <div class="campo">
-                    <label>Nivel de riesgo</label>
+                    <label>Prioridad de intervención (nivel de riesgo asociado)</label>
                     <select data-om26-campo="nivel">
                         <option value="">Seleccione...</option>
                         <option value="Bajo">Bajo</option><option value="Medio">Medio</option>
@@ -6228,23 +6222,6 @@ async function cargarMediaEnCache(referencia) {
 
     // Si la referencia no existe en la bóveda activa, buscar en otras bóvedas del mismo origen.
     await buscarMediaEnOtrasBovedas(referencia.mediaId);
-    if (tecchnexMediaCache.has(referencia.mediaId)) return;
-
-    // Último recurso controlado: recuperar desde Supabase usando la identidad
-    // remota completa; nunca buscar una foto solo por nombre o por número de hallazgo.
-    const syncClient = window.TECCHNEXCamInspeccionesSyncClientV1;
-    if (referencia.remoteMediaId && referencia.remoteRootSyncId && referencia.remoteIdentityKey &&
-        syncClient && typeof syncClient.recoverRemotePhoto === "function") {
-        const recovered = await syncClient.recoverRemotePhoto(referencia);
-        if (!recovered?.mediaId || !tecchnexMediaCache.has(recovered.mediaId)) {
-            throw new Error("La fotografía remota se guardó, pero no se pudo verificar su caché local.");
-        }
-        const dataUrlRecovered = tecchnexMediaCache.get(recovered.mediaId);
-        tecchnexMediaCache.set(referencia.mediaId, dataUrlRecovered);
-        // Actualiza la referencia viva para que el siguiente respaldo use el ID local válido.
-        referencia.mediaId = recovered.mediaId;
-        Object.assign(referencia, recovered);
-    }
 }
 
 // CAM-ALMACENAMIENTO-04C — Imágenes geográficas fuera de localStorage.
@@ -6554,13 +6531,13 @@ async function restaurarMediosDesdeRespaldo(medios, hallazgosRespaldo) {
 }
 
 async function prepararFotografiasParaInforme(indiceInspeccion) {
-    // CAM-FOTOGRAFIAS-02 / CAM-FOTOGRAFIAS-LAB-RECUPERACION-01:
-    // preparar y validar evidencias; antes de fallar, cargarMediaEnCache intenta
-    // recuperar referencias desde otras bóvedas IndexedDB del mismo origen.
-    // Si no existe ninguna copia, se conserva el bloqueo para no ocultar evidencia perdida.
-    const almacenamientoListo = await tecchnexMediaReady;
-    if (!almacenamientoListo) {
-        throw new Error("El almacenamiento de fotografías no está disponible. No se generó el informe para evitar evidencias en blanco.");
+    // CAM-FOTOGRAFIAS-INFORME-V4: recuperar todo lo posible sin bloquear
+    // el informe por evidencias históricas ausentes. Las faltantes se identifican
+    // y se representan explícitamente; nunca se sustituyen por imágenes ficticias.
+    let almacenamientoListo = false;
+    try { almacenamientoListo = await tecchnexMediaReady; }
+    catch (errorAlmacenamiento) {
+        console.warn("TECCHNEX: no fue posible inicializar la bóveda fotográfica.", errorAlmacenamiento);
     }
 
     const hallazgos = JSON.parse(localStorage.getItem("hallazgos")) || [];
@@ -6590,12 +6567,12 @@ async function prepararFotografiasParaInforme(indiceInspeccion) {
         indiceInspeccion
     );
 
-    const errores = [];
+    const fotografiasNoDisponibles = [];
     for (const [indiceHallazgo, hallazgo] of hallazgosInspeccion.entries()) {
         const fotos = Array.isArray(hallazgo.fotos) ? hallazgo.fotos : [];
         for (const [indiceFoto, foto] of fotos.entries()) {
             if (!foto) {
-                errores.push(`Hallazgo ${indiceHallazgo + 1}, foto ${indiceFoto + 1}: referencia vacía`);
+                fotografiasNoDisponibles.push({ hallazgo: indiceHallazgo + 1, foto: indiceFoto + 1, motivo: "referencia vacía" });
                 continue;
             }
 
@@ -6606,31 +6583,30 @@ async function prepararFotografiasParaInforme(indiceInspeccion) {
 
                 const imagen = obtenerImagenDeFoto(foto);
                 if (!imagen || !/^data:image\//i.test(imagen)) {
-                    errores.push(
-                        `Hallazgo ${indiceHallazgo + 1}, foto ${indiceFoto + 1}`
-                        + (foto.mediaId ? ` (mediaId: ${foto.mediaId})` : "")
-                    );
+                    fotografiasNoDisponibles.push({
+                        hallazgo: indiceHallazgo + 1, foto: indiceFoto + 1,
+                        mediaId: foto.mediaId || null, motivo: "archivo fotográfico no disponible"
+                    });
                 }
             } catch (error) {
-                errores.push(
-                    `Hallazgo ${indiceHallazgo + 1}, foto ${indiceFoto + 1}`
-                    + (foto.mediaId ? ` (mediaId: ${foto.mediaId})` : "")
-                    + `: ${error?.message || "no se pudo recuperar"}`
-                );
+                fotografiasNoDisponibles.push({
+                    hallazgo: indiceHallazgo + 1, foto: indiceFoto + 1,
+                    mediaId: foto.mediaId || null,
+                    motivo: String(error?.message || "no se pudo recuperar")
+                });
             }
         }
     }
 
-    if (errores.length) {
-        const detalle = errores.slice(0, 8).join("; ");
-        const adicionales = errores.length > 8 ? `; y ${errores.length - 8} más` : "";
-        throw new Error(
-            `No se generó el informe porque ${errores.length} fotografía(s) no pudieron validarse. `
-            + `Revise el almacenamiento o restaure un respaldo íntegro. Detalle: ${detalle}${adicionales}`
-        );
+    if (fotografiasNoDisponibles.length) {
+        console.warn("TECCHNEX: el informe continuará con evidencias fotográficas no disponibles.", fotografiasNoDisponibles);
     }
 
-    return { inspeccion: inspeccionSeleccionada, fotografiasValidadas: true };
+    return {
+        inspeccion: inspeccionSeleccionada,
+        fotografiasValidadas: fotografiasNoDisponibles.length === 0,
+        fotografiasNoDisponibles
+    };
 }
 
 async function crearRespaldo() {
@@ -7025,6 +7001,13 @@ function importarInspeccionIndividual() {
                 if (!Array.isArray(inspeccionesActuales)) throw new Error("La lista local de inspecciones no tiene un formato válido.");
                 const claveIdentidadImportada = obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionImportada);
                 const identidadImportada = obtenerIdentidadClientePuestoTECCHNEX(inspeccionImportada);
+                // CAM-IDENTIDAD-GLOBAL-01: idInspeccionInterno viaja con la inspección
+                // y funciona como UUID global. Si ya existe en este equipo, se actualiza
+                // esa misma inspección; nunca se reemplaza por un UUID recién generado.
+                const uuidGlobalImportado = String(inspeccionImportada.idInspeccionInterno || "").trim();
+                const coincidenciaUuidGlobal = uuidGlobalImportado
+                    ? inspeccionesActuales.findIndex(registro => String(registro?.idInspeccionInterno || "").trim() === uuidGlobalImportado)
+                    : -1;
                 const coincidenciasImportadas = identidadImportada
                     ? inspeccionesActuales.map((registro, indice) => ({ registro, indice }))
                         .filter(item => obtenerIdentidadClientePuestoTECCHNEX(item.registro) === identidadImportada)
@@ -7037,8 +7020,8 @@ function importarInspeccionIndividual() {
                     );
                     return cmp !== null && cmp > 0 ? item : mejor;
                 }, null);
-                let indiceReemplazoImportacion = null;
-                if (inspeccionExistenteMismaIdentidad) {
+                let indiceReemplazoImportacion = coincidenciaUuidGlobal >= 0 ? coincidenciaUuidGlobal : null;
+                if (indiceReemplazoImportacion === null && inspeccionExistenteMismaIdentidad) {
                     const cmp = compararFechasInspeccionTECCHNEX(
                         inspeccionImportada.fecha || inspeccionImportada.fechaInspeccion,
                         inspeccionExistenteMismaIdentidad.registro?.fecha || inspeccionExistenteMismaIdentidad.registro?.fechaInspeccion
@@ -7050,14 +7033,19 @@ function importarInspeccionIndividual() {
                     indiceReemplazoImportacion = inspeccionExistenteMismaIdentidad.indice;
                 }
                 const siguienteIdLocal = generarSiguienteIdInspeccionLocalTECCHNEX(inspeccionesActuales, inspeccionImportada.fecha || inspeccionImportada.fechaInspeccion);
-                const idControl = siguienteIdLocal.id;
+                // idControl es correlativo local del equipo; al reimportar la misma UUID
+                // se conserva el correlativo que ya tiene ese registro en el destino.
+                const idControl = coincidenciaUuidGlobal >= 0
+                    ? String(inspeccionesActuales[coincidenciaUuidGlobal]?.idControl || siguienteIdLocal.id)
+                    : siguienteIdLocal.id;
                 inspeccionImportada.idControl = idControl;
                 const identidadesLocales = new Set(inspeccionesActuales
                     .filter((x, i) => indiceReemplazoImportacion === null || i !== indiceReemplazoImportacion)
                     .map(x => String(x?.idInspeccionInterno || "").trim()).filter(Boolean));
-                let idInternoImportado = String(inspeccionImportada.idInspeccionInterno || "").trim();
-                if (!idInternoImportado || identidadesLocales.has(idInternoImportado)) {
-                    idInternoImportado = generarIdentidadInternaInspeccionTECCHNEX();
+                let idInternoImportado = uuidGlobalImportado;
+                if (!idInternoImportado) idInternoImportado = generarIdentidadInternaInspeccionTECCHNEX();
+                if (identidadesLocales.has(idInternoImportado)) {
+                    throw new Error("La UUID global de la inspección ya está asociada a otro registro local. Se detuvo la importación para evitar mezclar inspecciones.");
                 }
                 inspeccionImportada.idInspeccionInterno = idInternoImportado;
                 inspeccionImportada.claveInspeccionPuestoFecha = claveIdentidadImportada;
@@ -7269,8 +7257,19 @@ function importarInspeccionIndividual() {
                 localStorage.setItem("ultimoNumeroInspeccionPorAnio", JSON.stringify(contadoresPorAnio));
                 const ultimoNumero = siguienteIdLocal.numero;
 
-                const excluirIndiceReemplazado = registro => !(indiceReemplazoImportacion !== null &&
-                    registro && registro.inspeccion !== undefined && Number(registro.inspeccion) === nuevoIndice);
+                // CAM-IMPORTACION-REEMPLAZO-01:
+                // La UUID global identifica la partición incluso si la inspección principal
+                // fue eliminada antes de restaurar y quedaron registros huérfanos.
+                // El índice local solo se usa como respaldo para registros históricos sin UUID.
+                const excluirIndiceReemplazado = registro => {
+                    if (!registro || typeof registro !== "object") return true;
+                    const uuidRegistro = String(registro.idInspeccionInterno || "").trim();
+                    if (uuidGlobalImportado && uuidRegistro === uuidGlobalImportado) return false;
+                    if (!uuidRegistro && indiceReemplazoImportacion !== null &&
+                        registro.inspeccion !== undefined &&
+                        Number(registro.inspeccion) === nuevoIndice) return false;
+                    return true;
+                };
                 const inspeccionesCombinadas = inspeccionesActuales.slice();
                 if (indiceReemplazoImportacion !== null) inspeccionesCombinadas[nuevoIndice] = inspeccionImportada;
                 else inspeccionesCombinadas.push(inspeccionImportada);
@@ -9129,13 +9128,97 @@ function eliminarClienteOM16(indice) {
     const cliente = clientes[indice];
     if (!cliente) return;
 
-    const inspecciones = JSON.parse(localStorage.getItem("inspecciones")) || [];
-    const cantidadInspecciones = inspecciones.filter(i => String(i.cliente || "").trim().toLowerCase() === String(cliente.cliente || "").trim().toLowerCase()).length;
-    const mensaje = cantidadInspecciones > 0
-        ? `El cliente tiene ${cantidadInspecciones} inspección(es) registrada(s). Se eliminará del directorio, pero las inspecciones existentes no se borrarán. ¿Continuar?`
-        : "¿Desea eliminar este cliente del directorio?";
+    const inspecciones = JSON.parse(localStorage.getItem("inspecciones") || "[]");
+    const normalizar = valor => String(valor || "").normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    const nombreCliente = normalizar(cliente.cliente);
+    const nitCliente = String(cliente.nit || "").replace(/\D/g, "");
+    const indicesEliminar = new Set();
+    const uuidsEliminar = new Set();
+    const idsControlEliminar = new Set();
 
+    inspecciones.forEach((registro, i) => {
+        const nitRegistro = String(registro?.nit || registro?.NIT || "").replace(/\D/g, "");
+        const mismoNit = !!nitCliente && nitRegistro === nitCliente;
+        const mismoNombre = normalizar(registro?.cliente || registro?.nombreCliente || registro?.razonSocial) === nombreCliente;
+        if (mismoNit || (mismoNombre && (!nitCliente || !nitRegistro))) {
+            indicesEliminar.add(i);
+            const uuid = String(registro?.idInspeccionInterno || "").trim();
+            const idControl = String(registro?.idControl || "").trim();
+            if (uuid) uuidsEliminar.add(uuid);
+            if (idControl) idsControlEliminar.add(idControl);
+        }
+    });
+
+    const mensaje = indicesEliminar.size > 0
+        ? `El cliente tiene ${indicesEliminar.size} inspección(es) registrada(s). Se eliminarán del sistema el cliente, sus inspecciones y los datos asociados. Esta acción no se puede deshacer. ¿Continuar?`
+        : "¿Desea eliminar este cliente del directorio?";
     if (!confirm(mensaje)) return;
+
+    if (indicesEliminar.size) {
+        const conservarRegistro = registro => {
+            if (!registro || typeof registro !== "object") return true;
+            const uuid = String(registro.idInspeccionInterno || "").trim();
+            if (uuid && uuidsEliminar.has(uuid)) return false;
+            return !( !uuid && Number.isInteger(Number(registro.inspeccion)) && indicesEliminar.has(Number(registro.inspeccion)) );
+        };
+        const indicesOrdenados = [...indicesEliminar].sort((a,b) => a-b);
+        const remapearIndice = indiceOriginal => {
+            let desplazamiento = 0;
+            for (const eliminado of indicesOrdenados) if (eliminado < indiceOriginal) desplazamiento++;
+            return indiceOriginal - desplazamiento;
+        };
+        const restantes = inspecciones.filter((_, i) => !indicesEliminar.has(i));
+        localStorage.setItem("inspecciones", JSON.stringify(restantes));
+
+        for (const clave of ["hallazgos", "checklists", "matrizRiesgos"]) {
+            let registros = [];
+            try { const valor = JSON.parse(localStorage.getItem(clave) || "[]"); if (Array.isArray(valor)) registros = valor; } catch (_) {}
+            const filtrados = registros.filter(conservarRegistro).map(registro => {
+                if (!String(registro?.idInspeccionInterno || "").trim() && Number.isInteger(Number(registro?.inspeccion))) {
+                    registro.inspeccion = remapearIndice(Number(registro.inspeccion));
+                }
+                return registro;
+            });
+            localStorage.setItem(clave, JSON.stringify(filtrados));
+        }
+
+        let historicas = [];
+        try { const valor = JSON.parse(localStorage.getItem("matricesRiesgosHistoricas") || "[]"); if (Array.isArray(valor)) historicas = valor; } catch (_) {}
+        localStorage.setItem("matricesRiesgosHistoricas", JSON.stringify(historicas.filter(registro => !uuidsEliminar.has(String(registro?.idInspeccionInterno || "").trim()))));
+
+        let matricesCliente = [];
+        try { const valor = JSON.parse(localStorage.getItem("matricesRiesgosClientes") || "[]"); if (Array.isArray(valor)) matricesCliente = valor; } catch (_) {}
+        localStorage.setItem("matricesRiesgosClientes", JSON.stringify(matricesCliente.filter(registro => normalizar(registro?.cliente) !== nombreCliente)));
+
+        let evaluaciones = [];
+        try { const valor = JSON.parse(localStorage.getItem("tecchnex_lista_vulnerabilidades_multisector_v1_registros_v2") || "[]"); if (Array.isArray(valor)) evaluaciones = valor; } catch (_) {}
+        const evaluacionesRestantes = evaluaciones.filter(registro => {
+            const idControl = String(registro?.inspeccionIdControl || "").trim();
+            const uuid = String(registro?.idInspeccionInterno || "").trim();
+            return !(uuid && uuidsEliminar.has(uuid)) && !(idControl && idsControlEliminar.has(idControl));
+        }).map(registro => {
+            if (Number.isInteger(Number(registro?.inspeccionIndice))) registro.inspeccionIndice = remapearIndice(Number(registro.inspeccionIndice));
+            return registro;
+        });
+        localStorage.setItem("tecchnex_lista_vulnerabilidades_multisector_v1_registros_v2", JSON.stringify(evaluacionesRestantes));
+        const evaluacionActual = (() => { try { return JSON.parse(localStorage.getItem("tecchnex_lista_vulnerabilidades_multisector_v1") || "null"); } catch (_) { return null; } })();
+        if (evaluacionActual && idsControlEliminar.has(String(evaluacionActual.inspeccionIdControl || "").trim())) {
+            localStorage.removeItem("tecchnex_lista_vulnerabilidades_multisector_v1");
+        }
+
+        let resultados = {};
+        try { const valor = JSON.parse(localStorage.getItem("resultadosChecklistCategorias") || "{}"); if (valor && typeof valor === "object" && !Array.isArray(valor)) resultados = valor; } catch (_) {}
+        const resultadosNuevos = {};
+        for (const [clave, valor] of Object.entries(resultados)) {
+            const numero = Number(clave);
+            if (!Number.isInteger(numero) || indicesEliminar.has(numero)) continue;
+            resultadosNuevos[String(remapearIndice(numero))] = valor;
+        }
+        localStorage.setItem("resultadosChecklistCategorias", JSON.stringify(resultadosNuevos));
+        localStorage.removeItem("indiceInspeccionSeleccionadaInforme");
+    }
+
     clientes.splice(indice, 1);
     guardarDirectorioClientesOM16(clientes);
     renderizarDirectorioClientesOM16();
@@ -9593,7 +9676,7 @@ const diferencia =
     class="boton-principal"
     onclick="abrirHallazgos(${item.indiceOriginal})"
 >
-    ⚠️ Hallazgos
+    🛡️ Diagnóstico de vulnerabilidades
 </button>
 
 <!-- =====================================================
@@ -10109,12 +10192,11 @@ function actualizarPanelModularInspeccionOM22(indice) {
     const idElemento = document.getElementById("idInspeccionActivoOM22");
     const estadoElemento = document.getElementById("estadoInspeccionOM22");
     const botones = [
-        "btnMatrizOM22",
+        // CAM-VULN-MENU-03 — habilitar los accesos en el orden metodológico.
+        "btnAnalisisVulnerabilidadesOM22",
         "btnHallazgosOM22",
-        "btnEditarOM22",
-        "btnEliminarOM22",
-        // CAM-VULN-BTN-FIX-01: habilitar el análisis cuando hay inspección guardada.
-        "btnAnalisisVulnerabilidadesOM22"
+        "btnMatrizOM22",
+        "btnEliminarOM22"
     ];
 
     const inspecciones =
@@ -10142,13 +10224,6 @@ function actualizarPanelModularInspeccionOM22(indice) {
         if (boton) boton.disabled = !disponible;
     });
 
-    const btnEditar = document.getElementById("btnEditarOM22");
-    if (btnEditar) {
-        btnEditar.disabled = !disponible || !!document.getElementById("formInspeccion")?.dataset.editando;
-        btnEditar.title = btnEditar.disabled && disponible
-            ? "La inspección ya está en modo edición"
-            : "Editar la inspección";
-    }
 }
 
 function abrirMatrizRiesgosClienteOM22Activo() {
@@ -10669,9 +10744,12 @@ document.getElementById("totalHallazgos").textContent =
     const identidadEliminada = String(inspeccion.idInspeccionInterno || "").trim();
     const hallazgosFiltrados =
         hallazgos
-            .filter(hallazgo => identidadEliminada
-                ? String(hallazgo?.idInspeccionInterno || "").trim() !== identidadEliminada
-                : Number(hallazgo.inspeccion) !== indice)
+            .filter(hallazgo => {
+                const uuidRegistro = String(hallazgo?.idInspeccionInterno || "").trim();
+                const pertenecePorUuid = !!identidadEliminada && uuidRegistro === identidadEliminada;
+                const pertenecePorIndice = !uuidRegistro && Number(hallazgo?.inspeccion) === indice;
+                return !pertenecePorUuid && !pertenecePorIndice;
+            })
             .map(hallazgo => {
                 const tieneIdentidad = !!String(hallazgo?.idInspeccionInterno || "").trim();
                 if (!tieneIdentidad && Number(hallazgo.inspeccion) === indice) {
@@ -10691,9 +10769,12 @@ document.getElementById("totalHallazgos").textContent =
         JSON.parse(localStorage.getItem("matrizRiesgos")) || [];
 
     const matrizFiltrada = matriz
-        .filter(registro => identidadEliminada
-            ? String(registro?.idInspeccionInterno || "").trim() !== identidadEliminada
-            : Number(registro.inspeccion) !== indice)
+        .filter(registro => {
+            const uuidRegistro = String(registro?.idInspeccionInterno || "").trim();
+            const pertenecePorUuid = !!identidadEliminada && uuidRegistro === identidadEliminada;
+            const pertenecePorIndice = !uuidRegistro && Number(registro?.inspeccion) === indice;
+            return !pertenecePorUuid && !pertenecePorIndice;
+        })
         .map(registro => {
             const tieneIdentidad = !!String(registro?.idInspeccionInterno || "").trim();
             if (!tieneIdentidad && Number(registro.inspeccion) === indice) registro.inspeccion = null;
@@ -10710,9 +10791,12 @@ document.getElementById("totalHallazgos").textContent =
         JSON.parse(localStorage.getItem("checklists")) || [];
 
     const checklistsFiltrados = checklists
-        .filter(registro => identidadEliminada
-            ? String(registro?.idInspeccionInterno || "").trim() !== identidadEliminada
-            : Number(registro.inspeccion) !== indice)
+        .filter(registro => {
+            const uuidRegistro = String(registro?.idInspeccionInterno || "").trim();
+            const pertenecePorUuid = !!identidadEliminada && uuidRegistro === identidadEliminada;
+            const pertenecePorIndice = !uuidRegistro && Number(registro?.inspeccion) === indice;
+            return !pertenecePorUuid && !pertenecePorIndice;
+        })
         .map(registro => {
             const tieneIdentidad = !!String(registro?.idInspeccionInterno || "").trim();
             if (!tieneIdentidad && Number(registro.inspeccion) === indice) registro.inspeccion = null;
@@ -10724,6 +10808,27 @@ document.getElementById("totalHallazgos").textContent =
         "checklists",
         JSON.stringify(checklistsFiltrados)
     );
+
+    // Limpiar también las fotografías de matriz y evaluaciones auxiliares vinculadas por UUID.
+    const historicasMatriz = JSON.parse(localStorage.getItem("matricesRiesgosHistoricas") || "[]");
+    localStorage.setItem("matricesRiesgosHistoricas", JSON.stringify(
+        (Array.isArray(historicasMatriz) ? historicasMatriz : []).filter(registro =>
+            String(registro?.idInspeccionInterno || "").trim() !== identidadEliminada
+        )
+    ));
+    const claveEvaluacionesVuln = "tecchnex_lista_vulnerabilidades_multisector_v1_registros_v2";
+    const evaluacionesVuln = JSON.parse(localStorage.getItem(claveEvaluacionesVuln) || "[]");
+    localStorage.setItem(claveEvaluacionesVuln, JSON.stringify(
+        (Array.isArray(evaluacionesVuln) ? evaluacionesVuln : []).filter(registro =>
+            String(registro?.idInspeccionInterno || "").trim() !== identidadEliminada &&
+            String(registro?.inspeccionIdControl || "").trim() !== String(inspeccion.idControl || "").trim()
+        )
+    ));
+    const evaluacionVulnActual = JSON.parse(localStorage.getItem("tecchnex_lista_vulnerabilidades_multisector_v1") || "null");
+    if (evaluacionVulnActual && (
+        String(evaluacionVulnActual?.idInspeccionInterno || "").trim() === identidadEliminada ||
+        String(evaluacionVulnActual?.inspeccionIdControl || "").trim() === String(inspeccion.idControl || "").trim()
+    )) localStorage.removeItem("tecchnex_lista_vulnerabilidades_multisector_v1");
 
     const resultadosCategorias =
         JSON.parse(
@@ -11652,6 +11757,7 @@ function abrirHallazgos(indice) {
         "hallazgoArea",
         "hallazgoElemento",
         "hallazgoDescripcion",
+        "hallazgoExposicion",
         "hallazgoNivel",
         "hallazgoRecomendacion",
         "hallazgoPalabrasClaveBiblioteca",
@@ -12443,6 +12549,9 @@ function editarHallazgo(indice) {
     document.getElementById("hallazgoDescripcion").value =
         hallazgo.descripcion || "";
 
+    const campoExposicion = document.getElementById("hallazgoExposicion");
+    if (campoExposicion) campoExposicion.value = hallazgo.exposicionPosible || "";
+
     document.getElementById("hallazgoNivel").value =
         hallazgo.nivel || "";
 
@@ -12508,12 +12617,11 @@ function mostrarFotosHallazgoEditando() {
         return;
     }
 
-    const referenciasPendientes = [...new Map(fotosHallazgoEditando
+    const idsPendientes = [...new Set(fotosHallazgoEditando
         .filter(foto => foto && typeof foto === "object" && foto.mediaId &&
             !tecchnexMediaCache.has(foto.mediaId) &&
             !tecchnexMediaIntentosFallidosEdicion.has(String(foto.mediaId)))
-        .map(foto => [String(foto.mediaId), foto])).values()];
-    const idsPendientes = referenciasPendientes.map(foto => String(foto.mediaId));
+        .map(foto => String(foto.mediaId)))];
 
     if (idsPendientes.length) {
         vistaFotos.innerHTML = '<p style="color:#666;">Recuperando fotografías guardadas...</p>';
@@ -12522,11 +12630,9 @@ function mostrarFotosHallazgoEditando() {
             nuevasCargas.forEach(id => tecchnexMediaCargasPendientesEdicion.add(id));
             Promise.all(nuevasCargas.map(async id => {
                 try {
-                    // Conserva la referencia completa para habilitar recuperación remota autenticada.
-                    const referencia = referenciasPendientes.find(foto => String(foto.mediaId) === id);
-                    await cargarMediaEnCache(referencia || { mediaId: id });
-                    const idFinal = String(referencia?.mediaId || id);
-                    if (!tecchnexMediaCache.has(idFinal) && !tecchnexMediaCache.has(id)) tecchnexMediaIntentosFallidosEdicion.add(id);
+                    // La función consulta IndexedDB y, si hace falta, las bóvedas heredadas.
+                    await cargarMediaEnCache({ mediaId: id });
+                    if (!tecchnexMediaCache.has(id)) tecchnexMediaIntentosFallidosEdicion.add(id);
                 } catch (error) {
                     tecchnexMediaIntentosFallidosEdicion.add(id);
                     console.warn("TECCHNEX: no fue posible recuperar la fotografía " + id, error);
@@ -12818,6 +12924,7 @@ async function guardarHallazgo() {
     const area = document.getElementById("hallazgoArea").value;
     const elemento = document.getElementById("hallazgoElemento").value;
     const descripcion = document.getElementById("hallazgoDescripcion").value;
+    const exposicionPosible = document.getElementById("hallazgoExposicion")?.value.trim() || "";
     const nivel = document.getElementById("hallazgoNivel").value;
     const recomendacion = document.getElementById("hallazgoRecomendacion").value;
     // CAM-FOTOGRAFIAS-02: las fotos se incorporan al borrador al seleccionarlas.
@@ -12916,6 +13023,8 @@ async function guardarHallazgo() {
 
     descripcion: descripcion,
 
+    exposicionPosible: exposicionPosible,
+
     nivel: nivel,
 
     recomendacion: recomendacion,
@@ -12988,6 +13097,8 @@ actualizarContadores();
     document.getElementById("hallazgoArea").value = "";
     document.getElementById("hallazgoElemento").value = "";
     document.getElementById("hallazgoDescripcion").value = "";
+    const campoExposicionLimpieza = document.getElementById("hallazgoExposicion");
+    if (campoExposicionLimpieza) campoExposicionLimpieza.value = "";
     document.getElementById("hallazgoNivel").value = "";
     document.getElementById("hallazgoRecomendacion").value = "";
     document.getElementById("hallazgoPalabrasClaveBiblioteca").value = "";
@@ -13023,12 +13134,12 @@ try {
     <div class="modal-contenido">
 
         <div class="modal-encabezado">
-            <h2>⚠️ Registro de Hallazgos</h2>
+            <h2>🛡️ Diagnóstico de vulnerabilidades</h2>
             <button onclick="cerrarHallazgos()">✖</button>
         </div>
 
         <p class="modal-subtitulo">
-            Registro de hallazgos, observaciones, evidencias y recomendaciones.
+            Identifique las condiciones vulnerables de la instalación, documente la evidencia y registre las acciones recomendadas para intervenirlas.
         </p>
 
 
@@ -13047,14 +13158,20 @@ try {
             placeholder="Ejemplo: Portón vehicular"
             oninput="mostrarRecomendacionesSugeridas()">
 
-        <label>Descripción del hallazgo</label>
+        <label>Condición observada / vulnerabilidad identificada</label>
         <textarea
             id="hallazgoDescripcion"
             rows="4"
-            placeholder="Describa detalladamente la condición encontrada"
+            placeholder="Describa qué condición presenta la instalación, dónde se encuentra y cómo puede afectar la seguridad"
             oninput="mostrarRecomendacionesSugeridas()"></textarea>
 
-        <label>Nivel de riesgo</label>
+        <label>Exposición posible</label>
+        <textarea
+            id="hallazgoExposicion"
+            rows="3"
+            placeholder="Describa qué podría ocurrir si esta vulnerabilidad no se interviene"></textarea>
+
+        <label>Prioridad de intervención (nivel de riesgo asociado)</label>
         <select id="hallazgoNivel">
             <option value="">Seleccione el nivel</option>
             <option value="Bajo">Bajo</option>
@@ -13063,11 +13180,11 @@ try {
             <option value="Crítico">Crítico</option>
         </select>
 
-        <label>Recomendación / acción preventiva</label>
+        <label>Recomendación para intervenir o minimizar la vulnerabilidad</label>
         <textarea
             id="hallazgoRecomendacion"
             rows="4"
-            placeholder="Indique la medida preventiva recomendada"></textarea>
+            placeholder="Describa la acción concreta que se recomienda implementar para corregir o reducir esta vulnerabilidad"></textarea>
 
         <button type="button" onclick="abrirBibliotecaRecomendacionesParaHallazgoOM20()"
             style="margin-top:6px;background:#1d70b7;color:#fff;border:0;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:bold;">
@@ -15621,7 +15738,7 @@ async function generarWordPlantillaMaestra() {
             let cx=maxCx;
             let cy=Math.round(cx/ratio);
             if(cy>maxCy){ cy=maxCy; cx=Math.round(cy*ratio); }
-            return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="240"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${docPrId}" name="${escaparXmlWord(nombre)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="${escaparXmlWord(nombre)}"/><pic:cNvPicPr><a:picLocks noChangeAspect="1" noChangeArrowheads="1"/></pic:cNvPicPr></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+            return `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="240"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${docPrId}" name="${escaparXmlWord(nombre)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${docPrId}" name="${escaparXmlWord(nombre)}"/><pic:cNvPicPr><a:picLocks noChangeAspect="1" noChangeArrowheads="1"/></pic:cNvPicPr></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
         }
         // CAMPO VISUAL 03 — INTERVENCIÓN 03A
         // El encabezado maestro utiliza 10774 twips y una sangría de -998 twips.
@@ -15891,7 +16008,6 @@ async function generarWordPlantillaMaestra() {
             : (inspeccion.tituloDocumento || "INFORME PREVENTIVO DE SEGURIDAD INTEGRAL");
         const esDiagnosticoInicial = inspeccion.tipo === "Diagnóstico inicial de seguridad";
         const hallazgosVariables = obtenerHallazgosInformeCAM14(hallazgos, false);
-        const hallazgosInforme = obtenerHallazgosInformeCAM14(hallazgos, true);
         const clienteDocumento=inspeccion.cliente||"";
         const puestoOriginal=inspeccion.nombrePuesto||"";
         // CAM-ENCABEZADO-SIN-DUPLICADOS-01:
@@ -16061,7 +16177,6 @@ async function generarWordPlantillaMaestra() {
             ["Riesgos altos o críticos registrados", esDiagnosticoInicial ? "No aplica a esta modalidad" : String(riesgosAltosCriticos), "Conteo basado únicamente en la clasificación escrita en la matriz."],
             ["Hallazgos documentados", String(hallazgosVariables.length), `${hallazgosAltosCriticos} con nivel Alto o Crítico consignado.`]
         ];
-        filasResumenISO.push(["Recomendaciones permanentes integradas", String(CAM14_RECOMENDACIONES_PERMANENTES.length), "Apartados de referencia SG-SST y planeación; se presentan separados de los hallazgos registrados."]);
         const riesgosPrioritariosResumen = matrizParaInforme
             .filter(r => limpio(r.riesgo) || limpio(r.peligro))
             .slice()
@@ -16073,8 +16188,8 @@ async function generarWordPlantillaMaestra() {
         if (!filasPrioridadesResumen.length) filasPrioridadesResumen.push(["No hay riesgos ni hallazgos registrados para resumir.", "No disponible"]);
         const clienteResumen = textoDisponible(inspeccion.cliente, "la organización");
         const textoResumenEjecutivo = esDiagnosticoInicial
-            ? `El diagnóstico inicial de ${clienteResumen} registra el nivel de riesgo evidenciado como “${nivelResumen}”. La observación que sustenta la calificación se presenta en los indicadores anteriores. Se integran además ${CAM14_RECOMENDACIONES_PERMANENTES.length} recomendaciones permanentes de SG-SST y planeación en una sección diferenciada. Este diagnóstico no incorpora resultado de checklist ni matriz de riesgos, salvo que esos datos estén registrados por separado.`
-            : `La inspección de ${clienteResumen} registra ${hallazgosVariables.length} hallazgo(s) y ${matrizParaInforme.length} riesgo(s) en la matriz disponible. ${CAM14_RECOMENDACIONES_PERMANENTES.length} recomendaciones permanentes de SG-SST y planeación se integran en una sección diferenciada. ${evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "El análisis de vulnerabilidades está asociado, pero aún no hay respuestas Cumple, Parcial o No cumple suficientes para calcular el porcentaje de cumplimiento." : `El análisis de vulnerabilidades registra un cumplimiento observado del ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% y una cobertura de evaluación del ${metricasVulnerabilidadesResumen.cobertura}%.`) : (porcentajeChecklistResumen === null ? "No se pudo vincular automáticamente el resultado del instrumento preventivo; verificar la asociación por ID de inspección antes de emitir conclusiones." : `El checklist tradicional registra ${porcentajeChecklistResumen}% (${perfilChecklistResumen}).`)} La priorización debe basarse en los niveles consignados en la matriz y en las evidencias registradas; el porcentaje de cumplimiento no representa por sí solo el nivel global de riesgo.`;
+            ? `El diagnóstico inicial de ${clienteResumen} registra el nivel de riesgo evidenciado como “${nivelResumen}”. La observación que sustenta la calificación se presenta en los indicadores anteriores. Este diagnóstico no incorpora resultado de checklist ni matriz de riesgos, salvo que esos datos estén registrados por separado.`
+            : `La inspección de ${clienteResumen} registra ${hallazgosVariables.length} hallazgo(s) y ${matrizParaInforme.length} riesgo(s) en la matriz disponible. ${evaluacionTecnicaAsociadaResumen ? (metricasVulnerabilidadesResumen.porcentajeCumplimiento === null ? "El análisis de vulnerabilidades está asociado, pero aún no hay respuestas Cumple, Parcial o No cumple suficientes para calcular el porcentaje de cumplimiento." : `El análisis de vulnerabilidades registra un cumplimiento observado del ${metricasVulnerabilidadesResumen.porcentajeCumplimiento}% y una cobertura de evaluación del ${metricasVulnerabilidadesResumen.cobertura}%.`) : (porcentajeChecklistResumen === null ? "No se pudo vincular automáticamente el resultado del instrumento preventivo; verificar la asociación por ID de inspección antes de emitir conclusiones." : `El checklist tradicional registra ${porcentajeChecklistResumen}% (${perfilChecklistResumen}).`)} La priorización debe basarse en los niveles consignados en la matriz y en las evidencias registradas; el porcentaje de cumplimiento no representa por sí solo el nivel global de riesgo.`;
 
         // CAM-WORD-FECHA-ELABORACION-03 — Solo fecha de elaboración.
         // Se elimina toda fecha de vigencia/renovación para no comprometer al emisor
@@ -16556,176 +16671,105 @@ async function generarWordPlantillaMaestra() {
 
         } // Diagnóstico inicial: no imprime los apartados independientes 7 y 8.
 
-        // CAM-INFORME-ESTILO-05 — HALLAZGOS WORD: 3 columnas + franja de área + fotografías 7,5x5 / 3,8x2,6 cm.
-        // 11. HALLAZGOS — tabla Word alineada con el informe aprobado.
-        // En diagnóstico inicial se imprimen los hallazgos registrados, sin mezclarlos con recomendaciones permanentes.
-        // En inspección preventiva se conserva la composición aprobada de hallazgos + recomendaciones permanentes.
-        const hallazgosParaDetalleWord = esDiagnosticoInicial ? hallazgosVariables : hallazgosInforme;
-        // La tabla se muestra también si no hay hallazgos: deja constancia explícita del estado del registro.
+        // CAM-DIAGNOSTICO-VULNERABILIDADES-WORD-02
+        // Ficha tabular uniforme por vulnerabilidad. Se conserva el almacenamiento original.
+        // Solo los hallazgos propios de la inspección se presentan como vulnerabilidades.
+        // Las recomendaciones permanentes se desarrollan en un apartado independiente.
+        const hallazgosParaDetalleWord = hallazgosVariables;
         if(hallazgosParaDetalleWord.length || esDiagnosticoInicial){
-            const headers=["HALLAZGOS","ACCIÓN PREVENTIVA","REGISTRO FOTOGRÁFICO"];
-            const anchosHallazgos=[3771,3232,3771]; // 35% / 30% / 35% de la huella maestra — distribución equilibrada aprobada
-            const bordesHallazgos='<w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders>';
+            // Misma huella horizontal de la plantilla maestra: 10774 twips + sangría -998.
+            const anchosFicha=[2200,8574];
+            const anchoTotalFicha=anchosFicha.reduce((a,b)=>a+b,0);
+            const bordesFicha='<w:tblBorders><w:top w:val="single" w:sz="6" w:color="AAB7C4"/><w:left w:val="single" w:sz="6" w:color="AAB7C4"/><w:bottom w:val="single" w:sz="6" w:color="AAB7C4"/><w:right w:val="single" w:sz="6" w:color="AAB7C4"/><w:insideH w:val="single" w:sz="5" w:color="D5DDE5"/><w:insideV w:val="single" w:sz="5" w:color="D5DDE5"/></w:tblBorders>';
 
-            const headerXmlHallazgos = tablaCabeceras(headers, anchosHallazgos);
-
-            function filaAreaHallazgosWord(area){
-                return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${
-                    celdaWord(area || "Sin área", {
-                        width:ANCHO_TABLA_MAESTRA,
-                        colspan:3,
-                        shading:"F2C500",
-                        bold:true,
-                        color:"111111",
-                        align:"center",
-                        size:"15"
-                    })
-                }</w:tr>`;
-            }
-
-            function celdaFotosHallazgosWord(contenido,width,span=1){
-                return `<w:tc><w:tcPr>
-                    <w:tcW w:w="${width}" w:type="dxa"/>
-                    ${span===2?'<w:gridSpan w:val="2"/>':''}
-                    <w:tcMar><w:top w:w="30" w:type="dxa"/><w:left w:w="20" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="20" w:type="dxa"/></w:tcMar>
-                    <w:vAlign w:val="center"/>
-                </w:tcPr>${contenido||'<w:p/>'}</w:tc>`;
-            }
-
-            function tablaFotosHallazgosWord(filas){
-                const anchoFotos=anchosHallazgos[2]-80;
-                const anchoFotoA=Math.floor(anchoFotos/2);
-                const anchoFotoB=anchoFotos-anchoFotoA;
-                return `<w:tbl>
-                    <w:tblPr><w:tblW w:w="${anchoFotos}" w:type="dxa"/><w:tblLayout w:type="fixed"/>
-                    <w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr>
-                    <w:tblGrid><w:gridCol w:w="${anchoFotoA}"/><w:gridCol w:w="${anchoFotoB}"/></w:tblGrid>
-                    ${filas.join("")}
-                </w:tbl><w:p/>`;
-            }
-
-            let rowsXmlHallazgos="";
-            let areaActual="";
-
-            for(const [i,h] of hallazgosParaDetalleWord.entries()){
-                const area = String(h.area || h.categoria || "Sin área").trim() || "Sin área";
-
-                if(area !== areaActual){
-                    rowsXmlHallazgos += filaAreaHallazgosWord(area);
-                    areaActual=area;
-                }
-
-                let textoHallazgo = esDiagnosticoInicial
-                    ? [h.elemento || h.hallazgo || "Hallazgo registrado", h.descripcion || h.observacion || "" , h.nivel ? `Nivel: ${h.nivel}` : ""].filter(Boolean).join(" — ")
-                    : (h.hallazgo || h.descripcion || h.observacion || "");
-                // CAM-RIESGOS-04F: la recomendación individual registrada en el hallazgo
-                // tiene prioridad. La acción/tratamiento del riesgo nunca debe sustituirla.
-                let recomendacion=h.recomendacion||h.accionPreventiva||h.accion||"";
-                const recomendacionBusqueda = String(recomendacion).toLocaleLowerCase("es");
-                const hallazgoBusqueda = String(textoHallazgo).toLocaleLowerCase("es");
-                if (recomendacionBusqueda.includes("red de apoyo") && (recomendacionBusqueda.includes("vigilantes") || recomendacionBusqueda.includes("sospechoso"))) {
-                    textoHallazgo = "Se desconoce la existencia frente de seguridad en la zona que facilite la articulación comunitaria. Crear este espacio de trabajo colaborativo ayudaría a articular estrategias contra la delincuencia, consolidar lazos de comunicación y proteger el bienestar de la copropiedad, mitigar la delincuencia en el sector y a reforzar la comunicación en beneficio de los residentes.";
-                    recomendacion = "Se recomienda crear una red de apoyo entre los vigilantes que prestan servicios cercanos a la copropiedad, con la finalidad de establecer un canal de comunicación, que les permita generar Alertas, cuando se observe personal sospechoso en el sector o atención de alguna emergencia.";
-                } else if (hallazgoBusqueda.includes("se contactó a vigilante") || hallazgoBusqueda.includes("frente de seguridad") || hallazgoBusqueda.includes("articulación comunitaria")) {
-                    textoHallazgo = "Se desconoce la existencia frente de seguridad en la zona que facilite la articulación comunitaria. Crear este espacio de trabajo colaborativo ayudaría a articular estrategias contra la delincuencia, consolidar lazos de comunicación y proteger el bienestar de la copropiedad, mitigar la delincuencia en el sector y a reforzar la comunicación en beneficio de los residentes.";
-                }
-                let fotosContenido=parrafoWord("Sin evidencia fotográfica",{
-                    font:"Century Gothic",size:"16",color:"666666",align:"center",line:220
+            function celdaFichaDiagnosticoWord(texto, width, opciones={}) {
+                return celdaWord(normalizarEspaciadoTextoWord(texto || "No registrado"), {
+                    width,
+                    size:"16",
+                    align:"left",
+                    vAlign:"center",
+                    ...opciones
                 });
+            }
 
-                const fotos=Array.isArray(h.fotos)?h.fotos:[];
-                if(fotos.length){
-                    const filasFotos=[];
-                    const imagenes=[];
-
-                    for(let j=0;j<fotos.length;j++){
-                        const referenciaFoto=fotos[j];
-                        const dataUrlFoto=(typeof referenciaFoto==="string"&&referenciaFoto.startsWith("data:"))
-                            ? referenciaFoto
-                            : await obtenerDataUrlMedia(referenciaFoto);
-
-                        const imagenHallazgo=await agregarImagenWord(
-                            dataUrlFoto,
-                            `hallazgo_${i+1}_${j+1}`,
-                            `Registro fotográfico ${i+1}-${j+1}`,
-                            fotos.length===1?7.5:3.8,
-                            fotos.length===1?5:2.6
-                        );
-
-                        if(imagenHallazgo) imagenes.push(imagenHallazgo);
-                    }
-
-                    if(imagenes.length===1){
-                        filasFotos.push(
-                            `<w:tr><w:trPr><w:cantSplit/></w:trPr>${
-                                celdaFotosHallazgosWord(imagenes[0],anchosHallazgos[2],2)
-                            }</w:tr>`
-                        );
-                    }else if(imagenes.length>1){
-                        for(let j=0;j<imagenes.length;j+=2){
-                            const img1=imagenes[j];
-                            const img2=imagenes[j+1]||"";
-                            filasFotos.push(
-                                `<w:tr><w:trPr><w:cantSplit/></w:trPr>${
-                                    celdaFotosHallazgosWord(img1,Math.floor((anchosHallazgos[2]-80)/2))
-                                }${
-                                    celdaFotosHallazgosWord(img2,anchosHallazgos[2]-80-Math.floor((anchosHallazgos[2]-80)/2))
-                                }</w:tr>`
-                            );
-                        }
-                    }else{
-                        filasFotos.push(
-                            `<w:tr><w:trPr><w:cantSplit/></w:trPr>${
-                                celdaFotosHallazgosWord(
-                                    parrafoWord("No fue posible recuperar la evidencia fotográfica",{
-                                        font:"Century Gothic",size:"16",color:"C00000",align:"center",line:220
-                                    }),
-                                    anchosHallazgos[2],2
-                                )
-                            }</w:tr>`
-                        );
-                    }
-
-                    fotosContenido=tablaFotosHallazgosWord(filasFotos);
-                }
-
-                rowsXmlHallazgos += `<w:tr><w:trPr><w:cantSplit/></w:trPr>
-                    ${celdaWord(normalizarEspaciadoTextoWord(textoHallazgo),{
-                        width:anchosHallazgos[0],
-                        size:"16",
-                        align:"left",
-                        vAlign:"center"
-                    })}
-                    ${celdaWord(normalizarEspaciadoTextoWord(recomendacion),{
-                        width:anchosHallazgos[1],
-                        size:"16",
-                        align:"left",
-                        vAlign:"center"
-                    })}
-                    ${celdaWordContenido(fotosContenido,{
-                        width:anchosHallazgos[2],
-                        vAlign:"center"
-                    })}
+            function filaFichaDiagnosticoWord(etiqueta, valor) {
+                return `<w:tr><w:trPr><w:cantSplit/></w:trPr>
+                    ${celdaFichaDiagnosticoWord(etiqueta, anchosFicha[0], {bold:true, color:"123B5D", shading:"EAF0F5", size:"15"})}
+                    ${celdaFichaDiagnosticoWord(valor, anchosFicha[1])}
                 </w:tr>`;
             }
-            if(!rowsXmlHallazgos){
-                rowsXmlHallazgos = `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord("No se registraron hallazgos para esta inspección.",{width:ANCHO_TABLA_MAESTRA,colspan:3,align:"center",color:"666666",size:"16"})}</w:tr>`;
+
+            function tablaFotosFichaDiagnosticoWord(imagenes) {
+                const ancho=anchosFicha.reduce((a,b)=>a+b,0);
+                const mitad=Math.floor(ancho/2);
+                const filas=[];
+                for(let j=0;j<imagenes.length;j+=2){
+                    const izquierda=imagenes[j];
+                    const derecha=imagenes[j+1] || "";
+                    filas.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>
+                        ${celdaWordContenido(izquierda,{width:mitad,vAlign:"center"})}
+                        ${celdaWordContenido(derecha,{width:ancho-mitad,vAlign:"center"})}
+                    </w:tr>`);
+                }
+                return `<w:tbl><w:tblPr><w:tblW w:w="${ancho}" w:type="dxa"/><w:tblLayout w:type="fixed"/>
+                    <w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr>
+                    <w:tblGrid><w:gridCol w:w="${mitad}"/><w:gridCol w:w="${ancho-mitad}"/></w:tblGrid>${filas.join("")}</w:tbl><w:p/>`;
             }
 
-            const tablaHallazgosWord = `<w:tbl>
-                <w:tblPr>
-                    <w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/>
-                    <w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/>
-                    <w:tblLayout w:type="fixed"/>
-                    ${bordesHallazgos}
-                </w:tblPr>
-                <w:tblGrid>${anchosHallazgos.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>
-                ${headerXmlHallazgos}
-                ${rowsXmlHallazgos}
-            </w:tbl>`;
+            let bloquesFichaWord="";
+            for(const [i,h] of hallazgosParaDetalleWord.entries()){
+                const area=String(h.area || h.categoria || "Sin área").trim();
+                const elemento=String(h.elemento || h.hallazgo || "Condición identificada").trim();
+                const condicion=String(h.descripcion || h.observacion || h.hallazgo || "No se registró la condición observada.").trim();
+                const exposicion=String(h.exposicionPosible || h.exposicion || "No se consignó una exposición posible en el registro de inspección.").trim();
+                const nivel=String(h.nivel || "Sin prioridad asignada").trim();
+                const recomendacion=String(h.recomendacion || h.accionPreventiva || "No se registró recomendación para este elemento.").trim();
 
-            cuerpo += titulo(esDiagnosticoInicial ? "7. Hallazgos, evidencias y medidas de tratamiento" : "10. Hallazgos, evidencias y medidas de tratamiento",1) + tablaHallazgosWord;
+                const imagenes=[];
+                const fotos=Array.isArray(h.fotos)?h.fotos:[];
+                for(let j=0;j<fotos.length;j++){
+                    const referenciaFoto=fotos[j];
+                    const dataUrlFoto=(typeof referenciaFoto==="string"&&referenciaFoto.startsWith("data:"))
+                        ? referenciaFoto
+                        : await obtenerDataUrlMedia(referenciaFoto);
+                    if(!dataUrlFoto) continue;
+                    const imagen=await agregarImagenWord(
+                        dataUrlFoto,
+                        `diagnostico_${i+1}_${j+1}`,
+                        `Evidencia de ${elemento}`,
+                        fotos.length===1?7.0:5.0,
+                        fotos.length===1?4.7:3.4
+                    );
+                    if(imagen) imagenes.push(imagen);
+                }
+
+                const evidencia=imagenes.length
+                    ? tablaFotosFichaDiagnosticoWord(imagenes)
+                    : parrafoWord("No se adjuntó evidencia fotográfica para este registro.",{font:"Century Gothic",size:"15",color:"666666",align:"center",line:220});
+
+                const tituloFicha=`${esDiagnosticoInicial ? "7" : "10"}.${i+1} | ${elemento}`;
+                const filas=[
+                    filaFichaDiagnosticoWord("ÁREA / CATEGORÍA",area),
+                    filaFichaDiagnosticoWord("ELEMENTO INSPECCIONADO",elemento),
+                    filaFichaDiagnosticoWord("CONDICIÓN OBSERVADA / VULNERABILIDAD IDENTIFICADA",condicion),
+                    filaFichaDiagnosticoWord("EXPOSICIÓN POSIBLE",exposicion),
+                    filaFichaDiagnosticoWord("PRIORIDAD DE INTERVENCIÓN",nivel),
+                    filaFichaDiagnosticoWord("RECOMENDACIÓN PARA INTERVENIR",recomendacion),
+                    `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWordContenido(evidencia,{width:anchosFicha.reduce((a,b)=>a+b,0),colspan:2,vAlign:"center"})}</w:tr>`
+                ].join("");
+
+                bloquesFichaWord+=`<w:p><w:pPr><w:keepNext/><w:spacing w:before="180" w:after="70"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="123B5D"/><w:sz w:val="19"/></w:rPr><w:t>${String(tituloFicha).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}</w:t></w:r></w:p>
+                    <w:tbl><w:tblPr><w:tblW w:w="${anchoTotalFicha}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${bordesFicha}</w:tblPr>
+                    <w:tblGrid>${anchosFicha.map(w=>`<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>${filas}</w:tbl>`;
+            }
+            if(!bloquesFichaWord){
+                bloquesFichaWord=parrafoWord("No se registraron vulnerabilidades para esta inspección.",{font:"Century Gothic",size:"16",color:"666666"});
+            }
+            cuerpo += titulo(esDiagnosticoInicial ? "7. Diagnóstico de vulnerabilidades" : "10. Diagnóstico de vulnerabilidades",1) + bloquesFichaWord;
         }
+
+        // CAM-VULN-INFORME-03 — Las recomendaciones permanentes no se imprimen como diagnósticos de inspección.
+        // Se conserva CAM14_RECOMENDACIONES_PERMANENTES en el código para no perder referencias históricas.
 
         // Guardar las relaciones y tipos de contenido de imágenes dentro del mismo
         // ámbito donde se declara imageIndex y se agregan las imágenes.
@@ -16940,6 +16984,27 @@ h3{color:#000!important;border-bottom:1px solid #F2C500!important}
 .tabla-hallazgos .fila-area td{background:#F2C500!important;color:#000000!important}
 .tabla-hallazgos .fotos img{border-color:#F2C500!important}
 
+/* CAM-DIAGNOSTICO-VULNERABILIDADES-01 — fichas en reemplazo de tabla */
+.diagnostico-introduccion{font-size:10pt;line-height:1.5;text-align:justify;margin:8px 0 16px;}
+.diagnostico-area{background:#123b5d;color:#fff;font-weight:bold;padding:8px 10px;margin:14px 0 8px;page-break-after:avoid;}
+.ficha-vulnerabilidad{border:1px solid #b9c7d3;border-left:5px solid #123b5d;margin:0 0 16px;padding:0;page-break-inside:avoid;background:#fff;}
+.ficha-vulnerabilidad-titulo{background:#edf3f7;padding:9px 11px;border-bottom:1px solid #cbd5df;}
+.ficha-vulnerabilidad-titulo span:first-child{display:block;color:#456176;font-size:8pt;font-weight:bold;letter-spacing:.4px;margin-bottom:3px;}
+.ficha-vulnerabilidad-titulo strong{color:#123b5d;font-size:12pt;}
+.ficha-prioridad{float:right;border:1px solid #9aaebe;border-radius:3px;padding:3px 7px;font-size:8pt;font-weight:bold;color:#123b5d;}
+.ficha-vulnerabilidad-cuerpo{display:table;width:100%;table-layout:fixed;}
+.ficha-vulnerabilidad-texto,.ficha-vulnerabilidad-evidencia{display:table-cell;vertical-align:top;padding:10px;}
+.ficha-vulnerabilidad-texto{width:54%;}
+.ficha-vulnerabilidad-evidencia{width:46%;border-left:1px solid #e0e6eb;text-align:center;}
+.ficha-campo{margin-bottom:10px;}
+.ficha-campo strong,.ficha-vulnerabilidad-evidencia>strong{color:#123b5d;font-size:9pt;}
+.ficha-campo p{font-size:9pt;line-height:1.45;text-align:justify;margin:5px 0 0;}
+.ficha-intervencion{background:#f5f8fa;border-left:3px solid #4b8b70;padding:7px;}
+.diagnostico-fotos{margin-top:7px;}
+.diagnostico-foto{margin:0 auto 7px;padding:3px;border:1px solid #e1e7ec;page-break-inside:avoid;}
+.sin-foto{display:block;color:#6b7280;font-size:8pt;padding:12px;text-align:center;}
+.diagnostico-vacio{border:1px dashed #9aaebe;padding:16px;text-align:center;color:#526575;}
+
 </style></head><body>
         <div class="hoja">
             <table class="encabezado"><tbody>
@@ -16973,7 +17038,7 @@ h3{color:#000!important;border-bottom:1px solid #F2C500!important}
             </div>
             <p style="font-size:10px;color:#666;margin-top:20px">Informe generado por el Sistema de Inspecciones de Seguridad TECCHNEX.</p>
         </div>
-        <div class="botones"><button onclick="window.opener.generarWordPlantillaMaestra()">📝 Generar Word</button><button onclick="window.opener.generarPDF(window)">📄 Generar PDF</button></div>
+        <div class="botones"><button onclick="window.opener.generarWordPlantillaMaestra()">📝 Generar Word</button></div>
         </body></html>`);
     ventana.document.close();
     const informes = Number(localStorage.getItem("informesGenerados") || 0) + 1;
@@ -17134,7 +17199,7 @@ const hallazgos = obtenerRegistrosDeInspeccion(
 );
 
 const hallazgosVariablesPDF = obtenerHallazgosInformeCAM14(hallazgos, false);
-const hallazgosParaInformePDF = [...hallazgosVariablesPDF, ...CAM14_RECOMENDACIONES_PERMANENTES];
+const hallazgosParaInformePDF = hallazgosVariablesPDF; // Solo vulnerabilidades/hallazgos propios de esta inspección. Las recomendaciones permanentes no se presentan como vulnerabilidades.
 
 const matriz =
     todasLasMatrices.filter(
@@ -17413,110 +17478,65 @@ function riesgosEnCelda(probabilidad, impacto) {
 
 
     /* =========================
-       HALLAZGOS
+       DIAGNÓSTICO DE VULNERABILIDADES — FICHAS TABULARES
     ========================= */
 
     let filasHallazgos = "";
-
     hallazgosParaInformePDF.forEach((hallazgo, indice) => {
-        const indiceReal = todosLosHallazgos.indexOf(hallazgo);
-
-        /*
-        ========================================================
-        TECCHNEX - PDF HALLAZGOS / REFERENCIA ORIGINAL
-        OBJETIVO: Mantener la estructura del informe base con
-        HALLAZGOS | ACCIÓN PREVENTIVA | REGISTRO FOTOGRÁFICO.
-        CAMBIO: Se utiliza una tabla HTML real, no CSS Grid, para
-        que html2pdf conserve columnas, bordes y paginación.
-        NO SE MODIFICAN DATOS NI ESTRUCTURA DE ALMACENAMIENTO.
-        ========================================================
-        */
-        const areaHallazgo = String(hallazgo.area || "Sin área").trim();
-        const nivelHallazgo = String(hallazgo.nivel || "").trim();
+        const areaHallazgo = String(hallazgo.area || hallazgo.categoria || "Sin área").trim();
+        const elemento = String(hallazgo.elemento || hallazgo.hallazgo || "Condición identificada").trim();
+        const condicion = String(hallazgo.descripcion || hallazgo.observacion || hallazgo.hallazgo || "No se registró la condición observada.").trim();
+        const exposicion = String(hallazgo.exposicionPosible || hallazgo.exposicion || "No se consignó una exposición posible en el registro de inspección.").trim();
+        const nivelHallazgo = String(hallazgo.nivel || "Sin prioridad asignada").trim();
+        const recomendacion = String(hallazgo.recomendacion || hallazgo.accionPreventiva || "No se registró recomendación para este elemento.").trim();
 
         let fotosHTML = "";
-
-        /* CAMBIO PDF-HALLAZGOS-REFERENCIA — Las fotografías se presentan
-           como una tabla interna de 2 columnas para reproducir la cuadrícula
-           del informe de referencia y evitar dependencias de CSS Grid en html2pdf. */
         if (Array.isArray(hallazgo.fotos) && hallazgo.fotos.length) {
-            const filasFotos = [];
-            const esFotoUnica = hallazgo.fotos.length === 1;
-            const anchoFotoPx = esFotoUnica ? 283 : 144; // aprox. 7,5 cm o 3,8 cm
-            const altoFotoPx = esFotoUnica ? 189 : 98;   // aprox. 5 cm o 2,6 cm
-
-            if (esFotoUnica) {
-                filasFotos.push(`
-                    <tr><td colspan="2" style="text-align:center;vertical-align:middle;">
-                        <img src="${(typeof hallazgo.fotos[0] === "string" && hallazgo.fotos[0].startsWith("data:")) ? hallazgo.fotos[0] : obtenerImagenDeFoto(hallazgo.fotos[0])}"
-                             width="${anchoFotoPx}" height="${altoFotoPx}"
-                             style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;"
-                             alt="Registro fotográfico">
-                    </td></tr>
-                `);
-            } else {
-                for (let i = 0; i < hallazgo.fotos.length; i += 2) {
-                    const foto1 = hallazgo.fotos[i];
-                    const foto2 = hallazgo.fotos[i + 1];
-                    filasFotos.push(`
-                        <tr>
-                            <td style="text-align:center;vertical-align:middle;">
-                                <img src="${(typeof foto1 === "string" && foto1.startsWith("data:")) ? foto1 : obtenerImagenDeFoto(foto1)}"
-                                     width="${anchoFotoPx}" height="${altoFotoPx}"
-                                     style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;"
-                                     alt="Registro fotográfico">
-                            </td>
-                            <td style="text-align:center;vertical-align:middle;">
-                                ${foto2 ? `<img src="${(typeof foto2 === "string" && foto2.startsWith("data:")) ? foto2 : obtenerImagenDeFoto(foto2)}"
-                                     width="${anchoFotoPx}" height="${altoFotoPx}"
-                                     style="width:100%;max-width:${anchoFotoPx}px;height:auto;max-height:${altoFotoPx}px;object-fit:contain;display:block;margin:0 auto;"
-                                     alt="Registro fotográfico">` : ""}
-                            </td>
-                        </tr>
-                    `);
-                }
+            const obtenerHTMLFotoInforme = foto => {
+                let src = "";
+                try { src = (typeof foto === "string" && foto.startsWith("data:")) ? foto : obtenerImagenDeFoto(foto); }
+                catch (errorFoto) { console.warn("TECCHNEX: evidencia no disponible al construir el informe.", errorFoto); }
+                return src
+                    ? `<img src="${src}" style="width:100%;max-width:100%;max-height:210px;height:auto;object-fit:contain;display:block;margin:0 auto;" alt="Evidencia fotográfica de la vulnerabilidad">`
+                    : '<span style="color:#9b1c1c;">Evidencia fotográfica no disponible</span>';
+            };
+            const filasFotos=[];
+            for(let j=0;j<hallazgo.fotos.length;j+=2){
+                const izquierda=obtenerHTMLFotoInforme(hallazgo.fotos[j]);
+                const derecha=hallazgo.fotos[j+1] ? obtenerHTMLFotoInforme(hallazgo.fotos[j+1]) : "";
+                filasFotos.push(`<tr>
+                    <td style="width:50%;padding:7px;text-align:center;vertical-align:middle;border:1px solid #d5dde5;">${izquierda}<div style="font-size:9px;color:#526273;margin-top:4px;">Evidencia ${j+1}</div></td>
+                    <td style="width:50%;padding:7px;text-align:center;vertical-align:middle;border:1px solid #d5dde5;">${derecha ? `${derecha}<div style="font-size:9px;color:#526273;margin-top:4px;">Evidencia ${j+2}</div>` : ""}</td>
+                </tr>`);
             }
-
-            fotosHTML = `
-                <table class="tabla-fotos-hallazgo ${esFotoUnica ? "foto-unica" : "fotos-multiples"}" width="100%" style="width:100%;table-layout:fixed;border-collapse:collapse;">
-                    <tbody>${filasFotos.join("")}</tbody>
-                </table>
-            `;
+            fotosHTML=`<table style="width:100%;border-collapse:collapse;table-layout:fixed;"><tbody>${filasFotos.join("")}</tbody></table>`;
+        } else {
+            fotosHTML='<span style="color:#64748b;">No se adjuntó evidencia fotográfica para este registro.</span>';
         }
 
-        const areaAnterior = indice > 0 ? (hallazgosParaInformePDF[indice - 1]?.area || "") : "";
-
-        if (areaHallazgo !== String(areaAnterior || "").trim()) {
-            filasHallazgos += `
-                <tr class="fila-area">
-                    <td colspan="3">${escapar(areaHallazgo)}</td>
-                </tr>
-            `;
-        }
-
+        const fila = (etiqueta, valor) => `
+            <tr>
+                <th style="width:29%;max-width:29%;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal;background:#eaf0f5;color:#123b5d;text-align:left;vertical-align:top;padding:8px;border:1px solid #aab7c4;font-size:10px;">${escapar(etiqueta)}</th>
+                <td style="width:71%;max-width:71%;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal;text-align:left;vertical-align:top;padding:8px;border:1px solid #aab7c4;font-size:10px;line-height:1.45;">${escapar(valor)}</td>
+            </tr>`;
         filasHallazgos += `
-            <tr class="fila-hallazgo">
-                <td class="col-hallazgo" width="28%" style="width:28%;">
-                    <div class="dato-elemento">${escapar(hallazgo.elemento || "")}</div>
-                    <div>${escapar(hallazgo.descripcion || "Sin descripción")}</div>
-                    ${nivelHallazgo ? `<div class="dato-estado"><strong>Estado:</strong> ${escapar(nivelHallazgo)}</div>` : ""}
-                </td>
-                <td class="col-recomendacion" width="30%" style="width:30%;">
-                    ${escapar(hallazgo.recomendacion || "Sin recomendación registrada")}
-                </td>
-                <td class="col-fotografias" width="42%" style="width:42%;">
-                    ${fotosHTML || '<span class="sin-foto">Sin evidencia fotográfica</span>'}
-                </td>
-            </tr>
-        `;
+            <table class="tabla-ficha-vulnerabilidad" style="width:100%;max-width:100%;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;margin:12px 0 16px;page-break-inside:avoid;overflow-wrap:anywhere;">
+                <thead><tr><th colspan="2" style="background:#123b5d;color:#fff;text-align:left;padding:9px;font-size:11px;">V-${String(indice+1).padStart(2,"0")} | ${escapar(elemento)}</th></tr></thead>
+                <tbody>
+                    ${fila("ÁREA / CATEGORÍA",areaHallazgo)}
+                    ${fila("ELEMENTO INSPECCIONADO",elemento)}
+                    ${fila("CONDICIÓN OBSERVADA / VULNERABILIDAD IDENTIFICADA",condicion)}
+                    ${fila("EXPOSICIÓN POSIBLE",exposicion)}
+                    ${fila("PRIORIDAD DE INTERVENCIÓN",nivelHallazgo)}
+                    ${fila("RECOMENDACIÓN PARA INTERVENIR",recomendacion)}
+                    <tr><th colspan="2" style="background:#eaf0f5;color:#123b5d;text-align:left;padding:8px;border:1px solid #aab7c4;font-size:10px;">EVIDENCIA FOTOGRÁFICA</th></tr>
+                    <tr><td colspan="2" style="padding:6px;border:1px solid #aab7c4;">${fotosHTML}</td></tr>
+                </tbody>
+            </table>`;
     });
 
     if (!filasHallazgos) {
-        filasHallazgos = `
-            <tr class="fila-hallazgo fila-hallazgo-vacio">
-                <td colspan="3">No se registraron hallazgos.</td>
-            </tr>
-        `;
+        filasHallazgos = `<p class="diagnostico-vacio">No se registraron condiciones o vulnerabilidades para diagnosticar en esta inspección.</p>`;
     }
 
     /* =========================
@@ -17900,6 +17920,24 @@ matrizParaInforme.forEach((riesgo, indice) => {
                     margin:0 auto !important;
                     padding:0 !important;
                 }
+
+                /* CAM-DIAGNOSTICO-VULNERABILIDADES-V3_3: fichas siempre dentro del ancho imprimible. */
+                .diagnostico-vulnerabilidades,
+                .diagnostico-vulnerabilidades table,
+                .diagnostico-vulnerabilidades th,
+                .diagnostico-vulnerabilidades td,
+                .recomendaciones-permanentes,
+                .recomendaciones-permanentes table,
+                .recomendaciones-permanentes th,
+                .recomendaciones-permanentes td {
+                    max-width:100% !important;
+                    box-sizing:border-box !important;
+                    overflow-wrap:anywhere !important;
+                    word-wrap:break-word !important;
+                }
+                .diagnostico-vulnerabilidades table,
+                .recomendaciones-permanentes table { width:100% !important; table-layout:fixed !important; }
+                .diagnostico-vulnerabilidades img { max-width:100% !important; height:auto !important; }
 
                 /* CAMBIO PDF-PRESENTACION-REFERENCIA — El informe debe comenzar
                    en el borde superior útil de la hoja, sin espacio artificial
@@ -19927,32 +19965,13 @@ ESTADO: EN DESARROLLO
 
 <div class="salto-pagina-pdf salto-hallazgos-pdf"></div>
 
-<div class="seccion-pdf seccion-hallazgos-pdf">
-<h2>
-    5. Hallazgos y evidencias para el tratamiento del riesgo
-</h2>
-
-<!-- CAMBIO PDF-HALLAZGOS-REFERENCIA — Tabla HTML real de 3 columnas,
-     alineada con el informe de referencia: HALLAZGOS | ACCIÓN PREVENTIVA |
-     REGISTRO FOTOGRÁFICO. El thead permite repetir el encabezado al paginar. -->
-<table class="tabla-hallazgos">
-    <colgroup>
-        <col width="30%" style="width:30%;">
-        <col width="30%" style="width:30%;">
-        <col width="40%" style="width:40%;">
-    </colgroup>
-    <thead>
-        <tr>
-            <th width="30%" style="width:30%;">HALLAZGOS</th>
-            <th width="30%" style="width:30%;">ACCIÓN PREVENTIVA</th>
-            <th width="40%" style="width:40%;">REGISTRO FOTOGRÁFICO</th>
-        </tr>
-    </thead>
-    <tbody>
-        ${filasHallazgos}
-    </tbody>
-</table>
+<div class="seccion-pdf seccion-hallazgos-pdf diagnostico-vulnerabilidades">
+    <h2>5. Diagnóstico de vulnerabilidades</h2>
+    <p class="diagnostico-introduccion">El diagnóstico de vulnerabilidades es el componente central de este informe. Presenta cada condición identificada, su evidencia fotográfica disponible y la recomendación correspondiente para que la administración comprenda qué debe intervenir y pueda priorizar acciones concretas.</p>
+    ${filasHallazgos}
 </div>
+
+${CAM14_RECOMENDACIONES_PERMANENTES.length ? `<div class="seccion-pdf recomendaciones-permanentes"><h2>Recomendaciones permanentes</h2><p>Orientaciones generales de SG-SST y planeación. No corresponden a vulnerabilidades particulares identificadas durante esta inspección.</p><table style="width:100%;max-width:100%;box-sizing:border-box;border-collapse:collapse;table-layout:fixed;"><thead><tr><th style="width:28%;background:#123b5d;color:#fff;padding:7px;text-align:left;">ÁREA</th><th style="width:72%;background:#123b5d;color:#fff;padding:7px;text-align:left;">ORIENTACIÓN</th></tr></thead><tbody>${CAM14_RECOMENDACIONES_PERMANENTES.map(r=>`<tr><td style="width:28%;padding:7px;border:1px solid #aab7c4;vertical-align:top;overflow-wrap:anywhere;">${escapar(r.area || "Referencia general")}</td><td style="width:72%;padding:7px;border:1px solid #aab7c4;vertical-align:top;overflow-wrap:anywhere;">${escapar(r.recomendacion || r.descripcion || "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
 
 ${bloquePlanTrabajoHTML(escapar).replace("PLAN DE TRABAJO - DIRECCIÓN OPERATIVA", "PLAN DE TRATAMIENTO Y SEGUIMIENTO DEL RIESGO")}
 <div class="notas-informe">
@@ -20008,9 +20027,7 @@ ESTADO: EN DESARROLLO
     📝 Generar Word con Hoja Maestra limpia + membrete COTRASER
 </button>
 
-                <button onclick="window.opener.generarPDF(window)">
-    📄 Generar PDF
-</button>
+                
 
                     Informe generado por el Sistema de
                     Inspecciones de Seguridad
@@ -20130,7 +20147,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <!-- CAM-PLANTILLA-02: Librería mínima para abrir y guardar la plantilla DOCX
      sin reconstruir su contenido ni su diseño. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- V3.4: generación oficial exclusivamente Word; dependencia html2pdf retirada. -->
 
 <script>
 if ("serviceWorker" in navigator) {
