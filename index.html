@@ -4949,12 +4949,24 @@ function camSyncRegistrarInspeccionLocalV1(inspeccionActual, inspeccionAnterior 
             const inspeccionesParaId = JSON.parse(localStorage.getItem("inspecciones") || "[]");
             const inspeccionAnteriorIdentidad = (indiceEdicion !== undefined && indiceEdicion !== "")
                 ? inspeccionesParaId[Number(indiceEdicion)] : null;
-            let idInspeccionInterno = String(inspeccionAnteriorIdentidad?.idInspeccionInterno || generarIdentidadInternaInspeccionTECCHNEX());
+            // CAM-EVOLUTIVO-02A: al convertir una ficha existente en seguimiento,
+            // se crea una visita nueva y se conserva intacta la inspección de origen.
+            const esNuevaInspeccionSeguimiento = Boolean(
+                inspeccionAnteriorIdentidad &&
+                document.getElementById("tipo")?.value === "Inspección de seguimiento" &&
+                inspeccionAnteriorIdentidad.tipo !== "Inspección de seguimiento"
+            );
+            let idInspeccionInterno = String(esNuevaInspeccionSeguimiento
+                ? generarIdentidadInternaInspeccionTECCHNEX()
+                : (inspeccionAnteriorIdentidad?.idInspeccionInterno || generarIdentidadInternaInspeccionTECCHNEX()));
             let idControl;
             let siguienteIdGenerado = null;
             if (indiceEdicion !== undefined && indiceEdicion !== "") {
                 const inspeccionAnterior = inspeccionesParaId[Number(indiceEdicion)];
-                idControl = inspeccionAnterior?.idControl || null;
+                if (esNuevaInspeccionSeguimiento) {
+                    siguienteIdGenerado = generarSiguienteIdInspeccionLocalTECCHNEX(inspeccionesParaId, fechaInspeccion);
+                    idControl = siguienteIdGenerado.id;
+                } else idControl = inspeccionAnterior?.idControl || null;
             } else {
                 siguienteIdGenerado = generarSiguienteIdInspeccionLocalTECCHNEX(inspeccionesParaId, fechaInspeccion);
                 idControl = siguienteIdGenerado.id;
@@ -5273,12 +5285,15 @@ inspeccion.claveInspeccionPuestoFecha = clavePuestoFechaNueva;
 // El UUID anterior solo se usa para localizar los hijos que pertenecían a la ficha editada.
 const clavePuestoFechaAnterior = obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionAnteriorIdentidad);
 const identidadFuncionalCambio = Boolean(
+    !esNuevaInspeccionSeguimiento &&
     inspeccionAnteriorIdentidad && clavePuestoFechaAnterior && clavePuestoFechaNueva &&
     clavePuestoFechaAnterior !== clavePuestoFechaNueva
 );
 const idInspeccionInternoAnterior = String(inspeccionAnteriorIdentidad?.idInspeccionInterno || "").trim();
-if (identidadFuncionalCambio) {
-    idInspeccionInterno = generarIdentidadInternaInspeccionTECCHNEX();
+if (identidadFuncionalCambio || esNuevaInspeccionSeguimiento) {
+    if (identidadFuncionalCambio && !esNuevaInspeccionSeguimiento) {
+        idInspeccionInterno = generarIdentidadInternaInspeccionTECCHNEX();
+    }
     inspeccion.idInspeccionInterno = idInspeccionInterno;
 }
 const inspeccionAnteriorEdicion = (indiceEdicion !== undefined && indiceEdicion !== "")
@@ -5301,7 +5316,7 @@ if (clavePuestoFechaNueva) {
 let indiceReemplazoVigente = null;
 let limpiezaReemplazoVigente = null;
 let inspeccionBaseParaSync = inspeccionAnteriorEdicion || null;
-if (indiceEdicion !== undefined && indiceEdicion !== "") {
+if (indiceEdicion !== undefined && indiceEdicion !== "" && !esNuevaInspeccionSeguimiento) {
 
     const indiceEdicionValidar = Number(indiceEdicion);
     const claveAnteriorEdicion = obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionAnteriorEdicion);
@@ -5328,7 +5343,7 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
 } else {
 
     const identidadNueva = obtenerIdentidadClientePuestoTECCHNEX(inspeccion);
-    const coincidenciasMismaIdentidad = identidadNueva
+    const coincidenciasMismaIdentidad = !esNuevaInspeccionSeguimiento && identidadNueva
         ? inspecciones.map((registro, indice) => ({ registro, indice }))
             .filter(item => obtenerIdentidadClientePuestoTECCHNEX(item.registro) === identidadNueva)
         : [];
@@ -5369,9 +5384,48 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
         localStorage.setItem("indiceInspeccionSeleccionadaInforme", String(vigente.indice));
     } else {
         inspecciones.push(inspeccion);
+        // La conversión a seguimiento ya es una nueva visita, no una edición pendiente.
+        if (esNuevaInspeccionSeguimiento) delete formulario.dataset.editando;
         localStorage.setItem("indiceInspeccionSeleccionadaInforme", String(inspecciones.length - 1));
     }
 }
+
+            // CAM-EVOLUTIVO-02A: preparar copias sin escribir todavía; se confirman
+            // junto con la inspección en el bloque transaccional inferior.
+            const datosCopiaSeguimiento = {};
+            if (esNuevaInspeccionSeguimiento) {
+                const indiceOrigen = Number(indiceEdicion);
+                const origen = inspeccionesParaId[indiceOrigen];
+                const idOrigen = String(origen?.idInspeccionInterno || "").trim();
+                const idDestino = String(inspeccion.idInspeccionInterno || "").trim();
+                // Resolver el destino por identidad, no asumir que siempre es el último índice.
+                // Esto protege las asociaciones si el arreglo cambia durante el guardado.
+                const indiceDestino = inspecciones.findIndex(registro =>
+                    String(registro?.idInspeccionInterno || "").trim() === idDestino
+                );
+                if (!origen || !idOrigen || !idDestino || indiceDestino < 0 || idOrigen === idDestino) {
+                    throw new Error("No se pudo establecer la relación entre la inspección de origen y la nueva inspección de seguimiento. No se copiarán registros.");
+                }
+                for (const clave of ["hallazgos", "checklists", "matrizRiesgos"]) {
+                    const lista = JSON.parse(localStorage.getItem(clave) || "[]");
+                    if (!Array.isArray(lista)) throw new Error(`No se pudo copiar ${clave}: formato inválido.`);
+                    const asociados = lista.filter(registro => idOrigen && String(registro?.idInspeccionInterno || "").trim()
+                        ? String(registro.idInspeccionInterno).trim() === idOrigen
+                        : Number(registro?.inspeccion) === indiceOrigen);
+                    const copias = asociados.map(registro => ({
+                        ...registro,
+                        inspeccion: indiceDestino,
+                        idInspeccionInterno: idDestino,
+                        ...(clave === "hallazgos" ? { idHallazgoSync: generarIdHallazgoSyncTECCHNEX() } : {})
+                    }));
+                    datosCopiaSeguimiento[clave] = JSON.stringify(lista.concat(copias));
+                }
+                const resultados = JSON.parse(localStorage.getItem("resultadosChecklistCategorias") || "{}");
+                if (resultados && typeof resultados === "object" && !Array.isArray(resultados) && resultados[String(indiceOrigen)] !== undefined) {
+                    resultados[String(indiceDestino)] = JSON.parse(JSON.stringify(resultados[String(indiceOrigen)]));
+                    datosCopiaSeguimiento.resultadosChecklistCategorias = JSON.stringify(resultados);
+                }
+            }
 
             const clavesReemplazo = limpiezaReemplazoVigente ? {
                 inspecciones: JSON.stringify(inspecciones),
@@ -5380,6 +5434,7 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
                 matrizRiesgos: JSON.stringify(limpiezaReemplazoVigente.matriz),
                 resultadosChecklistCategorias: JSON.stringify(limpiezaReemplazoVigente.resultadosChecklistCategorias)
             } : { inspecciones: JSON.stringify(inspecciones) };
+            if (esNuevaInspeccionSeguimiento) Object.assign(clavesReemplazo, datosCopiaSeguimiento);
             const valoresPreviosReemplazo = Object.fromEntries(
                 Object.keys(clavesReemplazo).map(clave => [clave, localStorage.getItem(clave)])
             );
@@ -5399,7 +5454,7 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
             // CAM-PROTECCION-CIERRE-02: el registro ya quedó guardado.
             camMarcarFormularioInspeccionLimpio();
             // Registrar el consecutivo solo después de guardar la inspección correctamente.
-            if (siguienteIdGenerado && !(indiceEdicion !== undefined && indiceEdicion !== "")) {
+            if (siguienteIdGenerado && (esNuevaInspeccionSeguimiento || !(indiceEdicion !== undefined && indiceEdicion !== ""))) {
                 registrarConsecutivoInspeccionTECCHNEX(siguienteIdGenerado.anio, siguienteIdGenerado.numero, inspecciones);
             }
 
@@ -5460,22 +5515,22 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
             // después de guardar correctamente, sin alterar la estructura existente de inspecciones.
             registrarEventoTrazabilidad({
                 modulo: "Inspecciones",
-                accion: (indiceEdicion !== undefined && indiceEdicion !== "")
+                accion: (indiceEdicion !== undefined && indiceEdicion !== "" && !esNuevaInspeccionSeguimiento)
                     ? "MODIFICACION"
                     : "CREACION",
-                indiceInspeccion: (indiceEdicion !== undefined && indiceEdicion !== "")
+                indiceInspeccion: (indiceEdicion !== undefined && indiceEdicion !== "" && !esNuevaInspeccionSeguimiento)
                     ? Number(indiceEdicion)
                     : (indiceReemplazoVigente !== null ? indiceReemplazoVigente : inspecciones.length - 1),
                 idControl: inspeccion.idControl,
-                descripcion: (indiceEdicion !== undefined && indiceEdicion !== "")
-                    ? "Inspección modificada"
-                    : "Inspección creada"
+                descripcion: esNuevaInspeccionSeguimiento
+                    ? "Nueva inspección de seguimiento creada a partir de una inspección anterior"
+                    : ((indiceEdicion !== undefined && indiceEdicion !== "") ? "Inspección modificada" : "Inspección creada")
             });
 
             // CAM-SYNC-LOCAL-01: registrar la inspección guardada en cola local independiente.
             // Un fallo de cola no revierte ni bloquea el guardado funcional ya completado.
             try {
-                camSyncRegistrarInspeccionLocalV1(inspeccion, inspeccionBaseParaSync);
+                camSyncRegistrarInspeccionLocalV1(inspeccion, esNuevaInspeccionSeguimiento ? null : inspeccionBaseParaSync);
             } catch (errorColaSync) {
                 console.error("CAM-SYNC-LOCAL-01: la inspección se guardó, pero no se pudo registrar en la cola.", errorColaSync);
                 alert("La inspección se guardó correctamente, pero quedó pendiente registrar su sincronización local. Cree un respaldo y comunique esta incidencia antes de sincronizar.");
@@ -5483,9 +5538,17 @@ if (indiceEdicion !== undefined && indiceEdicion !== "") {
 
             actualizarContadores();
 
-            const indiceGuardadoOM22 = (indiceEdicion !== undefined && indiceEdicion !== "")
-                ? Number(indiceEdicion)
-                : (indiceReemplazoVigente !== null ? indiceReemplazoVigente : inspecciones.length - 1);
+            const indiceGuardadoOM22 = esNuevaInspeccionSeguimiento
+                ? inspecciones.findIndex(registro => String(registro?.idInspeccionInterno || "").trim() === String(inspeccion.idInspeccionInterno || "").trim())
+                : ((indiceEdicion !== undefined && indiceEdicion !== "")
+                    ? Number(indiceEdicion)
+                    : (indiceReemplazoVigente !== null ? indiceReemplazoVigente : inspecciones.length - 1));
+            if (indiceGuardadoOM22 < 0 || !inspecciones[indiceGuardadoOM22]) {
+                throw new Error("La inspección se guardó, pero no fue posible activar la nueva visita de seguimiento.");
+            }
+            // Dejar seleccionada la visita nueva para que Diagnóstico de vulnerabilidades
+            // muestre sus registros copiados y el acceso a Registrar seguimiento.
+            localStorage.setItem("indiceInspeccionSeleccionadaInforme", String(indiceGuardadoOM22));
             indiceInspeccionEditando = indiceGuardadoOM22;
             actualizarPanelModularInspeccionOM22(indiceGuardadoOM22);
 
@@ -6617,8 +6680,10 @@ async function crearRespaldo() {
 
         await tecchnexMediaReady;
 
-        const mediosRespaldo =
-            await exportarMediosParaRespaldo(hallazgosRespaldo);
+        const seguimientosRespaldo = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+        const mediosRespaldo = await exportarMediosParaRespaldo(
+            hallazgosRespaldo.concat(Array.isArray(seguimientosRespaldo) ? seguimientosRespaldo : [])
+        );
 
         const respaldo = {
             sistema: "Sistema de Inspecciones de Seguridad",
@@ -6633,6 +6698,9 @@ async function crearRespaldo() {
                     JSON.parse(localStorage.getItem("checklists")) || [],
 
                 hallazgos: hallazgosRespaldo,
+
+                // CAM-EVOLUTIVO-03: conservar eventos de seguimiento y sus referencias fotográficas.
+                seguimientosVulnerabilidades: Array.isArray(seguimientosRespaldo) ? seguimientosRespaldo : [],
 
                 // Las fotografías se incluyen solo durante la exportación.
                 // No se duplican permanentemente en localStorage.
@@ -7574,10 +7642,17 @@ try {
 // CAM-ALMACENAMIENTO-05A: validar y restaurar todos los medios antes de
 // reemplazar cualquier dato estructurado del respaldo en localStorage.
 await tecchnexMediaReady;
+const hallazgosRespaldoOriginales = Array.isArray(datos.hallazgos) ? datos.hallazgos : [];
+const seguimientosRespaldoOriginales = Array.isArray(datos.seguimientosVulnerabilidades) ? datos.seguimientosVulnerabilidades : [];
 datos.hallazgos = await restaurarMediosDesdeRespaldo(
     datos.mediosFotograficos || [],
-    datos.hallazgos || []
+    hallazgosRespaldoOriginales.concat(seguimientosRespaldoOriginales)
 );
+const registrosConMediosRestaurados = datos.hallazgos;
+datos.hallazgos = registrosConMediosRestaurados.slice(0, hallazgosRespaldoOriginales.length);
+if (Object.prototype.hasOwnProperty.call(datos, "seguimientosVulnerabilidades")) {
+    datos.seguimientosVulnerabilidades = registrosConMediosRestaurados.slice(hallazgosRespaldoOriginales.length);
+}
 
 localStorage.setItem(
     "inspecciones",
@@ -7593,6 +7668,14 @@ localStorage.setItem(
     "hallazgos",
     JSON.stringify(datos.hallazgos || [])
 );
+
+if (Object.prototype.hasOwnProperty.call(datos, "seguimientosVulnerabilidades")) {
+    if (Array.isArray(datos.seguimientosVulnerabilidades)) {
+        localStorage.setItem("seguimientosVulnerabilidades", JSON.stringify(datos.seguimientosVulnerabilidades));
+    } else {
+        throw new Error("El historial de seguimientos del respaldo no tiene un formato válido. Se canceló la restauración.");
+    }
+}
 
 // CAM-ALMACENAMIENTO-03E: no borrar una matriz local válida si el respaldo
 // antiguo no contiene la propiedad o trae el arreglo vacío por una exportación
@@ -12482,6 +12565,7 @@ function renderizarHallazgosRegistrados() {
                                     style="background:#1d70b7;color:white;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;">
                                     ✏️ Editar hallazgo
                                 </button>
+                                ${inspeccionActualHallazgos?.tipo === "Inspección de seguimiento" ? `<button type="button" onclick="abrirFormularioSeguimientoVulnerabilidadTECCHNEX(${indiceReal})" style="background:#087f8c;color:white;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;">📋 Registrar seguimiento</button>` : ""}
                                 <button
                                     type="button"
                                     onclick="eliminarHallazgo(${indiceReal})"
@@ -12495,6 +12579,131 @@ function renderizarHallazgosRegistrados() {
             </div>
         `)
         .join("");
+}
+
+// CAM-EVOLUTIVO-03: cada seguimiento es un evento independiente vinculado por idVulnerabilidad.
+let indiceVulnerabilidadEnSeguimientoTECCHNEX = null;
+let indiceSeguimientoEditandoTECCHNEX = null;
+function abrirFormularioSeguimientoVulnerabilidadTECCHNEX(indice) {
+    const hallazgos = JSON.parse(localStorage.getItem("hallazgos") || "[]");
+    const h = hallazgos[indice];
+    if (!h) { alert("No se encontró la vulnerabilidad seleccionada."); return; }
+    if (!h.idVulnerabilidad) { alert("La vulnerabilidad no tiene identidad permanente. No se puede registrar el seguimiento."); return; }
+    indiceVulnerabilidadEnSeguimientoTECCHNEX = indice;
+    const ref = document.getElementById("seguimientoVulnerabilidadReferencia");
+    if (ref) ref.textContent = `${h.area || "Sin área"} · ${h.elemento || "Sin elemento"} — ${h.descripcion || ""}`;
+    ["seguimientoEstado","seguimientoMedidaRecomendada","seguimientoObservaciones","seguimientoFotos"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    document.getElementById("seguimientoMedidaRecomendada").value = h.recomendacion || "";
+    const lista = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+    const previos = lista.filter(x => x.idVulnerabilidad === h.idVulnerabilidad);
+    const escaparSeguimientoUI = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+    document.getElementById("historialSeguimientoVulnerabilidad").innerHTML = previos.length
+        ? `<strong>Seguimientos anteriores (${previos.length})</strong>` + previos.map(x => {
+            const indiceGlobal = lista.indexOf(x);
+            return `<div style="padding:8px;margin-top:6px;background:white;border:1px solid #dbe3eb;border-radius:6px;">
+                <strong>${escaparSeguimientoUI(x.estado || "Sin estado")}</strong> · ${new Date(x.fecha).toLocaleString("es-CO")}
+                <div>${escaparSeguimientoUI(x.observaciones || "Sin observaciones")}</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:7px;">
+                    <button type="button" class="boton-secundario" onclick="editarSeguimientoVulnerabilidadTECCHNEX(${indiceGlobal})">✏️ Editar</button>
+                    <button type="button" class="boton-secundario" onclick="verFotografiasSeguimientoTECCHNEX(${indiceGlobal})">📷 Ver fotografías (${(Array.isArray(x.fotos)?x.fotos.length:0)})</button>
+                    <button type="button" class="boton-secundario" style="background:#b42318;color:white;border-color:#b42318;" onclick="eliminarSeguimientoVulnerabilidadTECCHNEX(${indiceGlobal})">🗑️ Eliminar</button>
+                </div>
+            </div>`;
+        }).join("")
+        : "<span style='color:#64748b;font-size:12px;'>Sin seguimientos anteriores.</span>";
+    document.getElementById("panelSeguimientoVulnerabilidad").style.display = "block";
+}
+function cerrarFormularioSeguimientoVulnerabilidadTECCHNEX() {
+    document.getElementById("panelSeguimientoVulnerabilidad").style.display = "none";
+    indiceVulnerabilidadEnSeguimientoTECCHNEX = null;
+    indiceSeguimientoEditandoTECCHNEX = null;
+}
+function editarSeguimientoVulnerabilidadTECCHNEX(indice) {
+    const lista = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+    const registro = lista[indice];
+    if (!registro) { alert("No se encontró el seguimiento seleccionado."); return; }
+    indiceSeguimientoEditandoTECCHNEX = indice;
+    document.getElementById("seguimientoEstado").value = registro.estado || "Pendiente";
+    document.getElementById("seguimientoMedidaRecomendada").value = registro.medidaRecomendada || "";
+    document.getElementById("seguimientoObservaciones").value = registro.observaciones || "";
+    document.getElementById("seguimientoFotos").value = "";
+    const ref = document.getElementById("seguimientoVulnerabilidadReferencia");
+    if (ref) ref.textContent = "Editando seguimiento del " + new Date(registro.fecha).toLocaleString("es-CO") + ". Las fotografías existentes se conservarán.";
+    document.getElementById("panelSeguimientoVulnerabilidad").style.display = "block";
+}
+function eliminarSeguimientoVulnerabilidadTECCHNEX(indice) {
+    const lista = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+    const registro = lista[indice];
+    if (!registro) {
+        alert("No se encontró el seguimiento seleccionado.");
+        return;
+    }
+    const confirmar = confirm("¿Desea eliminar este registro de seguimiento? Esta acción no se puede deshacer.");
+    if (!confirmar) return;
+
+    lista.splice(indice, 1);
+    localStorage.setItem("seguimientosVulnerabilidades", JSON.stringify(lista));
+
+    // Actualizar el historial de la vulnerabilidad abierta sin alterar sus diagnósticos ni fotos históricas.
+    if (indiceVulnerabilidadEnSeguimientoTECCHNEX !== null) {
+        abrirFormularioSeguimientoVulnerabilidadTECCHNEX(indiceVulnerabilidadEnSeguimientoTECCHNEX);
+    }
+    alert("El seguimiento fue eliminado.");
+}
+async function verFotografiasSeguimientoTECCHNEX(indice) {
+    await tecchnexMediaReady;
+    const lista = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+    const registro = lista[indice];
+    if (!registro) { alert("No se encontró el seguimiento."); return; }
+    const referencias = Array.isArray(registro.fotos) ? registro.fotos : [];
+    if (!referencias.length) { alert("Este seguimiento no tiene fotografías registradas."); return; }
+    const ventana = window.open("", "TECCHNEX_FOTOS_SEGUIMIENTO", "width=1000,height=800,scrollbars=yes");
+    if (!ventana) { alert("Permita las ventanas emergentes para consultar las fotografías."); return; }
+    const imagenes = [];
+    for (const ref of referencias) {
+        const dataUrl = (typeof ref === "string" && ref.startsWith("data:")) ? ref : await obtenerDataUrlMedia(ref);
+        if (dataUrl) imagenes.push(dataUrl);
+    }
+    ventana.document.open();
+    ventana.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Fotografías del seguimiento</title></head><body style="font-family:Arial,sans-serif;padding:18px;background:#f1f5f9"><h2>Fotografías del seguimiento</h2>${imagenes.length ? imagenes.map(src => `<img src="${src}" style="max-width:46%;max-height:70vh;object-fit:contain;margin:8px;border:1px solid #cbd5e1;background:white;padding:4px">`).join("") : "<p>No fue posible recuperar las fotografías de este seguimiento.</p>"}</body></html>`);
+    ventana.document.close();
+}
+async function guardarSeguimientoVulnerabilidadTECCHNEX() {
+    const hallazgos = JSON.parse(localStorage.getItem("hallazgos") || "[]");
+    const h = hallazgos[indiceVulnerabilidadEnSeguimientoTECCHNEX];
+    if (!h || !h.idVulnerabilidad) { alert("No se encontró la vulnerabilidad vinculada."); return; }
+    const archivos = Array.from(document.getElementById("seguimientoFotos").files || []);
+    const fotos = [];
+    for (const archivo of archivos) {
+        try { fotos.push(await procesarFotoConTimestamp(archivo, localStorage.getItem("indiceInspeccionSeleccionadaInforme"), `seguimiento-${h.idVulnerabilidad}`)); }
+        catch (error) { console.error(error); alert("No se pudo procesar una fotografía. El seguimiento no se guardó."); return; }
+    }
+    const indice = Number(localStorage.getItem("indiceInspeccionSeleccionadaInforme"));
+    const inspecciones = JSON.parse(localStorage.getItem("inspecciones") || "[]");
+    const lista = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+    if (!Array.isArray(lista)) { alert("El historial de seguimiento tiene un formato inválido."); return; }
+    const existente = indiceSeguimientoEditandoTECCHNEX !== null ? lista[indiceSeguimientoEditandoTECCHNEX] : null;
+    const registro = {
+        idSeguimiento: existente?.idSeguimiento || generarIdHallazgoSyncTECCHNEX(),
+        idVulnerabilidad: h.idVulnerabilidad,
+        idHallazgoSync: h.idHallazgoSync || existente?.idHallazgoSync || "",
+        idInspeccionInterno: existente?.idInspeccionInterno || inspecciones[indice]?.idInspeccionInterno || "",
+        inspeccion: existente?.inspeccion ?? indice,
+        fecha: existente?.fecha || new Date().toISOString(),
+        fechaActualizacion: new Date().toISOString(),
+        estado: document.getElementById("seguimientoEstado").value,
+        medidaRecomendada: document.getElementById("seguimientoMedidaRecomendada").value.trim(),
+        observaciones: document.getElementById("seguimientoObservaciones").value.trim(),
+        fotos: (Array.isArray(existente?.fotos) ? existente.fotos : []).concat(fotos)
+    };
+    try {
+        if (indiceSeguimientoEditandoTECCHNEX !== null) lista[indiceSeguimientoEditandoTECCHNEX] = registro;
+        else lista.push(registro);
+        localStorage.setItem("seguimientosVulnerabilidades", JSON.stringify(lista));
+    } catch (error) { console.error(error); alert("No fue posible guardar el seguimiento. El diagnóstico original permanece intacto."); return; }
+    alert(indiceSeguimientoEditandoTECCHNEX !== null ? "Seguimiento actualizado. Las fotografías anteriores se conservaron." : "Seguimiento guardado. El diagnóstico y las fotografías históricas permanecen intactos.");
+    cerrarFormularioSeguimientoVulnerabilidadTECCHNEX();
+    renderizarHallazgosRegistrados();
 }
 
 function eliminarHallazgo(indice) {
@@ -12895,6 +13104,16 @@ function generarIdHallazgoSyncTECCHNEX() {
     throw new Error("Este navegador no permite generar un identificador seguro para el hallazgo.");
 }
 
+// CAM-EVOLUTIVO-01 — Identidad permanente de la vulnerabilidad.
+// Es distinta de idHallazgoSync: este último identifica cada registro de diagnóstico.
+// No se migran ni se relacionan automáticamente registros históricos por similitud textual.
+function generarIdVulnerabilidadTECCHNEX() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+    }
+    throw new Error("Este navegador no permite generar un identificador seguro para la vulnerabilidad.");
+}
+
 // Migración aditiva e idempotente: conserva cada propiedad y solo completa IDs faltantes.
 // Si el almacenamiento no permite guardar, no se altera la lista original.
 function migrarIdsHallazgosSyncTECCHNEX() {
@@ -13000,9 +13219,19 @@ async function guardarHallazgo() {
             : ""
     ).trim();
 
+    // Si el registro ya tiene identidad evolutiva, se conserva al editarlo.
+    // Un registro histórico sin esa identidad recibe una propia solo cuando se edita
+    // explícitamente; no se intenta vincularlo con otros registros por coincidencia de texto.
+    const idVulnerabilidadExistente = String(
+        indiceHallazgoEditando !== null
+            ? hallazgos[indiceHallazgoEditando]?.idVulnerabilidad || ""
+            : ""
+    ).trim();
+
     const hallazgoActualizado = {
 
     idHallazgoSync: idHallazgoSyncExistente || generarIdHallazgoSyncTECCHNEX(),
+    idVulnerabilidad: idVulnerabilidadExistente || generarIdVulnerabilidadTECCHNEX(),
 
     fecha:
         indiceHallazgoEditando !== null &&
@@ -13264,6 +13493,19 @@ try {
             <button onclick="cerrarHallazgos()" class="boton-cancelar">
                 Cancelar
             </button>
+        </div>
+
+        <!-- CAM-EVOLUTIVO-03: seguimiento individual, separado del diagnóstico original. -->
+        <div id="panelSeguimientoVulnerabilidad" style="display:none;margin-top:18px;padding:14px;border:1px solid #8bb8d8;border-radius:9px;background:#f2f8fc;">
+            <h3 style="margin:0 0 10px;color:#123b5d;">📋 Seguimiento de vulnerabilidad</h3>
+            <p id="seguimientoVulnerabilidadReferencia" style="font-size:13px;color:#475569;margin:0 0 10px;"></p>
+            <label for="seguimientoEstado">Estado de la vulnerabilidad</label>
+            <select id="seguimientoEstado"><option>Pendiente</option><option>En proceso</option><option>Implementada, pendiente de verificar</option><option>Parcialmente efectiva</option><option>No efectiva</option><option>Corregida y verificada</option></select>
+            <label for="seguimientoMedidaRecomendada">Medida recomendada</label><textarea id="seguimientoMedidaRecomendada" rows="2"></textarea>
+            <label for="seguimientoObservaciones">Observaciones (describa la intervención realizada, el resultado de la verificación y cualquier novedad)</label><textarea id="seguimientoObservaciones" rows="4" placeholder="Describa las acciones realizadas, su resultado y las observaciones de la verificación."></textarea>
+            <label for="seguimientoFotos">Fotografías nuevas como evidencia</label><input type="file" id="seguimientoFotos" accept="image/*" multiple>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button type="button" onclick="guardarSeguimientoVulnerabilidadTECCHNEX()" style="background:#087f8c;color:#fff;border:0;padding:9px 14px;border-radius:6px;font-weight:700;">💾 Guardar seguimiento</button><button type="button" onclick="cerrarFormularioSeguimientoVulnerabilidadTECCHNEX()" style="background:#64748b;color:#fff;border:0;padding:9px 14px;border-radius:6px;">Cancelar</button></div>
+            <div id="historialSeguimientoVulnerabilidad" style="margin-top:12px;"></div>
         </div>
 
         <!-- CAM-HALLAZGOS-UI-RESTORE-01 — Consulta de registros al final, plegada por defecto. -->
@@ -15808,13 +16050,27 @@ async function generarWordPlantillaMaestra() {
             for(let i=0;i<pares.length;i+=2) filas.push(fila4(pares.slice(i,i+2),opts));
             return `<w:tbl><w:tblPr><w:tblW w:w="${ANCHO_TABLA_MAESTRA}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="B8B8B8"/><w:left w:val="single" w:sz="6" w:color="B8B8B8"/><w:bottom w:val="single" w:sz="6" w:color="B8B8B8"/><w:right w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideH w:val="single" w:sz="6" w:color="B8B8B8"/><w:insideV w:val="single" w:sz="6" w:color="B8B8B8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${anchos.etiquetaA}"/><w:gridCol w:w="${anchos.valorA}"/><w:gridCol w:w="${anchos.etiquetaB}"/><w:gridCol w:w="${anchos.valorB}"/></w:tblGrid>${filas.join('')}</w:tbl>`;
         }
-        // CAM-ISO31000-01-WORD: jerarquía visual del cuerpo del informe.
-        // Solo cambia la presentación del contenido generado; no toca la plantilla maestra.
+        // CAM-WORD-ESTANDAR-VISUAL-01 — identidad visual institucional.
+        // Se aplica solo al XML de contenido generado; la plantilla maestra permanece intacta.
+        // Paleta de referencia: amarillo oro #F2C500, negro, blanco y gris auxiliar.
+        // CAM-WORD-NUMERACION-DINAMICA-01 — numerar únicamente los títulos principales
+        // presentes en cada tipo de informe, según el orden real de generación.
+        let contadorSeccionesWord = 0;
         function titulo(texto,nivel=1){
             if(nivel===1){
-                return `<w:p><w:pPr><w:spacing w:before="180" w:after="110" w:line="270" w:lineRule="auto"/><w:keepNext/><w:shd w:fill="F2C500"/><w:ind w:left="100"/><w:pBdr><w:bottom w:val="single" w:sz="18" w:space="1" w:color="F2C500"/></w:pBdr></w:pPr>${runWord(texto,{font:'Century Gothic',size:'24',bold:true,color:'333333'})}</w:p>`;
+                const textoOriginal=String(texto ?? "");
+                if(/^\s*\d+\.\s*/.test(textoOriginal)) {
+                    contadorSeccionesWord += 1;
+                    texto = textoOriginal.replace(/^\s*\d+\.\s*/, `${contadorSeccionesWord}. `);
+                }
+                // CAM-WORD-V8-RIVERAS-01: barra negra con texto blanco y subrayado amarillo oro,
+                // replicando la jerarquía visual aprobada del informe Riveras del Tambo.
+                return `<w:p><w:pPr><w:spacing w:before="200" w:after="120" w:line="270" w:lineRule="auto"/><w:keepNext/><w:shd w:fill="000000"/><w:ind w:left="100"/><w:pBdr><w:bottom w:val="single" w:sz="18" w:space="1" w:color="F2C500"/></w:pBdr></w:pPr>${runWord(texto,{font:'Century Gothic',size:'24',bold:true,color:'FFFFFF'})}</w:p>`;
             }
-            return parrafoWord(texto,{font:'Century Gothic',size:'21',bold:true,color:'000000',before:130,after:80,line:250,keepNext:true});
+            // Los subtítulos conservan fondo blanco y reciben línea inferior amarillo oro,
+            // como los encabezados 8.1, 8.2 y 8.3 del documento de referencia.
+            const subtitulo=parrafoWord(texto,{font:'Century Gothic',size:'21',bold:true,color:'000000',before:140,after:85,line:250,keepNext:true});
+            return subtitulo.replace('</w:pPr>', '<w:pBdr><w:bottom w:val="single" w:sz="10" w:space="1" w:color="F2C500"/></w:pBdr></w:pPr>');
         }
         function tablaCabeceras(headers,widths,vAlign) {
             return `<w:tr><w:trPr><w:tblHeader/></w:trPr>${headers.map((h,i)=>celdaWord(h,{width:widths[i]||2200,shading:'000000',bold:true,color:'FFFFFF',align:'center',size:'16',vAlign:vAlign||undefined})).join('')}</w:tr>`;
@@ -16747,7 +17003,8 @@ async function generarWordPlantillaMaestra() {
                     ? tablaFotosFichaDiagnosticoWord(imagenes)
                     : parrafoWord("No se adjuntó evidencia fotográfica para este registro.",{font:"Century Gothic",size:"15",color:"666666",align:"center",line:220});
 
-                const tituloFicha=`${esDiagnosticoInicial ? "7" : "10"}.${i+1} | ${elemento}`;
+                const numeroCapituloDiagnosticoWord = contadorSeccionesWord + 1;
+                const tituloFicha=`${numeroCapituloDiagnosticoWord}.${i+1} | ${elemento}`;
                 const filas=[
                     filaFichaDiagnosticoWord("ÁREA / CATEGORÍA",area),
                     filaFichaDiagnosticoWord("ELEMENTO INSPECCIONADO",elemento),
@@ -16768,7 +17025,99 @@ async function generarWordPlantillaMaestra() {
             cuerpo += titulo(esDiagnosticoInicial ? "7. Diagnóstico de vulnerabilidades" : "10. Diagnóstico de vulnerabilidades",1) + bloquesFichaWord;
         }
 
-        // CAM-VULN-INFORME-03 — Las recomendaciones permanentes no se imprimen como diagnósticos de inspección.
+
+        // CAM-EVOLUTIVO-WORD-01 — Incorporar los seguimientos de la inspección actual
+        // al documento Word generado. La plantilla maestra solo recibe este contenido.
+        // CAM-EVOLUTIVO-WORD-02 — Resolver el índice dentro del ámbito del generador Word.
+        // No depender de la variable indiceSeleccionado de otra función.
+        const inspeccionesWord = JSON.parse(localStorage.getItem("inspecciones") || "[]");
+        const indiceGuardadoWord = Number(localStorage.getItem("indiceInspeccionSeleccionadaInforme"));
+        const indiceSeleccionadoWord = Number.isInteger(indiceGuardadoWord) &&
+            indiceGuardadoWord >= 0 && indiceGuardadoWord < inspeccionesWord.length
+                ? indiceGuardadoWord
+                : inspeccionesWord.findIndex(item =>
+                    String(item?.idInspeccionInterno || "") === String(inspeccion.idInspeccionInterno || "")
+                );
+        const seguimientosWordTodos = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
+        const idInspeccionWord = String(inspeccion.idInspeccionInterno || "");
+        const seguimientosWord = (Array.isArray(seguimientosWordTodos) ? seguimientosWordTodos : [])
+            .filter(registro => {
+                const coincideId = idInspeccionWord &&
+                    String(registro.idInspeccionInterno || "") === idInspeccionWord;
+                const coincideIndice = indiceSeleccionadoWord >= 0 && Number(registro.inspeccion) === Number(indiceSeleccionadoWord);
+                return coincideId || (!registro.idInspeccionInterno && coincideIndice);
+            })
+            .sort((a,b) => new Date(a.fecha || 0) - new Date(b.fecha || 0));
+
+        if (seguimientosWord.length) {
+            const numeroSeccionSeguimientoWord = contadorSeccionesWord + 1;
+            const escaparTextoSeguimientoWord = valor => String(valor ?? "")
+                .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+                .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+            // CAM-EVOLUTIVO-WORD-03 — Bordes propios del bloque de seguimiento.
+            // La constante bordesFicha pertenece al bloque de diagnóstico; no debe reutilizarse fuera de su ámbito.
+            const bordesSeguimientoWord='<w:tblBorders><w:top w:val="single" w:sz="6" w:color="AAB7C4"/><w:left w:val="single" w:sz="6" w:color="AAB7C4"/><w:bottom w:val="single" w:sz="6" w:color="AAB7C4"/><w:right w:val="single" w:sz="6" w:color="AAB7C4"/><w:insideH w:val="single" w:sz="5" w:color="D5DDE5"/><w:insideV w:val="single" w:sz="5" w:color="D5DDE5"/></w:tblBorders>';
+            const fichasSeguimientoWord = [];
+            for (let i = 0; i < seguimientosWord.length; i++) {
+                const registro = seguimientosWord[i];
+                const hallazgoVinculado = hallazgosVariables.find(h =>
+                    String(h.idVulnerabilidad || "") === String(registro.idVulnerabilidad || "")
+                ) || {};
+                const nombreVulnerabilidad = String(
+                    hallazgoVinculado.elemento || hallazgoVinculado.hallazgo ||
+                    hallazgoVinculado.descripcion || "Vulnerabilidad vinculada"
+                ).trim();
+                const fechaSeguimiento = registro.fecha
+                    ? new Intl.DateTimeFormat("es-CO", {dateStyle:"medium",timeStyle:"short"}).format(new Date(registro.fecha))
+                    : "Fecha no registrada";
+
+                const filasSeguimiento = [
+                    ["VULNERABILIDAD", nombreVulnerabilidad],
+                    ["FECHA DEL SEGUIMIENTO", fechaSeguimiento],
+                    ["ESTADO", registro.estado || "Sin estado"],
+                    ["MEDIDA RECOMENDADA", registro.medidaRecomendada || "No registrada"],
+                    ["OBSERVACIONES", registro.observaciones || "No se registraron observaciones."]
+                ].map(([etiqueta, valor]) =>
+                    `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWord(etiqueta,{width:2200,size:"15",bold:true,color:"123B5D",shading:"EAF0F5"})}${celdaWord(escaparTextoSeguimientoWord(valor),{width:8574,size:"16"})}</w:tr>`
+                ).join("");
+
+                const fotosSeguimiento = [];
+                const referenciasFotosSeguimiento = Array.isArray(registro.fotos) ? registro.fotos : [];
+                for (let j = 0; j < referenciasFotosSeguimiento.length; j++) {
+                    const referencia = referenciasFotosSeguimiento[j];
+                    const dataUrl = (typeof referencia === "string" && referencia.startsWith("data:"))
+                        ? referencia : await obtenerDataUrlMedia(referencia);
+                    if (!dataUrl) continue;
+                    const imagen = await agregarImagenWord(
+                        dataUrl,
+                        `seguimiento_${i+1}_${j+1}`,
+                        `Evidencia del seguimiento de ${nombreVulnerabilidad}`,
+                        referenciasFotosSeguimiento.length === 1 ? 7.0 : 5.0,
+                        referenciasFotosSeguimiento.length === 1 ? 4.7 : 3.4
+                    );
+                    if (imagen) fotosSeguimiento.push(imagen);
+                }
+
+                const bloqueFotos = fotosSeguimiento.length
+                    ? (() => {
+                        const ancho = 10774, mitad = Math.floor(ancho / 2), filas = [];
+                        for (let k = 0; k < fotosSeguimiento.length; k += 2) {
+                            filas.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWordContenido(fotosSeguimiento[k],{width:mitad,vAlign:"center"})}${celdaWordContenido(fotosSeguimiento[k+1] || "",{width:ancho-mitad,vAlign:"center"})}</w:tr>`);
+                        }
+                        return `<w:tbl><w:tblPr><w:tblW w:w="${ancho}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${mitad}"/><w:gridCol w:w="${ancho-mitad}"/></w:tblGrid>${filas.join("")}</w:tbl><w:p/>`;
+                    })()
+                    : parrafoWord("No se adjuntaron fotografías nuevas para este seguimiento.",{font:"Century Gothic",size:"15",color:"666666",align:"center"});
+                const anchoSeguimiento = 10774;
+                fichasSeguimientoWord.push(
+                    `<w:p><w:pPr><w:keepNext/><w:spacing w:before="180" w:after="70"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="123B5D"/><w:sz w:val="19"/></w:rPr><w:t>${numeroSeccionSeguimientoWord}.${i+1} | ${escaparTextoSeguimientoWord(nombreVulnerabilidad)}</w:t></w:r></w:p>` +
+                    `<w:tbl><w:tblPr><w:tblW w:w="${anchoSeguimiento}" w:type="dxa"/><w:tblInd w:w="${SANGRIA_TABLA_MAESTRA}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${bordesSeguimientoWord}</w:tblPr><w:tblGrid><w:gridCol w:w="2200"/><w:gridCol w:w="8574"/></w:tblGrid>${filasSeguimiento}<w:tr><w:trPr><w:cantSplit/></w:trPr>${celdaWordContenido(bloqueFotos,{width:anchoSeguimiento,colspan:2,vAlign:"center"})}</w:tr></w:tbl>`
+                );
+            }
+            cuerpo += titulo(`${numeroSeccionSeguimientoWord}. Seguimiento de vulnerabilidades`,1) + fichasSeguimientoWord.join("");
+        }
+
+
         // Se conserva CAM14_RECOMENDACIONES_PERMANENTES en el código para no perder referencias históricas.
 
         // Guardar las relaciones y tipos de contenido de imágenes dentro del mismo
@@ -16802,6 +17151,10 @@ async function generarWordPlantillaMaestra() {
         if (!esDiagnosticoInicial) {
             cuerpo += tablaPlanTrabajoWord;
         }
+        // CAM-WORD-RECOMENDACION-GESTION-01 — contenido de referencia del apartado 8.3 de Riveras del Tambo.
+        // Se incorpora como recomendación complementaria sin imponer el número 8.3 a otros tipos de informe.
+        cuerpo += titulo("Recomendación de gestión",2)
+            + parrafoWord("Se recomienda que la administración convierta las medidas de tratamiento registradas en un plan de seguimiento, confirme responsables y fechas previstas, documente el estado de ejecución y conserve soportes verificables. Una medida solo deberá reportarse como implementada después de revisar sus evidencias; su eficacia deberá evaluarse antes de actualizar la valoración del riesgo. No se calcula riesgo residual ni se declaran medidas cumplidas cuando no existe verificación registrada.", {font:"Century Gothic",size:"16",after:90,line:230});
         cuerpo += parrafoWord("La información antes descrita no implica que todos los riesgos hayan sido identificados o que no existan otros riesgos.", {font:"Century Gothic",size:"16",after:60,line:230});
         cuerpo += parrafoWord("Las imágenes de referencia son tomadas de GOOGLE MAPS / GOOGLE EARTH / BUSCADOR EN LA RED o fotografías con drones, cámaras o equipos móviles. No representan el estado real del predio.", {font:"Century Gothic",size:"16",after:60,line:230});
         cuerpo += parrafoWord("Todas las recomendaciones aquí enunciadas deben ser implementadas por personal especializado, y el acatamiento de cualquiera de ellas no implica responsabilidad alguna por parte de COTRASER C.T.A. o sus funcionarios.", {font:"Century Gothic",size:"16",after:60,line:230});
@@ -16811,7 +17164,7 @@ async function generarWordPlantillaMaestra() {
         // Analista de riesgos + nombre; Director Operativo + nombre.
         // Se elimina la etiqueta anterior "Responsable del cliente".
         // El cambio afecta únicamente a la tabla de responsables del contenido generado.
-        cuerpo+=titulo(esDiagnosticoInicial ? "8. Responsables" : "11. Responsables",1)+tabla4([
+        cuerpo+=titulo("Responsables",1)+tabla4([
             ["Analista de riesgos",inspeccion.inspector||""],
             ["Director Operativo",inspeccion.director||""]
         ]);
