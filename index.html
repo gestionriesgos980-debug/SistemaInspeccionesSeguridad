@@ -1916,6 +1916,135 @@ header.hero-tecchnex .banner-tecchnex {
 }
 </style>
 
+
+<style id="CAM-VISUAL-10B-BANNER-CORREGIDO">
+/* Banner TECCHNEX: recurso versionado, centrado y limitado para no dominar la pantalla. */
+header.hero-tecchnex {
+  width:100% !important; height:auto !important; min-height:0 !important;
+  margin:0 auto !important; padding:6px 10px !important;
+  display:flex !important; justify-content:center !important; align-items:center !important;
+  overflow:hidden !important; line-height:0 !important; box-sizing:border-box !important;
+  background:#07365d !important;
+}
+header.hero-tecchnex .banner-tecchnex {
+  display:block !important; width:auto !important; height:auto !important;
+  max-width:100% !important; max-height:clamp(96px, 10vw, 160px) !important;
+  object-fit:contain !important; object-position:center center !important;
+  margin:0 auto !important; border:0 !important; flex:0 1 auto !important;
+}
+@media (max-width:600px) {
+  header.hero-tecchnex { padding:4px 6px !important; }
+  header.hero-tecchnex .banner-tecchnex { max-height:104px !important; max-width:100% !important; }
+}
+</style>
+\n
+<style id="CAM-VISUAL-10E-BASE-REAL">
+/* LAB VISUAL 10E: reglas insertadas en el HEAD real del documento.
+   Ajuste visual exclusivo del encabezado; sin cambios de lógica. */
+header.hero-tecchnex {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 auto 6px !important;
+  padding: 10px 16px 12px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  line-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 0 20px 20px !important;
+  background: linear-gradient(180deg,#eef4f9 0%,#e8f0f6 58%,#e3edf4 100%) !important;
+  box-shadow: 0 5px 14px rgba(18,59,93,.10),
+              inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+header.hero-tecchnex .banner-tecchnex {
+  display: block !important;
+  width: min(86vw,1050px) !important;
+  max-width: 1050px !important;
+  height: auto !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  margin: 0 auto !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  flex: 0 1 auto !important;
+  box-shadow: 0 3px 10px rgba(7,36,65,.13) !important;
+}
+@media(max-width:680px){
+  header.hero-tecchnex{
+    padding:7px 8px 9px !important;
+    margin-bottom:5px !important;
+    border-radius:0 0 15px 15px !important;
+  }
+  header.hero-tecchnex .banner-tecchnex{
+    width:96vw !important;
+    max-width:96vw !important;
+    border-radius:6px !important;
+  }
+}
+</style>
+
+
+<style id="CAM-VISUAL-11-FONDO-TECNOLOGICO">
+/* LAB VISUAL 11 — Fondo institucional integrado.
+   Solo CSS: no modifica estructura, funciones, eventos ni datos. */
+html {
+  min-height: 100%;
+  background: #eaf1f7 !important;
+}
+body {
+  min-height: 100vh !important;
+  background-color: #eaf1f7 !important;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(31,166,220,.10) 0, rgba(31,166,220,0) 23%),
+    radial-gradient(circle at 88% 12%, rgba(31,202,220,.09) 0, rgba(31,202,220,0) 22%),
+    radial-gradient(circle at 78% 78%, rgba(37,116,178,.07) 0, rgba(37,116,178,0) 25%),
+    repeating-linear-gradient(0deg, rgba(28,105,151,.025) 0, rgba(28,105,151,.025) 1px, transparent 1px, transparent 34px),
+    repeating-linear-gradient(90deg, rgba(28,105,151,.022) 0, rgba(28,105,151,.022) 1px, transparent 1px, transparent 34px),
+    linear-gradient(135deg, #f3f7fb 0%, #e8f0f7 48%, #edf4f8 100%) !important;
+  background-attachment: fixed !important;
+}
+header.hero-tecchnex {
+  background: linear-gradient(180deg,
+    rgba(239,246,251,.94) 0%,
+    rgba(231,241,248,.88) 100%) !important;
+  border-bottom: 1px solid rgba(80,145,183,.16) !important;
+  box-shadow: 0 7px 18px rgba(18,59,93,.075),
+              inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+header.hero-tecchnex .banner-tecchnex {
+  box-shadow: 0 4px 13px rgba(7,36,65,.16) !important;
+}
+.barra-superior {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,.60),
+    rgba(235,245,251,.58),
+    rgba(255,255,255,.60)) !important;
+  border: 1px solid rgba(126,169,197,.18) !important;
+  border-radius: 13px !important;
+  padding: 9px 14px !important;
+  box-shadow: 0 3px 10px rgba(18,59,93,.045) !important;
+}
+.panel {
+  background: rgba(255,255,255,.91) !important;
+  border-color: rgba(151,183,205,.42) !important;
+  box-shadow: 0 5px 17px rgba(18,59,93,.075) !important;
+  backdrop-filter: blur(3px);
+}
+@media (max-width:680px) {
+  .barra-superior {
+    padding: 7px 10px !important;
+    border-radius: 10px !important;
+  }
+  .panel {
+    backdrop-filter: none;
+  }
+}
+</style>
+
 </head>
 
 <body>
@@ -1961,7 +2090,7 @@ header.hero-tecchnex .banner-tecchnex {
 
 <header class="hero-tecchnex" aria-label="Sistema de Inspecciones de Seguridad TECCHNEX">
     <img class="banner-tecchnex"
-         src="tecchnex-banner-compacto.jpg"
+         src="tecchnex-banner-visual10.jpg"
          alt="TECCHNEX — Sistema de Inspecciones de Seguridad: gestión de riesgos, hallazgos y generación de informes">
 </header>
 
@@ -10449,8 +10578,6 @@ function generarInformeDesdeModulo() {
             try {
                 ventana.document.open();
                 ventana.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Error al generar informe</title></head><body style="font-family:Arial;padding:24px;color:#7f1d1d"><h2>No fue posible generar el informe</h2><p>El laboratorio detectó este error:</p><pre style="white-space:pre-wrap;background:#fef2f2;padding:12px;border:1px solid #fecaca">${mensaje}</pre><p>La versión estable no se ha modificado.</p>
-
-
 
 </body></html>`);
                 ventana.document.close();
