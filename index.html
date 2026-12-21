@@ -1555,6 +1555,183 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
 }
 </style>
 
+<style>
+
+/* TECCHNEX VISUAL 02
+   Compactación del panel principal y adaptación por ancho de pantalla.
+   Solo presentación: no modifica HTML, IDs, eventos, JavaScript,
+   almacenamiento, sincronización ni conexión con Supabase.
+*/
+header.hero-tecchnex {
+    height: clamp(88px, 7.2vw, 124px) !important;
+    min-height: 88px;
+}
+header.hero-tecchnex .banner-tecchnex {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: center;
+}
+.contenedor {
+    width: min(100% - 28px, 1540px);
+    max-width: 1540px;
+    margin: 16px auto 20px;
+    padding: 0;
+}
+.barra-superior {
+    margin-bottom: 14px;
+    gap: 12px;
+}
+.barra-superior h2 {
+    margin: 0;
+    font-size: clamp(18px, 1.45vw, 21px);
+}
+.barra-superior .boton-principal {
+    padding: 10px 17px;
+    min-height: 42px;
+}
+.panel {
+    padding: clamp(12px, 1.2vw, 18px);
+}
+.panel > h2 {
+    margin: 0 0 14px;
+    font-size: clamp(17px, 1.3vw, 20px);
+}
+.modulos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-items: stretch;
+    gap: 12px;
+}
+.modulos > .modulo {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 13px 15px;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+.modulos > .modulo h3 {
+    margin: 0 0 6px;
+    font-size: clamp(14px, 1.05vw, 17px);
+    line-height: 1.3;
+}
+.modulos > .modulo p {
+    margin: 0;
+    font-size: clamp(12px, .88vw, 14px);
+    line-height: 1.4;
+}
+.modulos > .modulo button,
+.modulos > .modulo a {
+    max-width: 100%;
+}
+@media (max-width: 1100px) {
+    .modulos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+    }
+    header.hero-tecchnex {
+        height: clamp(86px, 10vw, 108px) !important;
+    }
+}
+@media (max-width: 680px) {
+    header.hero-tecchnex {
+        height: 86px !important;
+        min-height: 86px;
+    }
+    .contenedor {
+        width: calc(100% - 20px);
+        margin: 12px auto 16px;
+    }
+    .barra-superior {
+        align-items: center;
+        margin-bottom: 11px;
+    }
+    .barra-superior h2 {
+        font-size: 18px;
+    }
+    .barra-superior .boton-principal {
+        min-height: 44px;
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+    .panel {
+        padding: 11px;
+    }
+    .panel > h2 {
+        margin-bottom: 11px;
+        font-size: 17px;
+    }
+    .modulos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+    .modulos > .modulo {
+        padding: 13px;
+        height: auto;
+    }
+    .modulos > .modulo h3 {
+        font-size: 15px;
+    }
+    .modulos > .modulo p {
+        font-size: 13px;
+    }
+}
+@media (max-width: 380px) {
+    .barra-superior {
+        align-items: stretch;
+    }
+    .barra-superior .boton-principal {
+        width: 100%;
+    }
+    .modulos > .modulo {
+        padding: 12px;
+    }
+}
+
+</style>
+<style id="tecchnex-visual-03-sync-flow">
+
+/* TECCHNEX VISUAL 03
+   Evita que el panel de sincronización se superponga a tarjetas o controles.
+   Solo presentación: conserva su contenido, botón y comportamiento.
+*/
+#camSyncPanelV1 {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    box-sizing: border-box !important;
+    width: min(360px, calc(100% - 24px)) !important;
+    max-width: calc(100% - 24px) !important;
+    max-height: none !important;
+    margin: 14px 12px 20px auto !important;
+    z-index: auto !important;
+}
+#camSyncPanelV1 #camSyncDetailsV1 {
+    max-height: none !important;
+    overflow: visible !important;
+}
+@media (max-width: 700px) {
+    #camSyncPanelV1 {
+        position: static !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: calc(100% - 20px) !important;
+        max-width: none !important;
+        max-height: none !important;
+        margin: 12px auto 16px !important;
+        padding: 10px 11px !important;
+    }
+    #camSyncPanelV1 #camSyncDetailsV1 {
+        max-height: none !important;
+        overflow: visible !important;
+    }
+}
+
+</style>
 </head>
 
 <body>
@@ -18135,7 +18312,86 @@ h3{color:#000!important;border-bottom:1px solid #F2C500!important}
 
 </style>
 
-        </head>
+        
+<style id="tecchnex-panel-responsive-visual-01">
+/* TECCHNEX VISUAL 01
+   Ajuste exclusivamente visual del encabezado y panel principal.
+   No modifica estructura HTML, identificadores, eventos, lógica ni almacenamiento.
+*/
+header.hero-tecchnex {
+    height: clamp(108px, 8.5vw, 148px);
+}
+.contenedor {
+    margin-top: 22px;
+    margin-bottom: 22px;
+    padding-left: clamp(12px, 2vw, 24px);
+    padding-right: clamp(12px, 2vw, 24px);
+}
+.barra-superior {
+    margin-bottom: 18px;
+}
+.modulos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+.modulos > .modulo {
+    min-width: 0;
+    min-height: 108px;
+    padding: 18px;
+    overflow-wrap: anywhere;
+}
+.modulos > .modulo h3 {
+    line-height: 1.3;
+}
+.modulos > .modulo p {
+    line-height: 1.5;
+}
+@media (max-width: 900px) {
+    .modulos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    header.hero-tecchnex {
+        height: clamp(104px, 13vw, 132px);
+    }
+}
+@media (max-width: 560px) {
+    .modulos {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+    .modulos > .modulo {
+        min-height: 0;
+        padding: 16px;
+    }
+    header.hero-tecchnex {
+        height: 104px;
+    }
+    .contenedor {
+        margin-top: 16px;
+        margin-bottom: 16px;
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    .barra-superior {
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+    .barra-superior .boton-principal {
+        min-height: 44px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .modulos > .modulo {
+        transition: none !important;
+    }
+    .modulos > .modulo:hover {
+        transform: none !important;
+    }
+}
+</style>
+
+</head>
 
         <body>
 
