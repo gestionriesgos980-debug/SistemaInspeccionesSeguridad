@@ -1883,6 +1883,39 @@ header.hero-tecchnex .banner-tecchnex {
 }
 </style>
 
+
+<style id="CAM-ICONOS-3D-REALISTAS-09">
+/* Iconografía 3D de gran formato. Solo presentación; sin cambios funcionales. */
+.modulos > .modulo .cam-card-icon-wrap {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:104px; height:94px; margin:0 0 8px;
+  border-radius:18px;
+  background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.04));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 7px 16px rgba(0,0,0,.16);
+  vertical-align:middle; overflow:visible;
+}
+.modulos > .modulo .cam-card-icon-3d {
+  display:block; width:100px; height:100px; object-fit:contain;
+  filter:drop-shadow(0 5px 5px rgba(0,0,0,.27));
+  transform:translateY(-2px);
+}
+.modulos > .modulo h3 { display:flex; flex-direction:column; align-items:flex-start; }
+.modulos > .modulo:last-child h3 { flex-direction:row; align-items:center; gap:12px; }
+.modulos > .modulo:last-child .cam-card-icon-wrap { margin:0; flex:0 0 82px; width:82px; height:76px; }
+.modulos > .modulo:last-child .cam-card-icon-3d { width:86px; height:86px; }
+@media(max-width:1050px) {
+ .modulos > .modulo .cam-card-icon-wrap { width:90px; height:82px; }
+ .modulos > .modulo .cam-card-icon-3d { width:88px; height:88px; }
+}
+@media(max-width:640px) {
+ .modulos > .modulo .cam-card-icon-wrap { width:78px; height:72px; margin-bottom:7px; }
+ .modulos > .modulo .cam-card-icon-3d { width:78px; height:78px; }
+ .modulos > .modulo:last-child .cam-card-icon-wrap { flex-basis:68px; width:68px; height:64px; }
+ .modulos > .modulo:last-child .cam-card-icon-3d { width:72px; height:72px; }
+}
+</style>
+
 </head>
 
 <body>
@@ -1972,7 +2005,7 @@ header.hero-tecchnex .banner-tecchnex {
         <div class="modulos">
 
             <div class="modulo" onclick="abrirNuevaInspeccion()">
-                <h3>📋 Nueva inspección</h3>
+                <h3><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-inspection.png" alt="" aria-hidden="true"></span> Nueva inspección</h3>
                 <p>
                     Registrar y administrar la información general
                     de una inspección de seguridad.
@@ -1980,7 +2013,7 @@ header.hero-tecchnex .banner-tecchnex {
             </div>
 
             <div class="modulo" onclick="abrirDirectorioClientesOM16()">
-                <h3>👥 Clientes</h3>
+                <h3><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-clients.png" alt="" aria-hidden="true"></span> Clientes</h3>
                 <p>
                     Administrar clientes y consultar sus inspecciones,
                     informes y herramientas asociadas.
@@ -1988,7 +2021,7 @@ header.hero-tecchnex .banner-tecchnex {
             </div>
 
             <div class="modulo" onclick="abrirBibliotecaRecomendacionesOM22()">
-                <h3>📚 Biblioteca</h3>
+                <h3><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-library.png" alt="" aria-hidden="true"></span> Biblioteca</h3>
                 <p>
                     Consultar la biblioteca de recomendaciones
                     disponible para los hallazgos.
@@ -1996,7 +2029,7 @@ header.hero-tecchnex .banner-tecchnex {
             </div>
 
             <div class="modulo" onclick="generarInformeDesdeModulo()">
-                <h3>📄 Generar informe</h3>
+                <h3><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-report.png" alt="" aria-hidden="true"></span> Generar informe</h3>
                 <p>
                     Generar el informe de la inspección actualmente
                     seleccionada.
@@ -2011,7 +2044,7 @@ header.hero-tecchnex .banner-tecchnex {
             </div>
 
             <div class="modulo" onclick="abrirDashboard()">
-                <h3>📊 Dashboard</h3>
+                <h3><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-dashboard.png" alt="" aria-hidden="true"></span> Dashboard</h3>
                 <p>
                     Consultar indicadores y estadísticas
                     de las inspecciones realizadas.
@@ -2021,13 +2054,13 @@ header.hero-tecchnex .banner-tecchnex {
             <!-- CAM-SEGUIMIENTO-01 — Comparación de las dos últimas inspecciones del cliente.
                  Solo lectura: no modifica el almacenamiento ni la generación de informes. -->
             <div class="modulo" onclick="abrirComparativoInspeccionesCAM01()" style="background:#edf7ff;border:2px solid #1769aa;border-top:7px solid #1769aa;">
-                <h3 style="color:#123b5d;">📈 Seguimiento comparativo</h3>
+                <h3 style="color:#123b5d;"><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-comparison.png" alt="" aria-hidden="true"></span> Seguimiento comparativo</h3>
                 <p>Comparar las dos inspecciones más recientes de un cliente e identificar posibles riesgos y hallazgos recurrentes.</p>
             </div>
             <!-- CAM-AGENDA-ANALISIS-02: se elimina la tarjeta duplicada; las alertas abren la agenda. -->
             <!-- CAM-AGENDA-ALERTAS-01: resumen automático de visitas pendientes en el tablero principal. -->
             <div id="camAgendaAlertasCard" class="modulo" style="background:#fffaf0;border:2px solid #f59e0b;border-top:7px solid #d97706;">
-                <h3 style="color:#92400e;">🗓️ Visitas de análisis de riesgos</h3>
+                <h3 style="color:#92400e;"><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-calendar.png" alt="" aria-hidden="true"></span> Visitas de análisis de riesgos</h3>
                 <p id="camAgendaAlertasResumen" aria-live="polite">Consultando visitas programadas…</p>
                 <div id="camAgendaAlertasDetalle" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:12px;font-weight:bold;"></div>
                 <button type="button" onclick="CAMAgenda.abrir()" style="display:inline-block;margin-top:8px;background:#b45309;color:#fff;border:0;padding:9px 13px;border-radius:6px;font-weight:bold;font-size:13px;cursor:pointer;">📅 Revisar visitas</button>
@@ -2035,7 +2068,7 @@ header.hero-tecchnex .banner-tecchnex {
 
             <!-- CAM-MI-GESTION-01: centro de trabajo, prioridades e informe por periodo. -->
             <div class="modulo" onclick="CAMMiGestion.abrir()" style="background:#eff6ff;border:2px solid #2563eb;border-top:7px solid #123b5d;">
-                <h3 style="color:#123b5d;">🧭 Mi Gestión</h3>
+                <h3 style="color:#123b5d;"><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-management.png" alt="" aria-hidden="true"></span> Mi Gestión</h3>
                 <p>Organizar actividades, identificar prioridades y generar el informe de gestión del analista de riesgos.</p>
                 <div id="camMiGestionResumenMenu" style="margin-top:8px;font-size:12px;font-weight:bold;color:#1e40af;">Preparando resumen de gestión…</div>
             </div>
@@ -2050,7 +2083,7 @@ header.hero-tecchnex .banner-tecchnex {
                  ====================================================== -->
             <div class="modulo" style="grid-column:1 / -1;cursor:default;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-                    <h3 style="margin:0;">🗂️ Archivos</h3>
+                    <h3 style="margin:0;"><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-files.png" alt="" aria-hidden="true"></span> Archivos</h3>
                 </div>
                 <p style="margin:0 0 14px;">
                     Administrar respaldos y cargar las bibliotecas reutilizables del sistema.
@@ -2989,7 +3022,7 @@ header.hero-tecchnex .banner-tecchnex {
 
         <div class="panel dashboard-chart-panel">
 
-            <h3>📈 Inspecciones por mes</h3>
+            <h3><span class="cam-card-icon-wrap"><svg class="cam-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 16l5-5 3 2 6-7M15 6h4v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Inspecciones por mes</h3>
 
             <div style="width:100%; max-width:900px; margin:0 auto;">
                 <canvas id="graficaInspeccionesMensual"></canvas>
