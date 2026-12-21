@@ -606,12 +606,6 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
     padding: 12px;
     background: #fff;
 }
-/* CAM-CARACTERISTICAS-02 — Se retira del formulario la tarjeta residencial redundante.
-   Los campos e IDs permanecen en el DOM, ocultos, para compatibilidad con
-   inspecciones históricas, precarga, guardado y generación de informes.
-   La captura actual se realiza en el campo unificado de descripción. */
-#caracteristicasResidencial { display: none !important; }
-
 </style>
 
 <style id="cam-dashboard-visual-02">
@@ -2029,189 +2023,7 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
 
 
 
-<!-- =====================================================
-     CAM-DIAGNOSTICO-CARACTERISTICAS-02
-     CARACTERÍSTICAS DE LA INSTALACIÓN RESIDENCIAL
-     Visible al abrir el formulario y mientras el sector sea Residencial
-     o esté pendiente de selección. Disponible para inspección preventiva
-     y Diagnóstico Inicial. Se oculta al elegir otro sector.
-====================================================== -->
-<div class="seccion" id="caracteristicasResidencial" style="display:none;">
-
-    <h3>Características de la instalación</h3>
-
-    <div class="fila">
-
-        <div class="campo">
-            <label>Tipo de instalación</label>
-            <input type="text" id="tipoInstalacion">
-        </div>
-
-        <div class="campo">
-            <label>Cantidad de torres</label>
-            <input type="text"
-                id="cantidadTorres"
-                min="0"
-                placeholder="Ej. 5">
-        </div>
-
-        <div class="campo">
-            <label>Cantidad de niveles</label>
-            <input type="text"
-                id="cantidadNiveles"
-                min="0"
-                placeholder="Ej. 10">
-        </div>
-
-        <div class="campo">
-            <label>Cantidad de sótanos</label>
-            <input type="text"
-                id="cantidadSotanos"
-                min="0"
-                placeholder="Ej. 2">
-        </div>
-
-        <div class="campo">
-            <label>Cantidad de viviendas</label>
-            <input type="text"
-                id="cantidadViviendas"
-                min="0"
-                placeholder="Ej. 120">
-        </div>
-
-        <div class="campo">
-            <label>Parqueaderos privados</label>
-            <input type="text"
-                id="parqueaderosPrivados"
-                min="0"
-                placeholder="Cantidad">
-        </div>
-
-        <div class="campo">
-            <label>Parqueaderos visitantes</label>
-            <input type="text"
-                id="parqueaderosVisitantes"
-                min="0"
-                placeholder="Cantidad">
-        </div>
-
-        <div class="campo">
-            <label>Parqueaderos motos</label>
-            <input type="text"
-                id="parqueaderosMotos"
-                min="0"
-                placeholder="Cantidad">
-        </div>
-
-        <div class="campo">
-            <label>Parqueaderos uso común</label>
-            <input type="text"
-                id="parqueaderosComunes"
-                min="0"
-                placeholder="Cantidad">
-        </div>
-
-        <div class="campo">
-            <label>Bicicleteros</label>
-            <input type="text"
-                id="bicicleteros"
-                min="0"
-                placeholder="Cantidad">
-        </div>
-
-    </div>
-
-</div>
-
-<!-- CARACTERÍSTICAS SECTOR INDUSTRIAL -->
-<div class="seccion" id="caracteristicasIndustrial" style="display:none;">
-
-    <h3>Características de la instalación industrial</h3>
-
-    <div class="fila">
-
-        <div class="campo">
-            <label>Tipo de instalación industrial</label>
-            <input type="text" id="tipoInstalacionIndustrial">
-        </div>
-
-        <div class="campo">
-            <label>Actividad principal</label>
-            <input
-                type="text"
-                id="actividadPrincipalIndustrial"
-                placeholder="Ej. Producción, manufactura, almacenamiento">
-        </div>
-<div class="campo">
-    <label>Cantidad de bodegas</label>
-    <input type="text" id="cantidadBodegas" min="0" placeholder="Ej. 3">
-</div>
-
-        
-        <div class="campo">
-            <label>Área aproximada (m²)</label>
-            <input type="text"
-                id="areaIndustrial"
-                min="0"
-                placeholder="Ej. 5000">
-        </div>
-
-    </div>
-
-</div>
-
-<!-- CAMBIO SECTOR-PARCELACION-COMERCIAL: Características específicas de Parcelación.
-     Se mantiene independiente de Residencial para que el formulario responda al sector seleccionado. -->
-<div class="seccion" id="caracteristicasParcelacion" style="display:none;">
-
-    <h3>Características de la instalación - Parcelación</h3>
-
-    <div class="fila">
-
-        <div class="campo">
-            <label>Número de lotes</label>
-            <input type="text" id="numeroLotesParcelacion" min="0" placeholder="Ej. 80">
-        </div>
-
-        <div class="campo">
-            <label>Viviendas construidas</label>
-            <input type="text" id="viviendasConstruidasParcelacion" min="0" placeholder="Ej. 45">
-        </div>
-
-        <div class="campo">
-            <label>Viviendas en construcción</label>
-            <input type="text" id="viviendasConstruccionParcelacion" min="0" placeholder="Ej. 10">
-        </div>
-
-    </div>
-
-</div>
-
-<!-- CAMBIO SECTOR-PARCELACION-COMERCIAL: Características específicas del sector Comercial.
-     El campo Otra información permite registrar particularidades sin alterar la estructura principal. -->
-<div class="seccion" id="caracteristicasComercial" style="display:none;">
-
-    <h3>Características de la instalación - Comercial</h3>
-
-    <div class="campo completo">
-        <label>Descripción de las características observadas</label>
-        <textarea id="observacionesComercial" rows="5" placeholder="Describa las características relevantes de la instalación comercial, su distribución, dimensiones, niveles, locales, parqueaderos y demás condiciones observadas."></textarea>
-    </div>
-
-    <!-- Se conservan los campos históricos ocultos para no perder datos de inspecciones anteriores. -->
-    <div id="camposComercialHistoricos" style="display:none;">
-        <input type="text" id="tipoEstablecimientoComercial">
-        <input type="text" id="actividadComercial">
-        <input type="text" id="areaComercial">
-        <input type="text" id="numeroLocalesComercial">
-        <input type="text" id="nivelesComercial">
-        <input type="text" id="parqueaderosComercial">
-        <textarea id="otraInformacionComercial"></textarea>
-    </div>
-
-</div>
-            
-
+<!-- FASE 16: captura sectorial sustituida por descripcionCaracteristicasInstalacion. -->
 <!-- CAM-CARACTERISTICAS-INSTALACION-01: descripción libre común a todos los sectores.
      Los campos sectoriales anteriores se conservan ocultos para compatibilidad histórica. -->
 <div class="seccion" id="caracteristicasInstalacionUnificadas">
@@ -2232,17 +2044,7 @@ CAM-RIESGOS-04D: se elimina la repetición de la medida de tratamiento en el an�
         <textarea id="observacionesCCTV" rows="5" placeholder="Describa las condiciones observadas del sistema de videovigilancia: cobertura, ubicación de cámaras, equipos de grabación, almacenamiento, funcionamiento, novedades y aspectos relevantes."></textarea>
     </div>
 
-    <!-- Se conservan los campos estructurados históricos ocultos para compatibilidad y consulta de inspecciones anteriores. -->
-    <div id="camposCCTVHistoricos" style="display:none;">
-        <select id="tipoCCTV"><option value=""></option><option value="NVR">NVR</option><option value="DVR">DVR</option><option value="Híbrido">Híbrido</option><option value="No dispone">No dispone</option></select>
-        <input type="text" id="cantidadCamaras">
-        <input type="text" id="cantidadEquiposGrabacionCCTV">
-        <select id="videoAnalitica"><option value=""></option><option value="Sí">Sí</option><option value="No">No</option><option value="Parcial">Parcial</option></select>
-        <input type="text" id="ubicacionRack">
-        <input type="text" id="diasAlmacenamiento">
-        <select id="upsCCTV"><option value=""></option><option value="Sí">Sí</option><option value="No">No</option></select>
-        <select id="manejoContrasenasCCTV"><option value=""></option><option value="Administración">Administración</option><option value="Vigilantes">Vigilantes</option><option value="Administración y Vigilantes">Administración y Vigilantes</option><option value="Otro">Otro</option></select>
-    </div>
+    <!-- FASE 16: los valores históricos CCTV permanecen en los registros. -->
 
 </div>
 
@@ -5132,42 +4934,42 @@ if (typeof imagenEarthParaGuardar === "string" && /^data:image\//i.test(imagenEa
                 sectorInspeccion: document.getElementById("sectorInspeccion").value,
 
                 tipoInstalacionIndustrial:
-    document.getElementById("tipoInstalacionIndustrial").value,
+    (inspeccionAnteriorImagenes?.tipoInstalacionIndustrial || ""),
 
 actividadPrincipalIndustrial:
-    document.getElementById("actividadPrincipalIndustrial").value,
+    (inspeccionAnteriorImagenes?.actividadPrincipalIndustrial || ""),
 
 cantidadBodegas:
-    document.getElementById("cantidadBodegas").value,
+    (inspeccionAnteriorImagenes?.cantidadBodegas || ""),
 
 areaIndustrial:
-    document.getElementById("areaIndustrial").value,
+    (inspeccionAnteriorImagenes?.areaIndustrial || ""),
 
 // CAMBIO SECTOR-PARCELACION-COMERCIAL: Guarda las características
 // específicas de Parcelación y Comercial para conservarlas al editar
 // y utilizarlas posteriormente en el informe.
 numeroLotesParcelacion:
-    document.getElementById("numeroLotesParcelacion").value,
+    (inspeccionAnteriorImagenes?.numeroLotesParcelacion || ""),
 viviendasConstruidasParcelacion:
-    document.getElementById("viviendasConstruidasParcelacion").value,
+    (inspeccionAnteriorImagenes?.viviendasConstruidasParcelacion || ""),
 viviendasConstruccionParcelacion:
-    document.getElementById("viviendasConstruccionParcelacion").value,
+    (inspeccionAnteriorImagenes?.viviendasConstruccionParcelacion || ""),
 tipoEstablecimientoComercial:
-    document.getElementById("tipoEstablecimientoComercial").value,
+    (inspeccionAnteriorImagenes?.tipoEstablecimientoComercial || ""),
 actividadComercial:
-    document.getElementById("actividadComercial").value,
+    (inspeccionAnteriorImagenes?.actividadComercial || ""),
 areaComercial:
-    document.getElementById("areaComercial").value,
+    (inspeccionAnteriorImagenes?.areaComercial || ""),
 numeroLocalesComercial:
-    document.getElementById("numeroLocalesComercial").value,
+    (inspeccionAnteriorImagenes?.numeroLocalesComercial || ""),
 nivelesComercial:
-    document.getElementById("nivelesComercial").value,
+    (inspeccionAnteriorImagenes?.nivelesComercial || ""),
 parqueaderosComercial:
-    document.getElementById("parqueaderosComercial").value,
+    (inspeccionAnteriorImagenes?.parqueaderosComercial || ""),
 otraInformacionComercial:
-    document.getElementById("otraInformacionComercial").value,
+    (inspeccionAnteriorImagenes?.otraInformacionComercial || ""),
 observacionesComercial:
-    document.getElementById("observacionesComercial").value,
+    (inspeccionAnteriorImagenes?.observacionesComercial || ""),
                 // CAM-CARACTERISTICAS-INSTALACION-01: descripción común para todos los sectores.
                 descripcionCaracteristicasInstalacion: document.getElementById("descripcionCaracteristicasInstalacion").value,
                 
@@ -5177,27 +4979,27 @@ observacionesComercial:
                 longitud: document.getElementById("longitud").value,
                 entorno: document.getElementById("entorno").value,
 
-                 tipoInstalacion: document.getElementById("tipoInstalacion").value,
-                cantidadTorres: document.getElementById("cantidadTorres").value,
-                cantidadNiveles: document.getElementById("cantidadNiveles").value,
-                cantidadSotanos: document.getElementById("cantidadSotanos").value,
-                cantidadViviendas: document.getElementById("cantidadViviendas").value,
-                parqueaderosPrivados: document.getElementById("parqueaderosPrivados").value,
-                parqueaderosVisitantes: document.getElementById("parqueaderosVisitantes").value,
-                parqueaderosMotos: document.getElementById("parqueaderosMotos").value,
-                parqueaderosComunes: document.getElementById("parqueaderosComunes").value,
-                bicicleteros: document.getElementById("bicicleteros").value,
+                 tipoInstalacion: (inspeccionAnteriorImagenes?.tipoInstalacion || ""),
+                cantidadTorres: (inspeccionAnteriorImagenes?.cantidadTorres || ""),
+                cantidadNiveles: (inspeccionAnteriorImagenes?.cantidadNiveles || ""),
+                cantidadSotanos: (inspeccionAnteriorImagenes?.cantidadSotanos || ""),
+                cantidadViviendas: (inspeccionAnteriorImagenes?.cantidadViviendas || ""),
+                parqueaderosPrivados: (inspeccionAnteriorImagenes?.parqueaderosPrivados || ""),
+                parqueaderosVisitantes: (inspeccionAnteriorImagenes?.parqueaderosVisitantes || ""),
+                parqueaderosMotos: (inspeccionAnteriorImagenes?.parqueaderosMotos || ""),
+                parqueaderosComunes: (inspeccionAnteriorImagenes?.parqueaderosComunes || ""),
+                bicicleteros: (inspeccionAnteriorImagenes?.bicicleteros || ""),
 
-                tipoCCTV: document.getElementById("tipoCCTV").value,
-                cantidadCamaras: document.getElementById("cantidadCamaras").value,
+                tipoCCTV: (inspeccionAnteriorImagenes?.tipoCCTV || ""),
+                cantidadCamaras: (inspeccionAnteriorImagenes?.cantidadCamaras || ""),
                 // CAMBIO OM-05: Guarda cantidad de equipos de grabación y observaciones CCTV.
-                cantidadEquiposGrabacionCCTV: document.getElementById("cantidadEquiposGrabacionCCTV").value,
+                cantidadEquiposGrabacionCCTV: (inspeccionAnteriorImagenes?.cantidadEquiposGrabacionCCTV || ""),
                 observacionesCCTV: document.getElementById("observacionesCCTV").value,
-                videoAnalitica: document.getElementById("videoAnalitica").value,
-                ubicacionRack: document.getElementById("ubicacionRack").value,
-                diasAlmacenamiento: document.getElementById("diasAlmacenamiento").value,
-                upsCCTV: document.getElementById("upsCCTV").value,
-                manejoContrasenasCCTV: document.getElementById("manejoContrasenasCCTV").value,
+                videoAnalitica: (inspeccionAnteriorImagenes?.videoAnalitica || ""),
+                ubicacionRack: (inspeccionAnteriorImagenes?.ubicacionRack || ""),
+                diasAlmacenamiento: (inspeccionAnteriorImagenes?.diasAlmacenamiento || ""),
+                upsCCTV: (inspeccionAnteriorImagenes?.upsCCTV || ""),
+                manejoContrasenasCCTV: (inspeccionAnteriorImagenes?.manejoContrasenasCCTV || ""),
 
 
                 
@@ -6447,52 +6249,75 @@ async function obtenerDataUrlMedia(foto) {
 }
 
 async function exportarMediosParaRespaldo(hallazgos) {
+    // CAM-RESPALDO-MEDIOS-02 — Una fotografía ausente no cancela el respaldo.
+    // Se incorporan los medios recuperables y se documentan las incidencias.
     const medios = [];
+    const incidencias = [];
     const vistos = new Set();
 
-    for (const hallazgo of (Array.isArray(hallazgos) ? hallazgos : [])) {
-        for (const foto of (Array.isArray(hallazgo.fotos) ? hallazgo.fotos : [])) {
-            if (!foto || !foto.mediaId || vistos.has(foto.mediaId)) {
+    for (const [indiceHallazgo, hallazgo] of (Array.isArray(hallazgos) ? hallazgos : []).entries()) {
+        for (const [indiceFoto, foto] of (Array.isArray(hallazgo?.fotos) ? hallazgo.fotos : []).entries()) {
+            if (!foto || !foto.mediaId) continue;
+            const mediaId = String(foto.mediaId);
+            if (vistos.has(mediaId)) continue;
+            vistos.add(mediaId);
+
+            const base = {
+                mediaId,
+                hallazgo: indiceHallazgo + 1,
+                foto: indiceFoto + 1,
+                idControl: foto.idControl || hallazgo.idControl || null,
+                timestamp: foto.timestamp || null,
+                hashSha256: foto.hashSha256 || null
+            };
+
+            let dataUrl = "";
+            try {
+                dataUrl = await obtenerDataUrlMedia(foto);
+            } catch (error) {
+                incidencias.push({ ...base, estado: "no_disponible", motivo: String(error?.message || "Error al recuperar la fotografía") });
+                continue;
+            }
+            if (typeof dataUrl !== "string" || !/^data:image\//i.test(dataUrl)) {
+                incidencias.push({ ...base, estado: "no_disponible", motivo: "No se encontró un archivo de imagen válido" });
                 continue;
             }
 
-            const dataUrl = await obtenerDataUrlMedia(foto);
-            if (!dataUrl) {
-                throw new Error(
-                    "No se pudo recuperar la fotografía " + foto.mediaId +
-                    " asociada a un hallazgo. El respaldo se canceló para no crear una copia incompleta."
-                );
-            }
-
-            const registro = await leerMediaPorId(foto.mediaId);
+            let registro = null;
             let originalDataUrl = "";
+            try {
+                registro = await leerMediaPorId(mediaId);
+            } catch (error) {
+                incidencias.push({ ...base, estado: "original_no_verificado", motivo: "La imagen principal se recuperó, pero no se pudo leer el registro original: " + String(error?.message || "error de lectura") });
+            }
             if (registro?.originalBlob) {
-                originalDataUrl = await dataUrlDesdeBlob(registro.originalBlob);
-                if (!/^data:image\//i.test(originalDataUrl)) {
-                    throw new Error(
-                        "No se pudo verificar la fotografía original " + foto.mediaId +
-                        ". El respaldo se canceló para no omitir el archivo original."
-                    );
+                try {
+                    originalDataUrl = await dataUrlDesdeBlob(registro.originalBlob);
+                    if (!/^data:image\//i.test(originalDataUrl)) {
+                        originalDataUrl = "";
+                        incidencias.push({ ...base, estado: "original_no_disponible", motivo: "La imagen principal se recuperó, pero el archivo original no pudo convertirse" });
+                    }
+                } catch (error) {
+                    originalDataUrl = "";
+                    incidencias.push({ ...base, estado: "original_no_disponible", motivo: "La imagen principal se recuperó, pero falló la lectura del original: " + String(error?.message || "error desconocido") });
                 }
             }
 
-            vistos.add(foto.mediaId);
             medios.push({
                 ...foto,
                 dataUrl,
                 ...(originalDataUrl ? {
                     originalDataUrl,
-                    originalName: registro.originalName || "fotografia-original",
-                    originalType: registro.originalType || registro.originalBlob.type || "image/jpeg",
-                    originalSize: registro.originalSize || registro.originalBlob.size,
-                    originalHashSha256: registro.originalHashSha256 || "",
-                    originalTimestamp: registro.originalTimestamp || registro.timestamp || ""
+                    originalName: registro?.originalName || "fotografia-original",
+                    originalType: registro?.originalType || registro?.originalBlob?.type || "image/jpeg",
+                    originalSize: registro?.originalSize || registro?.originalBlob?.size || 0,
+                    originalHashSha256: registro?.originalHashSha256 || "",
+                    originalTimestamp: registro?.originalTimestamp || registro?.timestamp || ""
                 } : {})
             });
         }
     }
-
-    return medios;
+    return { medios, incidencias };
 }
 
 async function restaurarMediosDesdeRespaldo(medios, hallazgosRespaldo) {
@@ -6681,9 +6506,11 @@ async function crearRespaldo() {
         await tecchnexMediaReady;
 
         const seguimientosRespaldo = JSON.parse(localStorage.getItem("seguimientosVulnerabilidades") || "[]");
-        const mediosRespaldo = await exportarMediosParaRespaldo(
+        const resultadoMediosRespaldo = await exportarMediosParaRespaldo(
             hallazgosRespaldo.concat(Array.isArray(seguimientosRespaldo) ? seguimientosRespaldo : [])
         );
+        const mediosRespaldo = resultadoMediosRespaldo.medios;
+        const incidenciasMediosRespaldo = resultadoMediosRespaldo.incidencias;
 
         const respaldo = {
             sistema: "Sistema de Inspecciones de Seguridad",
@@ -6705,6 +6532,9 @@ async function crearRespaldo() {
                 // Las fotografías se incluyen solo durante la exportación.
                 // No se duplican permanentemente en localStorage.
                 mediosFotograficos: mediosRespaldo,
+
+                // CAM-RESPALDO-MEDIOS-02: referencias ausentes o con errores quedan documentadas.
+                incidenciasMediosFotograficos: incidenciasMediosRespaldo,
 
                 matrizRiesgos:
                     JSON.parse(localStorage.getItem("matrizRiesgos")) || [],
@@ -6792,7 +6622,11 @@ async function crearRespaldo() {
             "Respaldo creado correctamente.\n\n" +
             "Evaluaciones técnicas incluidas: " +
                 (Array.isArray(respaldo.datos.evaluacionesVulnerabilidades) ? respaldo.datos.evaluacionesVulnerabilidades.length : 0) + "\n" +
-            "Fotografías incluidas: " + mediosRespaldo.length + "\\n" +
+            "Fotografías incluidas: " + mediosRespaldo.length + "\n" +
+            "Fotografías con incidencias: " + incidenciasMediosRespaldo.length + "\n" +
+            (incidenciasMediosRespaldo.length
+                ? "\nEl respaldo se creó. Revisa incidenciasMediosFotograficos dentro del JSON para consultar los archivos pendientes.\n"
+                : "") +
             "Hallazgos en biblioteca: " + (Array.isArray(respaldo.datos.bibliotecaRecomendaciones) ? respaldo.datos.bibliotecaRecomendaciones.length : 0) + "\\n" +
             "Riesgos en biblioteca: " + (Array.isArray(respaldo.datos.bibliotecaRiesgos) ? respaldo.datos.bibliotecaRiesgos.length : 0) + "\\n" +
             "Clientes en directorio: " + (Array.isArray(respaldo.datos.directorioClientesOM16) ? respaldo.datos.directorioClientesOM16.length : 0)
@@ -6923,7 +6757,9 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
         );
 
         await tecchnexMediaReady;
-        const mediosFotograficos = await exportarMediosParaRespaldo(hallazgos);
+        const resultadoMediosIndividual = await exportarMediosParaRespaldo(hallazgos);
+        const mediosFotograficos = resultadoMediosIndividual.medios;
+        const incidenciasMediosFotograficos = resultadoMediosIndividual.incidencias;
 
         const resultadosChecklistCategorias =
             Object.prototype.hasOwnProperty.call(resultadosTodos, String(indice))
@@ -6953,6 +6789,7 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
                 matricesRiesgosClientes,
                 resultadosChecklistCategorias,
                 mediosFotograficos,
+                incidenciasMediosFotograficos,
                 // La evaluación técnica multisector contiene las respuestas por pregunta y observaciones.
                 evaluacionVulnerabilidades: evaluacionVulnerabilidadesExportar
             }
@@ -6986,6 +6823,7 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
             "\nRegistros de matriz de riesgos: " + matrizRiesgos.length +
             "\nEvaluación técnica: " + (evaluacionVulnerabilidadesExportar ? (Object.keys(evaluacionVulnerabilidadesExportar.respuestas || {}).length + " respuestas guardadas") : "no encontrada") +
             "\nFotografías incluidas: " + mediosFotograficos.length +
+            "\nFotografías con incidencias: " + incidenciasMediosFotograficos.length +
             "\n\nLos datos originales no fueron modificados."
         );
     } catch (error) {
@@ -10404,45 +10242,12 @@ modal.style.display = "block";
     document.getElementById("contacto").value =
         inspeccion.contacto || "";
 
-    document.getElementById("tipoInstalacion").value =
-    inspeccion.tipoInstalacion || "";
-
-    document.getElementById("cantidadTorres").value =
-    inspeccion.cantidadTorres || "";
-
-document.getElementById("cantidadNiveles").value =
-    inspeccion.cantidadNiveles || "";
-
-document.getElementById("cantidadSotanos").value =
-    inspeccion.cantidadSotanos || "";
-
-document.getElementById("cantidadViviendas").value =
-    inspeccion.cantidadViviendas || "";
-
-document.getElementById("parqueaderosPrivados").value =
-    inspeccion.parqueaderosPrivados || "";
-
-document.getElementById("parqueaderosVisitantes").value =
-    inspeccion.parqueaderosVisitantes || "";
-
-document.getElementById("parqueaderosMotos").value =
-    inspeccion.parqueaderosMotos || "";
-
-document.getElementById("parqueaderosComunes").value =
-    inspeccion.parqueaderosComunes || "";
-
-document.getElementById("bicicleteros").value =
-    inspeccion.bicicleteros || "";
-    
-    document.getElementById("tipoCCTV").value =
-        inspeccion.tipoCCTV || "";
-
-    document.getElementById("cantidadCamaras").value =
-        inspeccion.cantidadCamaras || "";
+    // FASE 16: los campos sectoriales estructurados ya no se capturan.
+    // Sus valores históricos permanecen en el registro y en los informes.
 
     // CAMBIO OM-05: Recupera al editar la cantidad de equipos de grabación y observaciones CCTV.
-    document.getElementById("cantidadEquiposGrabacionCCTV").value =
-        inspeccion.cantidadEquiposGrabacionCCTV || "";
+    // FASE 16: el dato histórico se conserva en el registro y se muestra mediante observaciones CCTV.
+
 
     // CAM-OBSERVACIONES-01B: mostrar una sola descripción libre y recuperar
     // datos de inspecciones antiguas cuando todavía no tenían observaciones.
@@ -10457,23 +10262,7 @@ document.getElementById("bicicleteros").value =
         inspeccion.manejoContrasenasCCTV ? `Manejo de contraseñas: ${inspeccion.manejoContrasenasCCTV}` : ""
     ].filter(v => v !== undefined && v !== null && String(v).trim()).join("\n");
 
-    document.getElementById("videoAnalitica").value =
-        inspeccion.videoAnalitica || "";
-
-    document.getElementById("ubicacionRack").value =
-        inspeccion.ubicacionRack || "";
-
-    document.getElementById("diasAlmacenamiento").value =
-        inspeccion.diasAlmacenamiento || "";
-
-    document.getElementById("upsCCTV").value =
-        inspeccion.upsCCTV || "";
-
-    document.getElementById("manejoContrasenasCCTV").value =
-        inspeccion.manejoContrasenasCCTV || "";
-    
-
-    
+    // FASE 16: los valores CCTV históricos se conservan en el objeto de inspección.
 
     document.getElementById("telefono").value =
         inspeccion.telefono || "";
@@ -10528,46 +10317,7 @@ document.getElementById("bicicleteros").value =
 // disparar el mismo cambio de sector que controla la visibilidad del formulario.
 document.getElementById("sectorInspeccion").dispatchEvent(new Event("change", { bubbles: true }));
 
-    document.getElementById("tipoInstalacionIndustrial").value =
-    inspeccion.tipoInstalacionIndustrial || "";
-
-document.getElementById("actividadPrincipalIndustrial").value =
-    inspeccion.actividadPrincipalIndustrial || "";
-
-document.getElementById("areaIndustrial").value =
-    inspeccion.areaIndustrial || "";
-
-// CAMBIO SECTOR-PARCELACION-COMERCIAL: Recupera al editar los campos
-// específicos de Parcelación y Comercial sin afectar inspecciones antiguas.
-document.getElementById("numeroLotesParcelacion").value =
-    inspeccion.numeroLotesParcelacion || "";
-document.getElementById("viviendasConstruidasParcelacion").value =
-    inspeccion.viviendasConstruidasParcelacion || "";
-document.getElementById("viviendasConstruccionParcelacion").value =
-    inspeccion.viviendasConstruccionParcelacion || "";
-document.getElementById("tipoEstablecimientoComercial").value =
-    inspeccion.tipoEstablecimientoComercial || "";
-document.getElementById("actividadComercial").value =
-    inspeccion.actividadComercial || "";
-document.getElementById("areaComercial").value =
-    inspeccion.areaComercial || "";
-document.getElementById("numeroLocalesComercial").value =
-    inspeccion.numeroLocalesComercial || "";
-document.getElementById("nivelesComercial").value =
-    inspeccion.nivelesComercial || "";
-document.getElementById("parqueaderosComercial").value =
-    inspeccion.parqueaderosComercial || "";
-document.getElementById("otraInformacionComercial").value =
-    inspeccion.otraInformacionComercial || "";
-document.getElementById("observacionesComercial").value = inspeccion.observacionesComercial || [
-    inspeccion.tipoEstablecimientoComercial, inspeccion.actividadComercial,
-    inspeccion.areaComercial ? `Área aproximada: ${inspeccion.areaComercial} m²` : "",
-    inspeccion.numeroLocalesComercial ? `Número de locales: ${inspeccion.numeroLocalesComercial}` : "",
-    inspeccion.nivelesComercial ? `Número de niveles: ${inspeccion.nivelesComercial}` : "",
-    inspeccion.parqueaderosComercial ? `Parqueaderos: ${inspeccion.parqueaderosComercial}` : "",
-    inspeccion.otraInformacionComercial
-].filter(v => v !== undefined && v !== null && String(v).trim()).join("\n");
-
+    // FASE 16: no se precargan controles sectoriales retirados.
 // CAM-CARACTERISTICAS-INSTALACION-01: recuperar la descripción unificada.
 // En inspecciones antiguas se construye una descripción legible desde sus campos históricos.
 const descripcionHistoricaInstalacion = (() => {
@@ -10612,42 +10362,7 @@ if (campoDescripcionInstalacion) campoDescripcionInstalacion.value = inspeccion.
 
     
 
-const caracteristicasResidencial =
-    document.getElementById("caracteristicasResidencial");
-const caracteristicasIndustrial =
-    document.getElementById("caracteristicasIndustrial");
-const caracteristicasParcelacion =
-    document.getElementById("caracteristicasParcelacion");
-const caracteristicasComercial =
-    document.getElementById("caracteristicasComercial");
-
-if (caracteristicasResidencial) {
-    caracteristicasResidencial.style.display =
-        (!inspeccion.sectorInspeccion || inspeccion.sectorInspeccion === "Residencial")
-            ? "block"
-            : "none";
-}
-
-if (caracteristicasIndustrial) {
-    caracteristicasIndustrial.style.display =
-        inspeccion.sectorInspeccion === "Industrial"
-            ? "block"
-            : "none";
-}
-
-if (caracteristicasParcelacion) {
-    caracteristicasParcelacion.style.display =
-        inspeccion.sectorInspeccion === "Parcelación"
-            ? "block"
-            : "none";
-}
-
-if (caracteristicasComercial) {
-    caracteristicasComercial.style.display =
-        inspeccion.sectorInspeccion === "Comercial"
-            ? "block"
-            : "none";
-}
+// FASE 16: el campo unificado sustituye los paneles sectoriales.
 
 document.getElementById("objetivo").value =
     inspeccion.objetivo || "";
@@ -10964,860 +10679,9 @@ function cerrarClientes() {
         ventana.remove();
     }
 }
-function abrirListaChequeo(indice) {
-    localStorage.setItem(
-    "indiceInspeccionSeleccionadaInforme",
-    String(indice)
-);
+// CAM-DEPURACION-01 — Retirada de interfaz antigua de lista de chequeo BUENO/REGULAR/MALO.
+// Se conservan datos históricos `checklists`, `datosChecklist` y su lectura en informes, exportación y respaldos.
 
-    let ventana = document.getElementById("ventanaChecklist");
-
-    if (!ventana) {
-
-        ventana = document.createElement("div");
-        ventana.id = "ventanaChecklist";
-
-        ventana.style.position = "fixed";
-ventana.style.top = "0";
-ventana.style.left = "0";
-ventana.style.width = "100%";
-ventana.style.height = "100%";
-ventana.style.background = "rgba(0,0,0,0.5)";
-ventana.style.zIndex = "9999";
-ventana.style.overflowY = "auto";
-ventana.style.padding = "30px";
-ventana.style.boxSizing = "border-box";
-
-ventana.innerHTML = `
-
-    <div class="contenedor-checklist" style="
-        background:white;
-    ">
-
-        <div class="cabecera-checklist" style="
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            margin-bottom:20px;
-            border-bottom:2px solid #eee;
-            padding-bottom:15px;
-        ">
-
-            <div>
-                <h2 style="margin:0;color:#123b5d;">
-                    Lista de chequeo de seguridad
-                </h2>
-
-                <p style="margin:6px 0 0;color:#666;">
-                    Evaluación de condiciones de seguridad integral
-                </p>
-            </div>
-
-            <button type="button"
-                onclick="abrirBibliotecaObservacionesChecklist()"
-                style="background:#0f766e;color:white;border:none;border-radius:6px;padding:10px 14px;cursor:pointer;font-size:14px;font-weight:bold;margin-right:8px;">
-                📚 Biblioteca de observaciones
-            </button>
-
-            <button
-                onclick="cerrarListaChequeo()"
-                style="
-                    background:#d9534f;
-                    color:white;
-                    border:none;
-                    border-radius:6px;
-                    padding:10px 16px;
-                    cursor:pointer;
-                    font-size:16px;
-                ">
-                ✕ Cerrar
-            </button>
-
-        </div>
-
-        <div id="contenidoChecklist"></div>
-<div class="resultado-final-checklist" style="
-    margin-top:25px;
-    padding:20px;
-    background:#f4f6f8;
-    border-radius:10px;
-    text-align:center;
-">
-
-    <h3 style="
-        margin-top:0;
-        color:#123b5d;
-    ">
-        Resultado consolidado
-    </h3>
-
-    <div id="resultadoChecklist"
-         style="
-            font-size:28px;
-            font-weight:bold;
-            color:#123b5d;
-         ">
-        0%
-    </div>
-
-    <p style="color:#666;">
-        BUENO = 2 &nbsp; | &nbsp;
-        REGULAR = 1 &nbsp; | &nbsp;
-        MALO = 0
-    </p>
-
-    <button
-        onclick="guardarChecklist()"
-        style="
-            background:#198754;
-            color:white;
-            border:none;
-            border-radius:6px;
-            padding:12px 25px;
-            cursor:pointer;
-            font-size:16px;
-            font-weight:bold;
-        ">
-        💾 Guardar lista de chequeo
-    </button>
-
-</div>
-                        
-    </div>
-
-</div>
-        `;
-
-        document.body.appendChild(ventana);
-    }
-
-    generarChecklist();
-
-    ventana.style.display = "block";
-    ventana.scrollTop = 0;
-}
-
-
-
-// CAM-CHECKLIST-BIB-OBS-01 — Biblioteca independiente de observaciones.
-// Conserva la Biblioteca de Hallazgos y el esquema histórico de respuestas.
-const CLAVE_BIBLIOTECA_OBSERVACIONES_CHECKLIST = "tecchnex_biblioteca_observaciones_checklist_v1";
-
-function obtenerBibliotecaObservacionesChecklist() {
-    try {
-        const datos = JSON.parse(localStorage.getItem(CLAVE_BIBLIOTECA_OBSERVACIONES_CHECKLIST) || "[]");
-        return Array.isArray(datos) ? datos : [];
-    } catch (error) {
-        console.warn("Biblioteca de observaciones no legible; se inicia vacía.", error);
-        return [];
-    }
-}
-
-function escaparTextoBibliotecaChecklist(valor) {
-    return String(valor ?? "").replace(/[&<>"']/g, caracter => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[caracter]);
-}
-
-function actualizarSelectorObservacionesChecklist(indiceCategoria, indicePregunta, seleccionarId = "") {
-    const categoria = Object.keys(datosChecklist)[indiceCategoria];
-    const pregunta = datosChecklist[categoria]?.[indicePregunta];
-    const selector = document.getElementById(`biblioteca_obs_${indiceCategoria}_${indicePregunta}`);
-    if (!selector) return;
-
-    const registros = obtenerBibliotecaObservacionesChecklist()
-        .filter(item => item.categoria === categoria && item.pregunta === pregunta)
-        .sort((a, b) => String(a.observacion).localeCompare(String(b.observacion), "es"));
-
-    selector.innerHTML = `<option value="">Seleccionar observación guardada (${registros.length})...</option>` +
-        registros.map(item => `<option value="${escaparTextoBibliotecaChecklist(item.id)}">${escaparTextoBibliotecaChecklist(item.observacion)}</option>`).join("");
-
-    if (seleccionarId) selector.value = seleccionarId;
-}
-
-function seleccionarObservacionBibliotecaChecklist(indiceCategoria, indicePregunta) {
-    const selector = document.getElementById(`biblioteca_obs_${indiceCategoria}_${indicePregunta}`);
-    const campo = document.getElementById(`observacion_check_${indiceCategoria}_${indicePregunta}`);
-    if (!selector || !campo || !selector.value) return;
-    const registro = obtenerBibliotecaObservacionesChecklist().find(item => item.id === selector.value);
-    if (registro) campo.value = registro.observacion || "";
-}
-
-function guardarObservacionBibliotecaChecklist(indiceCategoria, indicePregunta) {
-    const categoria = Object.keys(datosChecklist)[indiceCategoria];
-    const pregunta = datosChecklist[categoria]?.[indicePregunta];
-    const campo = document.getElementById(`observacion_check_${indiceCategoria}_${indicePregunta}`);
-    const observacion = String(campo?.value || "").trim();
-    if (!observacion) {
-        alert("Escriba una observación antes de guardarla en la biblioteca.");
-        campo?.focus();
-        return;
-    }
-
-    const registros = obtenerBibliotecaObservacionesChecklist();
-    const existente = registros.find(item =>
-        item.categoria === categoria &&
-        item.pregunta === pregunta &&
-        String(item.observacion || "").trim().toLocaleLowerCase() === observacion.toLocaleLowerCase()
-    );
-
-    if (existente) {
-        actualizarSelectorObservacionesChecklist(indiceCategoria, indicePregunta, existente.id);
-        alert("Esta observación ya existe en la biblioteca de esta pregunta.");
-        return;
-    }
-
-    const nuevo = {
-        id: "OBS-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7),
-        categoria,
-        pregunta,
-        observacion,
-        fechaCreacion: new Date().toISOString()
-    };
-    registros.push(nuevo);
-    localStorage.setItem(CLAVE_BIBLIOTECA_OBSERVACIONES_CHECKLIST, JSON.stringify(registros));
-    actualizarSelectorObservacionesChecklist(indiceCategoria, indicePregunta, nuevo.id);
-    alert("Observación guardada en la biblioteca.");
-}
-
-function abrirBibliotecaObservacionesChecklist() {
-    let ventana = document.getElementById("ventanaBibliotecaObservacionesChecklist");
-    if (ventana) ventana.remove();
-
-    ventana = document.createElement("div");
-    ventana.id = "ventanaBibliotecaObservacionesChecklist";
-    ventana.style.cssText = "position:fixed;inset:0;z-index:12000;background:rgba(0,0,0,.62);overflow-y:auto;padding:18px;box-sizing:border-box;";
-    ventana.innerHTML = `
-        <div style="max-width:950px;margin:20px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.28);">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:#0f766e;color:#fff;">
-                <div><h2 style="margin:0;font-size:21px;">Biblioteca de observaciones</h2>
-                <p style="margin:5px 0 0;font-size:13px;opacity:.92;">Textos asociados a cada categoría y pregunta de la lista de chequeo.</p></div>
-                <button type="button" onclick="document.getElementById('ventanaBibliotecaObservacionesChecklist')?.remove()" style="background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:7px;padding:9px 12px;cursor:pointer;">✕ Cerrar</button>
-            </div>
-            <div style="padding:18px 20px;">
-                <input id="buscarBibliotecaObservacionesChecklist" type="search" placeholder="Buscar por categoría, pregunta u observación..." oninput="renderizarBibliotecaObservacionesChecklist()" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;margin-bottom:14px;">
-                <div id="listaBibliotecaObservacionesChecklist"></div>
-            </div>
-        </div>`;
-    document.body.appendChild(ventana);
-    renderizarBibliotecaObservacionesChecklist();
-}
-
-function renderizarBibliotecaObservacionesChecklist() {
-    const contenedor = document.getElementById("listaBibliotecaObservacionesChecklist");
-    if (!contenedor) return;
-    const busqueda = String(document.getElementById("buscarBibliotecaObservacionesChecklist")?.value || "").trim().toLocaleLowerCase();
-    const registros = obtenerBibliotecaObservacionesChecklist().filter(item =>
-        [item.categoria, item.pregunta, item.observacion].some(valor => String(valor || "").toLocaleLowerCase().includes(busqueda))
-    );
-
-    if (!registros.length) {
-        contenedor.innerHTML = `<div style="padding:22px;text-align:center;color:#64748b;background:#f8fafc;border-radius:8px;">${busqueda ? "No se encontraron observaciones." : "La biblioteca aún no tiene observaciones. Puede agregar textos desde cada pregunta de la lista de chequeo."}</div>`;
-        return;
-    }
-
-    contenedor.innerHTML = registros.map(item => `
-        <article style="border:1px solid #dbe4ea;border-radius:8px;padding:12px;margin-bottom:10px;background:#fff;">
-            <div style="font-size:12px;color:#0f766e;font-weight:800;">${escaparTextoBibliotecaChecklist(item.categoria)}</div>
-            <div style="font-size:13px;color:#475569;margin:4px 0 7px;"><strong>Pregunta:</strong> ${escaparTextoBibliotecaChecklist(item.pregunta)}</div>
-            <div style="font-size:14px;line-height:1.5;color:#1f2937;">${escaparTextoBibliotecaChecklist(item.observacion)}</div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:9px;">
-                <button type="button" onclick="editarObservacionBibliotecaChecklist('${escaparTextoBibliotecaChecklist(item.id)}')" style="background:#e0f2fe;color:#075985;border:1px solid #bae6fd;border-radius:6px;padding:7px 10px;cursor:pointer;font-weight:700;">Editar</button>
-                <button type="button" onclick="eliminarObservacionBibliotecaChecklist('${escaparTextoBibliotecaChecklist(item.id)}')" style="background:#fee2e2;color:#991b1b;border:1px solid #fecaca;border-radius:6px;padding:7px 10px;cursor:pointer;">Eliminar</button>
-            </div>
-        </article>`).join("");
-}
-
-function editarObservacionBibliotecaChecklist(id) {
-    const registros = obtenerBibliotecaObservacionesChecklist();
-    const registro = registros.find(item => item.id === id);
-    if (!registro) {
-        alert("No se encontró la observación que desea editar.");
-        return;
-    }
-
-    const textoActualizado = prompt(
-        "Edite la observación. Los cambios se guardarán en la biblioteca:",
-        registro.observacion || ""
-    );
-    if (textoActualizado === null) return;
-
-    const observacion = textoActualizado.trim();
-    if (!observacion) {
-        alert("La observación no puede quedar vacía.");
-        return;
-    }
-
-    const duplicada = registros.find(item =>
-        item.id !== id &&
-        item.categoria === registro.categoria &&
-        item.pregunta === registro.pregunta &&
-        String(item.observacion || "").trim().toLocaleLowerCase() === observacion.toLocaleLowerCase()
-    );
-    if (duplicada) {
-        alert("Ya existe otra observación igual para esta pregunta.");
-        return;
-    }
-
-    registro.observacion = observacion;
-    registro.fechaEdicion = new Date().toISOString();
-    localStorage.setItem(CLAVE_BIBLIOTECA_OBSERVACIONES_CHECKLIST, JSON.stringify(registros));
-
-    // Actualiza los selectores sin cambiar las observaciones ya diligenciadas en cada inspección.
-    Object.keys(datosChecklist).forEach((categoria, indiceCategoria) => {
-        datosChecklist[categoria].forEach((pregunta, indicePregunta) => {
-            const selector = document.getElementById(`biblioteca_obs_${indiceCategoria}_${indicePregunta}`);
-            actualizarSelectorObservacionesChecklist(
-                indiceCategoria,
-                indicePregunta,
-                selector?.value === id ? id : ""
-            );
-        });
-    });
-
-    renderizarBibliotecaObservacionesChecklist();
-    alert("Observación actualizada en la biblioteca. Los registros históricos de inspección no se modificaron.");
-}
-
-function eliminarObservacionBibliotecaChecklist(id) {
-    if (!confirm("¿Desea eliminar esta observación de la biblioteca? Las observaciones ya guardadas en inspecciones anteriores se conservarán.")) return;
-    const registros = obtenerBibliotecaObservacionesChecklist().filter(item => item.id !== id);
-    localStorage.setItem(CLAVE_BIBLIOTECA_OBSERVACIONES_CHECKLIST, JSON.stringify(registros));
-    Object.keys(datosChecklist).forEach((categoria, indiceCategoria) => {
-        datosChecklist[categoria].forEach((pregunta, indicePregunta) =>
-            actualizarSelectorObservacionesChecklist(indiceCategoria, indicePregunta)
-        );
-    });
-    renderizarBibliotecaObservacionesChecklist();
-}
-
-function generarChecklist() {
-
-    const contenedor =
-        document.getElementById("contenidoChecklist");
-
-    let html = "";
-
-    Object.keys(datosChecklist).forEach((categoria, indice) => {
-
-        html += `
-            <div class="categoria-checklist" style="
-                margin-bottom:25px;
-                border:1px solid #ddd;
-                border-radius:10px;
-                overflow:hidden;
-            ">
-
-                <div style="
-                    background:#123b5d;
-                    color:white;
-                    padding:14px 18px;
-                    font-size:18px;
-                    font-weight:bold;
-                ">
-                    ${indice + 1}. ${categoria}
-                </div>
-
-                <div style="padding:10px;">
-        `;
-
-        datosChecklist[categoria].forEach((item, i) => {
-
-            const id =
-                "check_" + indice + "_" + i;
-
-            html += `
-                <div class="fila-checklist" style="
-                    display:grid;
-                    grid-template-columns:1fr 110px 110px 110px 110px;
-                    gap:8px;
-                    align-items:center;
-                    padding:12px 8px;
-                    border-bottom:1px solid #eee;
-                ">
-
-                    <div>
-                        ${item}
-                    </div>
-
-                    <label style="text-align:center;">
-                        <input
-                            type="radio"
-                            name="${id}"
-                            value="2"
-                            onchange="calcularChecklist(); validarResponsablesChecklist()">
-                        <br>
-                        <small>BUENO</small>
-                    </label>
-
-                    <label style="text-align:center;">
-                        <input
-                            type="radio"
-                            name="${id}"
-                            value="1"
-                            onchange="calcularChecklist(); validarResponsablesChecklist()">
-                        <br>
-                        <small>REGULAR</small>
-                    </label>
-
-                    <label style="text-align:center;">
-                        <input
-                            type="radio"
-                            name="${id}"
-                            value="0"
-                            onchange="calcularChecklist(); validarResponsablesChecklist()">
-                        <br>
-                        <small>MALO</small>
-                    </label>
-<label style="text-align:center;">
-    <input
-        type="radio"
-        name="${id}"
-        value="NA"
-        onchange="calcularChecklist(); validarResponsablesChecklist()">
-    <br>
-    <small>NO APLICA</small>
-</label>
-                </div>
-                <div class="responsable-gestion-checklist" style="display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:0 8px 12px;border-bottom:1px solid #eee;">
-                    <label for="responsable_${indice}_${i}" style="font-weight:600;color:#123b5d;font-size:13px;">Responsable de la gestión <span style="color:#b91c1c">*</span></label>
-                    <select id="responsable_${indice}_${i}" name="responsable_${indice}_${i}" onchange="validarResponsablesChecklist()" style="width:100%;max-width:520px;min-height:38px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;background:#fff;">
-                        <option value="">Seleccione responsable (obligatorio para REGULAR o MALO)</option>
-                        <option value="Administrador de la copropiedad">Administrador de la copropiedad</option>
-                        <option value="Gerente / Dirección">Gerente / Dirección</option>
-                        <option value="Empresa de vigilancia">Empresa de vigilancia</option>
-                        <option value="Proveedor / mantenimiento especializado">Proveedor / mantenimiento especializado</option>
-                        <option value="Otro">Otro</option>
-                    </select>
-                    <small style="color:#64748b">Selección manual. Obligatorio para REGULAR (Parcial) o MALO (No cumple).</small>
-                </div>
-                <div class="observacion-checklist" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 8px 14px;border-bottom:1px solid #e2e8f0;background:#f8fafc;">
-                    <div style="grid-column:1/-1;font-weight:700;color:#123b5d;font-size:13px;">Observación de la pregunta</div>
-                    <select id="biblioteca_obs_${indice}_${i}" onchange="seleccionarObservacionBibliotecaChecklist(${indice},${i})" style="min-width:0;width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;">
-                        <option value="">Consultar observaciones guardadas...</option>
-                    </select>
-                    <button type="button" onclick="guardarObservacionBibliotecaChecklist(${indice},${i})" style="background:#0f766e;color:white;border:0;border-radius:6px;padding:8px 11px;cursor:pointer;font-weight:700;">＋ Guardar en biblioteca</button>
-                    <textarea id="observacion_check_${indice}_${i}" rows="2" placeholder="Escriba la observación encontrada o seleccione una de la biblioteca..." style="grid-column:1/-1;width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font:inherit;resize:vertical;"></textarea>
-                </div>
-            `;
-
-        });
-
-        html += `
-                </div>
-
-                <div
-                    id="resultadoCategoria_${indice}"
-                    style="
-                        padding:12px;
-                        background:#f7f7f7;
-                        text-align:right;
-                        font-weight:bold;
-                    "
-                >
-                    Resultado: 0%
-                </div>
-
-            </div>
-        `;
-    });
-
-        contenedor.innerHTML = html;
-
-    // Cargar opciones de la biblioteca por categoría y pregunta.
-    Object.keys(datosChecklist).forEach((categoria, indiceCategoria) => {
-        datosChecklist[categoria].forEach((pregunta, indicePregunta) => {
-            actualizarSelectorObservacionesChecklist(indiceCategoria, indicePregunta);
-        });
-    });
-
-    // Cargar respuestas guardadas de esta inspección
-    const indiceGuardado =
-        localStorage.getItem(
-            "indiceInspeccionSeleccionadaInforme"
-        );
-
-    const indiceSeleccionado =
-        indiceGuardado !== null
-            ? Number(indiceGuardado)
-            : null;
-
-    const checklists =
-        JSON.parse(
-            localStorage.getItem("checklists")
-        ) || [];
-
-    const checklistGuardado =
-        indiceSeleccionado !== null
-            ? checklists.find(
-                registro =>
-                    Number(registro.inspeccion) ===
-                    indiceSeleccionado
-            )
-            : null;
-
-    if (
-        checklistGuardado &&
-        checklistGuardado.respuestas
-    ) {
-
-        Object.keys(checklistGuardado.respuestas)
-            .forEach(categoria => {
-
-                const respuestasCategoria =
-                    checklistGuardado.respuestas[categoria] || {};
-
-                const indiceCategoria =
-                    Object.keys(datosChecklist)
-                        .indexOf(categoria);
-
-                if (indiceCategoria === -1) {
-                    return;
-                }
-
-                datosChecklist[categoria].forEach(
-                    (item, i) => {
-
-                        const valor =
-                            respuestasCategoria[item];
-
-                        const responsablesGuardados = checklistGuardado.responsables || {};
-                        const responsableCategoria = responsablesGuardados[categoria] || {};
-                        const observacionesGuardadas = checklistGuardado.observaciones || {};
-                        const observacionCategoria = observacionesGuardadas[categoria] || {};
-                        const campoObservacion = document.getElementById("observacion_check_" + indiceCategoria + "_" + i);
-                        if (campoObservacion) campoObservacion.value = observacionCategoria[item] || "";
-                        const selectorResponsable = document.getElementById("responsable_" + indiceCategoria + "_" + i);
-                        if (selectorResponsable) selectorResponsable.value = responsableCategoria[item] || "";
-
-                        if (
-                            valor === undefined ||
-                            valor === null ||
-                            valor === ""
-                        ) {
-                            return;
-                        }
-
-                        const id =
-                            "check_" +
-                            indiceCategoria +
-                            "_" +
-                            i;
-
-                        const radio =
-                            document.querySelector(
-                                'input[name="' +
-                                id +
-                                '"][value="' +
-                                valor +
-                                '"]'
-                            );
-
-                        if (radio) {
-                            radio.checked = true;
-                        }
-
-                    }
-                );
-
-            });
-
-        calcularChecklist();
-    }
-    validarResponsablesChecklist();
-
-}
-function calcularChecklist() {
-
-    let totalPuntos = 0;
-    let totalMaximo = 0;
-
-    const resultadosPorCategoria = {};
-
-    Object.keys(datosChecklist).forEach((categoria, indice) => {
-
-        let puntos = 0;
-        let respondidos = 0;
-
-        datosChecklist[categoria].forEach((item, i) => {
-
-            const id =
-                "check_" + indice + "_" + i;
-
-            const seleccionado =
-                document.querySelector(
-                    'input[name="' + id + '"]:checked'
-                );
-
-           if (seleccionado) {
-
-    if (seleccionado.value !== "NA") {
-
-        puntos += Number(
-            seleccionado.value
-        );
-
-        respondidos++;
-    }
-}
-        });
-
-        const maximo =
-    (datosChecklist[categoria].length - 
-        datosChecklist[categoria].filter((item, i) => {
-
-            const id =
-                "check_" + indice + "_" + i;
-
-            const seleccionado =
-                document.querySelector(
-                    'input[name="' + id + '"]:checked'
-                );
-
-            return seleccionado &&
-                seleccionado.value === "NA";
-
-        }).length
-    ) * 2;
-
-totalPuntos += puntos;
-totalMaximo += maximo;
-
-let porcentaje = 0;
-
-if (maximo > 0) {
-
-    porcentaje = Math.round(
-        (puntos / maximo) * 100
-    );
-}
-
-const resultado =
-    document.getElementById(
-        "resultadoCategoria_" + indice
-    );
-
-if (resultado) {
-
-    resultado.textContent =
-        "Resultado: " +
-        porcentaje +
-        "%";
-}
-
-        resultadosPorCategoria[categoria] =
-            porcentaje;
-        console.log(
-    "Categoría:",
-    categoria,
-    "Resultado:",
-    porcentaje
-);
-    });
-
-    let porcentajeGeneral = 0;
-
-    if (totalMaximo > 0) {
-
-        porcentajeGeneral =
-            Math.round(
-                (totalPuntos / totalMaximo) * 100
-            );
-    }
-
-    const resultadoGeneral =
-        document.getElementById(
-            "resultadoChecklist"
-        );
-
-    if (resultadoGeneral) {
-
-    resultadoGeneral.textContent =
-        porcentajeGeneral + "%";
-}
-
-const indiceInspeccion =
-    localStorage.getItem(
-        "indiceInspeccionSeleccionadaInforme"
-    );
-    
-    const resultadosPorInspeccion =
-        JSON.parse(
-            localStorage.getItem(
-                "resultadosChecklistCategorias"
-            )
-        ) || {};
-
-    const indiceActual =
-        indiceInspeccion !== null
-            ? Number(indiceInspeccion)
-            : null;
-
-    if (indiceActual !== null) {
-
-        resultadosPorInspeccion[indiceActual] =
-            resultadosPorCategoria;
-
-        localStorage.setItem(
-            "resultadosChecklistCategorias",
-            JSON.stringify(
-                resultadosPorInspeccion
-            )
-        );
-    }
-}
-    
-function validarResponsablesChecklist(mostrarAlerta = false) {
-    const pendientes = [];
-    Object.keys(datosChecklist).forEach((categoria, indice) => {
-        datosChecklist[categoria].forEach((item, i) => {
-            const id = "check_" + indice + "_" + i;
-            const seleccionado = document.querySelector('input[name="' + id + '"]:checked');
-            const requiere = seleccionado && (seleccionado.value === "0" || seleccionado.value === "1");
-            const selector = document.getElementById("responsable_" + indice + "_" + i);
-            if (selector) {
-                selector.required = Boolean(requiere);
-                selector.style.borderColor = requiere && !selector.value ? "#dc2626" : "#cbd5e1";
-            }
-            if (requiere && selector && !selector.value) pendientes.push({ selector });
-        });
-    });
-    if (mostrarAlerta && pendientes.length) {
-        pendientes[0].selector.scrollIntoView({ behavior: "smooth", block: "center" });
-        pendientes[0].selector.focus();
-        alert("Debe seleccionar el Responsable de la gestión para cada pregunta marcada REGULAR (Parcial) o MALO (No cumple). Preguntas pendientes: " + pendientes.length + ".");
-    }
-    return pendientes.length === 0;
-}
-
-function guardarChecklist() {
-
-    if (!validarResponsablesChecklist(true)) return;
-
-    const resultado =
-        document.getElementById("resultadoChecklist").textContent;
-
-    const registros =
-        JSON.parse(localStorage.getItem("checklists")) || [];
-
-    const inspecciones =
-        JSON.parse(localStorage.getItem("inspecciones")) || [];
-
-    const respuestas = {};
-    const responsables = {};
-    const observaciones = {};
-    let totalRespondidos = 0;
-    
-    Object.keys(datosChecklist).forEach((categoria, indice) => {
-
-        respuestas[categoria] = {};
-        responsables[categoria] = {};
-        observaciones[categoria] = {};
-
-        datosChecklist[categoria].forEach((item, i) => {
-
-            const id =
-                "check_" + indice + "_" + i;
-
-            const seleccionado =
-                document.querySelector(
-                    'input[name="' + id + '"]:checked'
-                );
-
-           if (seleccionado) {
-
-    respuestas[categoria][item] =
-        seleccionado.value;
-
-    totalRespondidos++;
-}
-            const selectorResponsable = document.getElementById("responsable_" + indice + "_" + i);
-            if (selectorResponsable && selectorResponsable.value) responsables[categoria][item] = selectorResponsable.value;
-
-            const campoObservacion = document.getElementById("observacion_check_" + indice + "_" + i);
-            if (campoObservacion && campoObservacion.value.trim()) {
-                observaciones[categoria][item] = campoObservacion.value.trim();
-            }
-
-        });
-
-    });
-if (totalRespondidos === 0) {
-
-    alert(
-        "No se puede guardar la lista de chequeo. Seleccione al menos una opción."
-    );
-
-    return;
-}
-   const indiceGuardado =
-    localStorage.getItem(
-        "indiceInspeccionSeleccionadaInforme"
-    );
-
-const indiceSeleccionado =
-    indiceGuardado !== null
-        ? Number(indiceGuardado)
-        : inspecciones.length - 1;
-
-const registroChecklist = {
-    fecha: new Date().toISOString(),
-    inspeccion: indiceSeleccionado,
-    resultado: resultado,
-    respuestas: respuestas,
-    responsables: responsables,
-    observaciones: observaciones,
-    datos: datosChecklist
-};
-
-const indiceExistente =
-    registros.findLastIndex(
-        registro =>
-            Number(registro.inspeccion) ===
-            indiceSeleccionado
-    );
-
-if (indiceExistente !== -1) {
-
-    registros[indiceExistente] =
-        registroChecklist;
-
-} else {
-
-    registros.push(
-        registroChecklist
-    );
-}
-
-    localStorage.setItem(
-        "checklists",
-        JSON.stringify(registros)
-    );
-
-    alert(
-        "Lista de chequeo guardada correctamente. La ventana volverá al inicio para que pueda cerrar o revisar la evaluación."
-    );
-
-    // Estándar transversal TECCHNEX: volver al inicio tras confirmar el guardado.
-    TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR("ventanaChecklist");
-}
-
-const ventanaChecklist =
-    document.getElementById("ventanaChecklist");
-
-if (ventanaChecklist) {
-    ventanaChecklist.scrollTop = 0;
-}
-
-function cerrarListaChequeo() {
-
-    const ventana =
-        document.getElementById("ventanaChecklist");
-
-    if (ventana) {
-        ventana.style.display = "none";
-    }
-}
 function abrirHallazgos(indice) {
 
     localStorage.setItem(
@@ -20422,79 +19286,8 @@ ESTADO: EN DESARROLLO
 
 }
     
-// =====================================================
-// FUNCIÓN: VISIBILIDAD SEGÚN TIPO DE SERVICIO
-// OBJETIVO: Mostrar únicamente las características
-// correspondientes al sector seleccionado.
-// =====================================================
-document.addEventListener("DOMContentLoaded", function () {
+// FASE 16: se retira el selector de paneles sectoriales antiguos.
 
-    const sectorSelect = document.getElementById("sectorInspeccion");
-    const industrial = document.getElementById("caracteristicasIndustrial");
-    const residencial = document.getElementById("caracteristicasResidencial");
-    const parcelacion = document.getElementById("caracteristicasParcelacion");
-    const comercial = document.getElementById("caracteristicasComercial");
-
-    if (sectorSelect) {
-
-        function actualizarSector() {
-
-    // CAMBIO SECTOR-PARCELACION-COMERCIAL: Oculta todas las secciones
-    // sectoriales y muestra únicamente la correspondiente a la selección.
-    if (industrial) {
-        industrial.style.display = "none";
-    }
-
-    if (residencial) {
-        residencial.style.display = "none";
-    }
-
-    if (parcelacion) {
-        parcelacion.style.display = "none";
-    }
-
-    if (comercial) {
-        comercial.style.display = "none";
-    }
-
-    if (sectorSelect.value === "Industrial") {
-
-        if (industrial) {
-            industrial.style.display = "block";
-        }
-
-    } else if (!sectorSelect.value || sectorSelect.value === "Residencial") {
-
-        // CAM-DIAGNOSTICO-CARACTERISTICAS-02:
-        // Mantener visibles las características residenciales desde la apertura
-        // del formulario y en ambos tipos de inspección. Si se selecciona otro
-        // sector, se ocultan para evitar confusión con sus campos específicos.
-        if (residencial) {
-            residencial.style.display = "block";
-        }
-
-    } else if (sectorSelect.value === "Parcelación") {
-
-        if (parcelacion) {
-            parcelacion.style.display = "block";
-        }
-
-    } else if (sectorSelect.value === "Comercial") {
-
-        if (comercial) {
-            comercial.style.display = "block";
-        }
-    }
-}
-
-        sectorSelect.addEventListener("change", actualizarSector);
-
-        // Ejecutar al cargar la pantalla
-        actualizarSector();
-    }
-
-});
-    
 </script>
 
 <!-- CAM-PLANTILLA-02: Librería mínima para abrir y guardar la plantilla DOCX
@@ -20662,7 +19455,7 @@ if ("serviceWorker" in navigator) {
  $('camAgendaForm').addEventListener('submit',function(e){e.preventDefault();const cliente=$('camAgCliente').value.trim(),responsable=$('camAgResponsable').value.trim();if(!cliente||!responsable){$('camAgMensaje').textContent='Complete cliente y responsable.';return}const a=leer(),id=$('camAgId').value||('visita-'+Date.now()+'-'+Math.random().toString(36).slice(2,7));const v={id,clienteId:$('camAgClienteId').value||'',cliente,sede:$('camAgSede').value.trim(),barrioMunicipio:$('camAgBarrioMunicipio').value.trim(),responsable,fecha:$('camAgFecha').value,hora:$('camAgHora').value,estado:$('camAgEstado').value,objetivo:$('camAgObjetivo').value.trim(),observaciones:$('camAgObservaciones').value.trim(),actualizado:new Date().toISOString()};const i=a.findIndex(x=>x.id===id);if(i>=0)a[i]=v;else a.push(v);try{guardar(a);$('camAgMensaje').textContent='Visita guardada.';limpiar();renderizar();TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR('camAgendaOverlay')}catch(err){$('camAgMensaje').textContent='No se pudo guardar: revise el almacenamiento del navegador.';console.error('CAM Agenda:',err)}});
  $('camAgFilas').addEventListener('click',function(e){const eb=e.target.closest('[data-edit]'),db=e.target.closest('[data-del]');if(eb)editar(eb.dataset.edit);if(db){const v=leer().find(x=>x.id===db.dataset.del);if(v&&confirm(`¿Eliminar la visita de ${v.cliente} del ${v.fecha||'sin fecha'}?`)){guardar(leer().filter(x=>x.id!==v.id));renderizar()}}});
  function exportar(){const a=leer();if(!a.length){alert('No hay visitas para exportar.');return}const cols=['fecha','hora','clienteId','cliente','sede','barrioMunicipio','responsable','estado','objetivo','observaciones'];const csv=[cols.join(','),...a.map(v=>cols.map(k=>'"'+String(v[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='TECCHNEX_Agenda_Supervision.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url)}
- window.CAMAgenda={abrir,cerrar,nueva,limpiar,renderizar,exportar,actualizarAlertas};
+ window.CAMAgenda={abrir,cerrar,nueva,limpiar,editar,renderizar,exportar,actualizarAlertas};
  actualizarAlertas();
  // La agenda se guarda localmente; refrescar el resumen si otra pestaña cambia el almacenamiento.
  window.addEventListener('storage',function(e){if(e.key===KEY)actualizarAlertas()});
@@ -20768,6 +19561,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
    <button class="cam-mg-btn alt" onclick="CAMMiGestion.cerrar()">Cerrar ✕</button>
   </div>
   <div class="cam-mg-grid" id="camMiGestionKpis"></div>
+  <section id="camMiGestionKpiDetalle" aria-live="polite" style="display:none;border:1px solid #bfdbfe;border-radius:10px;padding:13px;margin:12px 0;background:#f8fbff"></section>
   <section id="camMiGestionSemaforoAnterior" style="display:none;border:1px solid #fecaca;border-radius:10px;padding:14px;margin:14px 0;background:#fffafa">
    <h3 style="color:#991b1b;margin-bottom:8px">🚦 ¿Qué debo atender primero?</h3>
    <p id="camMiGestionPrioridadIntro" style="font-size:13px;color:#475569;margin-bottom:9px"></p>
@@ -20877,7 +19671,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   const totalHoy=propiasHoy.length+visitasHoy.length+procesosHoy.length;
   const abiertasTotal=pendientes.length+procesosAbiertos.length;
   const completasTotal=completas.length+procesosCompletos.length;
-  $('camMiGestionKpis').innerHTML=[['Procesos abiertos',abiertasTotal],['Prioridad crítica / vencidas',totalUrgentes],['Para hoy',totalHoy],['Completados',completasTotal],['Visitas por atender',visitasPend.length]].map(x=>`<div class="cam-mg-kpi"><span style="font-size:12px;color:#64748b">${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+  $('camMiGestionKpis').innerHTML=[['open','Procesos abiertos',abiertasTotal],['urgent','Prioridad crítica / vencidas',totalUrgentes],['today','Para hoy',totalHoy],['done','Completados',completasTotal],['visits','Visitas por atender',visitasPend.length]].map(x=>`<button type="button" class="cam-mg-kpi" data-mg-kpi="${x[0]}" aria-controls="camMiGestionKpiDetalle" aria-expanded="false" style="text-align:left;width:100%;font:inherit;cursor:pointer;color:inherit"><span style="display:block;font-size:12px;color:#64748b">${x[1]}</span><strong style="display:block">${x[2]}</strong></button>`).join('');
   $('camMiGestionResumenMenu').textContent=`${abiertasTotal} proceso(s) abierto(s) · ${totalUrgentes} crítica(s) o vencida(s)`;
   $('camMiGestionPrioridadIntro').textContent=totalUrgentes?`${totalUrgentes} elemento(s) requieren atención prioritaria: ${propiasCrit.length} compromiso(s), ${visitasVencidas.length} visita(s) vencida(s) y ${procesosVencidos.length} proceso(s) de inspección vencido(s).`:'No hay procesos críticos ni vencidos. Revise las próximas fechas programadas.';
   const propios=pendientes.map(v=>({id:v.id,titulo:v.titulo,cliente:v.cliente,fecha:v.fecha,prioridad:prioridad(v),estado:vencida(v)?'Vencida':estado(v),tipo:v.tipo||'Actividad',origen:'Actividad'}));
@@ -20896,6 +19690,40 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
   $('camMiGestionAlertas').innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap">'+controles+'</div>'+detalle;
   $('camMiGestionFilas').innerHTML=a.length?a.slice().sort((x,y)=>score(y)-score(x)||(x.fecha||'').localeCompare(y.fecha||'')).map(v=>`<tr><td data-label="Prioridad / fecha"><span class="cam-mg-pill ${clase(prioridad(v))}">${safe(prioridad(v))}</span><br>${safe(v.fecha||'Sin fecha')}${vencida(v)?'<br><strong style="color:#b91c1c">Vencida</strong>':''}</td><td data-label="Actividad"><strong>${safe(v.titulo)}</strong><br><small>${safe(v.tipo||'Actividad')}${v.etapa?' · '+safe(v.etapa):''}</small><br><small>${safe(v.notas||'')}</small>${v.duracion?`<br><small>Duración: ${safe(v.duracion)} h</small>`:''}${v.evidencia?`<br><small>Evidencia: ${safe(v.evidencia)}</small>`:''}</td><td data-label="Cliente">${safe(v.cliente||'—')}</td><td data-label="Estado">${safe(vencida(v)?'Vencida':estado(v))}</td><td data-label="Acciones"><div class="cam-mg-actions"><button type="button" class="cam-mg-btn alt" data-edit="${safe(v.id)}">Editar</button> ${estado(v)!=='Completada'?`<button type="button" class="cam-mg-btn" data-done="${safe(v.id)}">Completar</button>`:''} <button type="button" class="cam-mg-btn danger" data-del="${safe(v.id)}">Eliminar</button></div></td></tr>`).join(''):'<tr><td colspan="5" style="text-align:center;color:#64748b">Aún no hay actividades propias registradas.</td></tr>';
  }
+ function mostrarDetalleKpi(tipo){
+  const zona=$('camMiGestionKpiDetalle');if(!zona)return;
+  const a=leer(),g=agenda(),mapa=leerProcesos(),lista=inspecciones();
+  const pendientes=a.filter(v=>estado(v)!=='Completada');
+  const propiasCrit=pendientes.filter(v=>prioridad(v)==='Crítica'||vencida(v));
+  const visitasPend=g.filter(v=>['Programada','Reprogramada'].includes(String(v.estado||'Programada')));
+  const visitasVencidas=visitasPend.filter(v=>v.fecha&&v.fecha<hoy());
+  const propiasHoy=pendientes.filter(v=>v.fecha===hoy());
+  const visitasHoy=visitasPend.filter(v=>v.fecha===hoy());
+  const completas=a.filter(v=>estado(v)==='Completada');
+  const procesos=lista.map((v,i)=>{const key=claveInspeccion(v,i),p=mapa[key]||{};let etapa=p.etapa||ETAPAS_PROCESO[0];if(etapa==='Etapa sin registrar'||etapa==='Inspección realizada')etapa=ETAPAS_PROCESO[0];if(etapa==='Informe entregado al cliente')etapa='Informe generado';const cerrada=etapa===ETAPAS_PROCESO[3],fecha=cerrada?(p.fechaActualizacion||''):(p.fechaLimite||''),delta=fecha?Math.round((Date.parse(fecha+'T00:00:00Z')-Date.parse(hoy()+'T00:00:00Z'))/86400000):null;return {key,p,etapa,cerrada,delta,cliente:v.cliente||v.nombrePuesto||v.nombreCliente||'Cliente sin nombre',id:v.idControl||('Registro '+(i+1)),fecha:v.fecha||v.fechaInspeccion||''}});
+  const abiertos=procesos.filter(x=>!x.cerrada),vencidos=abiertos.filter(x=>x.delta!==null&&x.delta<0),paraHoy=abiertos.filter(x=>x.delta===0),cerrados=procesos.filter(x=>x.cerrada);
+  let titulo='',items=[];
+  const addActividad=(v)=>({tipo:'Actividad',titulo:v.titulo||'Actividad sin título',detalle:(v.cliente||'Sin cliente')+' · '+(v.fecha||'Sin fecha')+' · '+(v.estado||'Pendiente'),accion:'Editar',attr:'data-mg-activity-edit="'+safe(v.id)+'"'});
+  const addVisita=(v)=>({tipo:'Visita',titulo:'Visita: '+(v.cliente||'Sin cliente'),detalle:(v.sede||v.detalle||'Sin sede')+' · '+(v.fecha||'Sin fecha')+' · '+(v.estado||'Programada'),accion:'Abrir en Agenda',attr:'data-mg-agenda-open="'+safe(v.id)+'"'});
+  const addProceso=(v)=>({tipo:'Seguimiento',titulo:v.cliente,detalle:v.id+' · '+v.etapa+' · '+(v.fecha||'Sin fecha'),accion:'Consultar',attr:'data-mg-proceso-open="'+safe(v.key)+'"'});
+  if(tipo==='open'){titulo='Procesos abiertos';items=pendientes.map(addActividad).concat(abiertos.map(addProceso));}
+  else if(tipo==='urgent'){titulo='Prioridad crítica / vencidas';items=propiasCrit.map(addActividad).concat(visitasVencidas.map(addVisita),vencidos.map(addProceso));}
+  else if(tipo==='today'){titulo='Compromisos para hoy';items=propiasHoy.map(addActividad).concat(visitasHoy.map(addVisita),paraHoy.map(addProceso));}
+  else if(tipo==='done'){titulo='Procesos completados';items=completas.map(addActividad).concat(cerrados.map(addProceso));}
+  else if(tipo==='visits'){titulo='Visitas por atender';items=visitasPend.map(addVisita);}
+  zona.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><h3 style="margin:0;color:#123b5d;font-size:17px">${safe(titulo)}</h3><p style="margin:4px 0 0;color:#64748b;font-size:12px">${items.length} registro(s) encontrados</p></div><button type="button" class="cam-mg-btn alt" data-mg-kpi-close>Cerrar ✕</button></div>`+
+   (items.length?'<div style="display:grid;gap:7px;margin-top:10px">'+items.map(v=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #dbe3ed;border-radius:8px;padding:9px 10px"><div><strong style="color:#123b5d">${safe(v.titulo)}</strong><div style="font-size:11px;color:#64748b;margin-top:3px">${safe(v.tipo)} · ${safe(v.detalle)}</div></div><button type="button" class="cam-mg-btn alt" ${v.attr}>${safe(v.accion)}</button></div>`).join('')+'</div>':'<p style="margin:12px 0 2px;color:#64748b;font-size:13px">No hay registros para esta categoría.</p>');
+  zona.style.display='block';
+  document.querySelectorAll('#camMiGestionKpis [data-mg-kpi]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.mgKpi===tipo?'true':'false'));
+  zona.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ $('camMiGestionKpis').addEventListener('click',e=>{const b=e.target.closest('[data-mg-kpi]');if(b)mostrarDetalleKpi(b.dataset.mgKpi)});
+ $('camMiGestionKpiDetalle').addEventListener('click',e=>{
+  if(e.target.closest('[data-mg-kpi-close]')){$('camMiGestionKpiDetalle').style.display='none';document.querySelectorAll('#camMiGestionKpis [data-mg-kpi]').forEach(b=>b.setAttribute('aria-expanded','false'));return;}
+  const visita=e.target.closest('[data-mg-agenda-open]');if(visita){const id=visita.dataset.mgAgendaOpen;if(window.CAMAgenda&&typeof window.CAMAgenda.abrir==='function'&&typeof window.CAMAgenda.editar==='function'){window.CAMAgenda.abrir();window.CAMAgenda.editar(id);}else{alert('La lista está disponible, pero no se pudo abrir el registro en Agenda. Puede consultarlo desde el módulo Agenda de visitas.');}return;}
+  const proceso=e.target.closest('[data-mg-proceso-open]');if(proceso){const key=proceso.dataset.mgProcesoOpen;const item=inspecciones().map((v,i)=>({v,i,key:claveInspeccion(v,i)})).find(x=>x.key===key);if(!item)return;const p=leerProcesos()[key]||{};window.__camMgFiltroSeguimiento=prioridadProceso({cerrada:(p.etapa||ETAPAS_PROCESO[0])===ETAPAS_PROCESO[3],p});window.__camMgProcesoSeleccionado=key;mostrarPanel('procesos');renderProcesos();$('camMiGestionProcesos').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const actividad=e.target.closest('[data-mg-activity-edit]');if(actividad){const v=leer().find(x=>String(x.id)===actividad.dataset.mgActivityEdit);if(!v)return;mostrarPanel('actividades');$('camMiGestionFormPanel').style.display='block';$('camMgFormTitulo').textContent='✎ Editar actividad';$('camMgId').value=v.id;$('camMgTitulo').value=v.titulo||'';$('camMgCliente').value=v.cliente||'';$('camMgTipo').value=v.tipo||'Compromiso';$('camMgEtapa').value=v.etapa||'';$('camMgPrioridad').value=v.prioridad||'Media';$('camMgFecha').value=v.fecha||hoy();$('camMgEstado').value=v.estado||'Pendiente';$('camMgNotas').value=v.notas||'';$('camMgDuracion').value=v.duracion||'';$('camMgEvidencia').value=v.evidencia||'';$('camMgMensaje').textContent='Actividad cargada desde el indicador de Mi Gestión.';$('camMgTitulo').focus();$('camMiGestionForm').scrollIntoView({behavior:'smooth',block:'center'});}
+ });
  $('camMiGestionAlertas').addEventListener('click',e=>{const filtro=e.target.closest('[data-priority-filter]');if(filtro){window.__camMgFiltroSemaforo=window.__camMgFiltroSemaforo===filtro.dataset.priorityFilter?'':filtro.dataset.priorityFilter;window.__camMgProcesoSeleccionado='';render();return;}const b=e.target.closest('[data-alert-edit],[data-alert-visit],[data-alert-process]');if(!b)return;if(b.dataset.alertProcess){mostrarPanel('procesos');window.__camMgProcesoSeleccionado=b.dataset.alertProcess;renderProcesos();const card=$('camMiGestionProcesosLista').querySelector(`[data-proceso-key=\"${CSS.escape(b.dataset.alertProcess)}\"]`);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.style.outline='3px solid #2563eb';setTimeout(()=>card.style.outline='',1800);}else{alert('No se encontró la tarjeta de seguimiento de esta inspección.');}}else if(b.dataset.alertEdit){const v=leer().find(x=>String(x.id)===b.dataset.alertEdit);if(!v)return;mostrarPanel('actividades');$('camMiGestionFormPanel').style.display='block';$('camMgFormTitulo').textContent='✎ Editar actividad';$('camMgId').value=v.id;$('camMgTitulo').value=v.titulo||'';$('camMgCliente').value=v.cliente||'';$('camMgTipo').value=v.tipo||'Compromiso';$('camMgEtapa').value=v.etapa||'';$('camMgPrioridad').value=v.prioridad||'Media';$('camMgFecha').value=v.fecha||hoy();$('camMgEstado').value=v.estado||'Pendiente';$('camMgNotas').value=v.notas||'';$('camMgDuracion').value=v.duracion||'';$('camMgEvidencia').value=v.evidencia||'';$('camMgMensaje').textContent='Actividad cargada desde el centro de prioridades.';$('camMgTitulo').focus();$('camMiGestionForm').scrollIntoView({behavior:'smooth',block:'center'});}else if(b.dataset.alertVisit){if(window.CAMAgenda&&typeof window.CAMAgenda.abrir==='function'&&typeof window.CAMAgenda.editar==='function'){window.CAMAgenda.abrir();window.CAMAgenda.editar(b.dataset.alertVisit);}else{alert('No fue posible abrir la agenda. Ingrese desde el módulo Agenda de visitas.');}}});
  $('camMiGestionNavegacion').addEventListener('click',e=>{const b=e.target.closest('[data-mg-panel]');if(b){mostrarPanel(b.dataset.mgPanel);if(b.dataset.mgPanel==='informe')generarInforme();if(b.dataset.mgPanel==='procesos'){window.__camMgFiltroSeguimiento='';window.__camMgProcesoSeleccionado='';renderProcesos();}if(b.dataset.mgPanel==='actividades'){ $('camMiGestionFormPanel').style.display='none'; render(); }}});
  $('camMiGestionPanel').addEventListener('click',e=>{if(e.target.closest('[data-mg-close]'))cerrarPanel()});
