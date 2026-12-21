@@ -6733,26 +6733,57 @@ const tecchnexMediaReady = (async function () {
 // IndexedDB al arrancar. No se reutiliza ese false para siempre: al guardar se
 // intenta abrir de nuevo la bóveda, sin borrar ni recrear bases de datos existentes.
 async function asegurarBovedaMediaDisponible() {
+    // CAM-ALMACENAMIENTO-02 — No basta con que exista el objeto DB en memoria:
+    // una conexión cerrada puede conservar objectStoreNames y fallar al crear tx.
+    const comprobarConexion = (db) => new Promise((resolve, reject) => {
+        let tx;
+        try {
+            if (!db || !db.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
+                reject(new Error("La conexión no contiene el almacén de fotografías."));
+                return;
+            }
+            tx = db.transaction(TECCHNEX_MEDIA_STORE, "readonly");
+            const solicitud = tx.objectStore(TECCHNEX_MEDIA_STORE).count();
+            solicitud.onerror = () => reject(solicitud.error || new Error("No fue posible verificar la bóveda."));
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => reject(tx.error || new Error("Falló la transacción de verificación de la bóveda."));
+            tx.onabort = () => reject(tx.error || new Error("Se canceló la transacción de verificación de la bóveda."));
+        } catch (error) {
+            reject(error);
+        }
+    });
+
     try {
-        if (tecchnexMediaDB && tecchnexMediaDB.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
+        if (tecchnexMediaDB) {
+            await comprobarConexion(tecchnexMediaDB);
             return true;
         }
-        tecchnexMediaDB = null;
-        await abrirBovedaMedia();
-        return Boolean(tecchnexMediaDB && tecchnexMediaDB.objectStoreNames.contains(TECCHNEX_MEDIA_STORE));
     } catch (error) {
-        console.error("CAM-ALMACENAMIENTO-07A: no fue posible restablecer la bóveda de fotografías.", error);
+        console.warn("CAM-ALMACENAMIENTO-02: conexión anterior no operativa; se abrirá una nueva.", error);
+        try { if (tecchnexMediaDB) tecchnexMediaDB.close(); } catch (_) {}
+        tecchnexMediaDB = null;
+    }
+
+    try {
+        // Forzar una conexión nueva evita reutilizar un objeto IndexedDB obsoleto.
+        const dbNueva = await abrirBovedaMedia(true);
+        await comprobarConexion(dbNueva);
+        return true;
+    } catch (error) {
+        console.error("CAM-ALMACENAMIENTO-02: no fue posible restablecer la bóveda de fotografías.", error);
+        try { if (tecchnexMediaDB) tecchnexMediaDB.close(); } catch (_) {}
+        tecchnexMediaDB = null;
         return false;
     }
 }
 
 async function guardarFotosHallazgoEnBoveda(fotos) {
-    // CAM-ALMACENAMIENTO-06A — No permitir que un hallazgo con fotografías
-    // se confirme usando el almacenamiento estructurado como sustituto de IndexedDB.
-    // Si la bóveda no está disponible, el llamador debe detener el guardado y
-    // conservar el borrador del usuario sin modificar localStorage.
-    if (!tecchnexMediaDB) {
-        throw new Error("IndexedDB no está disponible. Las fotografías no se guardaron y el hallazgo no puede confirmarse.");
+    // CAM-ALMACENAMIENTO-06A / 02 — No confirmar el hallazgo sin persistir
+    // las fotografías. Primero validar una transacción real y recuperar la conexión
+    // si el objeto en memoria quedó cerrado; no confiar solo en objectStoreNames.
+    const bovedaDisponible = await asegurarBovedaMediaDisponible();
+    if (!bovedaDisponible) {
+        throw new Error("IndexedDB no está disponible después de intentar restablecer una conexión nueva. Las fotografías no se guardaron y el hallazgo no puede confirmarse.");
     }
 
     const resultado = [];
