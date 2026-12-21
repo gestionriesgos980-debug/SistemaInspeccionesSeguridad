@@ -6230,8 +6230,12 @@ const TECCHNEX_MEDIA_STORE = "fotos";
 let tecchnexMediaDB = null;
 const tecchnexMediaCache = new Map();
 
-function abrirBovedaMedia() {
+function abrirBovedaMedia(forzarNuevaConexion = false) {
     return new Promise((resolve, reject) => {
+        if (forzarNuevaConexion && tecchnexMediaDB) {
+            try { tecchnexMediaDB.close(); } catch (_) {}
+            tecchnexMediaDB = null;
+        }
         if (tecchnexMediaDB) {
             try {
                 if (tecchnexMediaDB.objectStoreNames.contains(TECCHNEX_MEDIA_STORE)) {
@@ -6331,7 +6335,7 @@ function leerMediaPorId(id) {
     }));
 }
 
-async function guardarMediaEnBoveda(foto) {
+async function guardarMediaEnBovedaUnaVez(foto) {
     if (!foto) {
         return null;
     }
@@ -6449,6 +6453,60 @@ async function guardarMediaEnBoveda(foto) {
         hallazgo: registro.hallazgo,
         originalDisponible: Boolean(registro.originalBlob)
     };
+}
+
+
+// CAM-IMPORTACION-IDB-RECUPERACION-01
+// Recuperación acotada ante conexiones IndexedDB que se cierran entre operaciones.
+// La repetición es segura: guardarMediaEnBovedaUnaVez consulta el hash antes de insertar,
+// por lo que una fotografía ya escrita se reutiliza y no se duplica.
+async function guardarMediaEnBoveda(foto) {
+    const maxIntentos = 3;
+    let ultimoError = null;
+
+    for (let intento = 1; intento <= maxIntentos; intento++) {
+        try {
+            // En cada intento se obtiene una conexión operativa antes de guardar.
+            await abrirBovedaMedia();
+            return await guardarMediaEnBovedaUnaVez(foto);
+        } catch (error) {
+            ultimoError = error;
+            const nombreError = String(error?.name || "");
+            const mensajeError = String(error?.message || error || "");
+            const conexionCerrandose =
+                nombreError === "InvalidStateError" ||
+                nombreError === "TransactionInactiveError" ||
+                /database connection is closing|database is closing|connection is closed|database is closed|connection.*closing/i.test(mensajeError);
+
+            // No repetir errores de cuota, datos inválidos, hashes u otras fallas funcionales.
+            if (!conexionCerrandose || intento === maxIntentos) {
+                throw error;
+            }
+
+            console.warn(
+                "CAM-IMPORTACION-IDB-RECUPERACION-01: conexión de medios no operativa; " +
+                "se abrirá una conexión nueva. Intento " + intento + " de " + maxIntentos + ".",
+                error
+            );
+
+            // Invalidar explícitamente el objeto anterior para impedir que
+            // abrirBovedaMedia reutilice la conexión que está cerrándose.
+            try { if (tecchnexMediaDB) tecchnexMediaDB.close(); } catch (_) {}
+            tecchnexMediaDB = null;
+
+            // La siguiente iteración abre una conexión nueva. Se cede el control
+            // al navegador para permitir que finalice el cierre anterior.
+            await new Promise(resolve => setTimeout(resolve, 0));
+            try {
+                await abrirBovedaMedia(true);
+            } catch (errorReapertura) {
+                ultimoError = errorReapertura;
+                if (intento === maxIntentos) throw errorReapertura;
+            }
+        }
+    }
+
+    throw ultimoError || new Error("No fue posible restablecer la conexión con IndexedDB.");
 }
 
 // CAM-FOTOGRAFIAS-LAB-RECUPERACION-01
@@ -7480,7 +7538,16 @@ function importarInspeccionIndividual() {
                     return;
                 }
 
-                await tecchnexMediaReady;
+                const mediaInicializada = await tecchnexMediaReady;
+                if (!mediaInicializada) {
+                    // Recuperación explícita: no asumir que la promesa inicial fallida
+                    // representa el estado actual de IndexedDB.
+                    await abrirBovedaMedia(true);
+                } else {
+                    // Verificar la conexión mediante una apertura normal antes de procesar
+                    // las imágenes; las escrituras individuales conservan su reintento propio.
+                    await abrirBovedaMedia();
+                }
 
                 // CAM-ALMACENAMIENTO-04C: externalizar imágenes Google Maps/Earth
                 // antes de construir el objeto que se guardará en localStorage.
