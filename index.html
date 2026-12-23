@@ -4042,7 +4042,15 @@ function agregarServicioSeguridad(tipo) {
     }
 
     function cargarClienteDesdeDirectorioOM17(indice) {
-        if (indice === "") return;
+        const formulario = document.getElementById("formInspeccion");
+        if (indice === "") {
+            // Una selección vacía nunca debe conservar el vínculo anterior.
+            if (formulario) {
+                delete formulario.dataset.idClienteOM17;
+                delete formulario.dataset.codigoClienteOM17;
+            }
+            return;
+        }
         const clientes = inicializarDirectorioClientesOM16();
         const cliente = clientes[Number(indice)];
         if (!cliente) return;
@@ -4055,7 +4063,6 @@ function agregarServicioSeguridad(tipo) {
         document.getElementById("correo").value = cliente.correo || "";
         cargarDirectorInspeccionOM16(cliente.director || "");
         document.getElementById("director").value = cliente.director || "";
-        const formulario = document.getElementById("formInspeccion");
         formulario.dataset.idClienteOM17 = cliente.idCliente || "";
         formulario.dataset.codigoClienteOM17 = cliente.codigo || "";
     }
@@ -4212,8 +4219,14 @@ function agregarServicioSeguridad(tipo) {
         });
         camMarcarFormularioInspeccionLimpio();
         document.getElementById("formInspeccion").removeAttribute("data-editando");
-        document.getElementById("formInspeccion").removeAttribute("data-id-cliente-om17");
-        document.getElementById("formInspeccion").removeAttribute("data-codigo-cliente-om17");
+        // CAM-CLIENTES-04: dataset no se limpia con form.reset().
+        // Borrar las propiedades directamente evita conservar el cliente anterior
+        // y asociar una inspección nueva al primer registro del directorio.
+        const formularioVinculoOM17 = document.getElementById("formInspeccion");
+        if (formularioVinculoOM17) {
+            delete formularioVinculoOM17.dataset.idClienteOM17;
+            delete formularioVinculoOM17.dataset.codigoClienteOM17;
+        }
         indiceInspeccionEditando = null;
         limpiarDatosOM26();
         const campoIdInformeNuevo = document.getElementById("idInformeEditable");
@@ -5128,79 +5141,102 @@ function camSyncLeerJsonV1(clave, valorInicial) {
 
 function camSyncRegistrarInspeccionLocalV1(inspeccionActual, inspeccionAnterior = null) {
     if (!inspeccionActual || typeof inspeccionActual !== "object") return false;
-    const idActual = String(inspeccionActual.idControl || "").trim();
-    if (!idActual) throw new Error("La inspección no tiene idControl; no se agregó a la cola.");
 
+    // CAM-SYNC-IDENTIDAD-02: la identidad técnica es el UUID permanente;
+    // idControl queda como referencia documental y no participa en la búsqueda.
+    const identidadInterna = String(inspeccionActual.idInspeccionInterno || "").trim().toLowerCase();
+    const uuidValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(identidadInterna);
+    if (!uuidValido) {
+        throw new Error("La inspección no tiene un UUID interno válido. No se creó una operación de sincronización.");
+    }
+
+    const idActual = String(inspeccionActual.idControl || "").trim();
     const registros = camSyncLeerJsonV1(CAM_SYNC_RECORDS_KEY_V1, {});
     const cola = camSyncLeerJsonV1(CAM_SYNC_QUEUE_KEY_V1, []);
     if (!registros || typeof registros !== "object" || Array.isArray(registros) || !Array.isArray(cola)) {
         throw new Error("La estructura local de sincronización no es válida.");
     }
 
-    const idAnterior = String(inspeccionAnterior?.idControl || "").trim();
-    // La clave compuesta permite conservar dos raíces cuando se reutiliza idControl
-    // pero cambia la identidad funcional puesto + fecha.
-    const claveActual = obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionActual);
-    const claveAnterior = inspeccionAnterior
-        ? obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionAnterior)
-        : "";
-    const mismaIdentidadFuncional = Boolean(claveActual && claveAnterior && claveActual === claveAnterior);
-    const claveMetaActual = claveActual ? `${idActual}::${claveActual}` : "";
-    const claveMetaAnterior = idAnterior && claveAnterior ? `${idAnterior}::${claveAnterior}` : "";
-    const metaAnterior = (claveMetaAnterior && registros[claveMetaAnterior])
-        || (idAnterior && registros[idAnterior]) || null;
-    const metaActual = (claveMetaActual && registros[claveMetaActual])
-        || registros[idActual] || null;
-    // Nunca heredar metadatos de otra identidad, aunque coincida idControl.
-    const metaReutilizable = mismaIdentidadFuncional ? (metaAnterior || metaActual) : null;
-    const syncId = String(metaReutilizable?.record_sync_id || camSyncUuidV1());
-    const versionServidor = Number(metaReutilizable?.server_version ?? 0);
+    const claveIdentidad = `uuid:${identidadInterna}`;
+    const operacionesIdentidad = cola.filter(op =>
+        op && op.record_type === "inspeccion" &&
+        String(op.payload?.idInspeccionInterno || "").trim().toLowerCase() === identidadInterna &&
+        String(op.record_sync_id || "").trim()
+    );
+    const syncIdsIdentidad = [...new Set(operacionesIdentidad.map(op => String(op.record_sync_id).trim()))];
+    if (syncIdsIdentidad.length > 1) {
+        throw new Error("La misma identidad UUID está asociada a varios registros de sincronización. Se bloqueó el envío para evitar duplicados; requiere conciliación.");
+    }
+
+    // Primero se consulta la clave nueva por UUID. Para datos históricos, solo se
+    // recupera metadata si la cola demuestra la relación exacta UUID ↔ record_sync_id.
+    const syncIdExistente = syncIdsIdentidad[0] || "";
+    let metaExistente = registros[claveIdentidad] || null;
+    if (!metaExistente && syncIdExistente) {
+        metaExistente = Object.values(registros).find(meta =>
+            meta && String(meta.record_sync_id || "").trim() === syncIdExistente
+        ) || null;
+    }
+    if (metaExistente?.record_sync_id && syncIdExistente &&
+        String(metaExistente.record_sync_id).trim() !== syncIdExistente) {
+        throw new Error("La metadata local no coincide con la identidad UUID de la inspección. Se bloqueó la sincronización preventiva.");
+    }
+
+    const syncId = String(metaExistente?.record_sync_id || syncIdExistente || camSyncUuidV1()).trim();
+    const operacionConfirmada = operacionesIdentidad.find(op =>
+        op && (op.remote_confirmed === true || op.status === "completed")
+    ) || null;
+    const versionConfirmada = operacionConfirmada
+        ? Number(operacionConfirmada.remote_version ?? operacionConfirmada.result_version ?? 1)
+        : 0;
+    const versionServidor = Number(metaExistente?.server_version ?? versionConfirmada);
+    if (!Number.isFinite(versionServidor) || versionServidor < 0) {
+        throw new Error("La versión remota registrada no es válida. No se creó una operación.");
+    }
     const tipoOperacion = versionServidor > 0 ? "UPDATE" : "INSERT";
     const versionEsperada = tipoOperacion === "UPDATE" ? versionServidor : null;
 
-    // Si aún no se ha enviado, consolidar los cambios locales en una sola operación pendiente.
+    // Consolidar únicamente una operación pendiente de esta misma identidad UUID.
     const pendiente = cola.find(op => op && op.record_sync_id === syncId && op.status === "pending");
+    const ahora = new Date().toISOString();
+    const payloadActual = JSON.parse(JSON.stringify(inspeccionActual));
+    const payloadPendiente = pendiente?.payload;
+    const mismoPayloadPendiente = !!pendiente &&
+        JSON.stringify(payloadPendiente) === JSON.stringify(payloadActual);
+    // La API remota usa operation_id + hash del payload para idempotencia.
+    // Si cambia el contenido mientras sigue pendiente, conservar el operation_id
+    // anterior provocaría un conflicto de hash. Se conserva solo si el payload no cambió.
+    const operationId = mismoPayloadPendiente
+        ? pendiente.operation_id
+        : camSyncUuidV1();
     const operacion = {
-        operation_id: camSyncUuidV1(),
+        ...(pendiente || {}),
+        operation_id: operationId,
         record_sync_id: syncId,
         operation_type: tipoOperacion,
         expected_version: versionEsperada,
         record_type: "inspeccion",
         parent_sync_id: null,
-        payload: JSON.parse(JSON.stringify(inspeccionActual)),
+        payload: payloadActual,
         status: "pending",
-        created_at: new Date().toISOString(),
-        attempts: 0
+        created_at: pendiente?.created_at || ahora,
+        attempts: Number(pendiente?.attempts || 0)
     };
 
-    let nuevaCola;
-    if (pendiente) {
-        nuevaCola = cola.map(op => op === pendiente ? operacion : op);
-    } else {
-        nuevaCola = [...cola, operacion];
-    }
+    const nuevaCola = pendiente
+        ? cola.map(op => op === pendiente ? operacion : op)
+        : [...cola, operacion];
 
     const meta = {
         record_sync_id: syncId,
         server_version: versionServidor,
-        local_record_id: idActual,
-        updated_at: new Date().toISOString()
+        local_record_id: idActual || identidadInterna,
+        id_inspeccion_interno: identidadInterna,
+        updated_at: ahora
     };
-    const colisionaConOtraIdentidad = Boolean(
-        !mismaIdentidadFuncional && registros[idActual] &&
-        registros[idActual].record_sync_id && registros[idActual].record_sync_id !== syncId
-    );
-    const claveDestinoMeta = colisionaConOtraIdentidad && claveMetaActual
-        ? claveMetaActual
-        : idActual;
-    const nuevosRegistros = { ...registros, [claveDestinoMeta]: meta };
-    // Al cambiar idControl manteniendo identidad, trasladar la referencia y retirar
-    // únicamente la clave anterior de compatibilidad; no borrar otras identidades.
-    if (mismaIdentidadFuncional && idAnterior && idAnterior !== idActual && registros[idAnterior]) {
-        delete nuevosRegistros[idAnterior];
-    }
+    const nuevosRegistros = { ...registros, [claveIdentidad]: meta };
 
-    // Escritura protegida: si una clave falla, se restaura el valor anterior de ambas claves.
+    // Escritura protegida: ante cualquier fallo se restauran ambas claves originales.
     const anteriores = {
         [CAM_SYNC_QUEUE_KEY_V1]: localStorage.getItem(CAM_SYNC_QUEUE_KEY_V1),
         [CAM_SYNC_RECORDS_KEY_V1]: localStorage.getItem(CAM_SYNC_RECORDS_KEY_V1)
@@ -7282,18 +7318,31 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
         const indiceUltimaExport = datosClienteExport.slice().sort((a,b)=>{const da=fechaOrdExport(a.x.fecha||a.x.fechaInspeccion),db=fechaOrdExport(b.x.fecha||b.x.fechaInspeccion);if(Number.isFinite(da)&&Number.isFinite(db)&&da!==db)return db-da;if(Number.isFinite(da)!==Number.isFinite(db))return Number.isFinite(db)?1:-1;return b.i-a.i})[0]?.i;
         const esUltimaInspeccionExport = !nombreClienteExport || indiceUltimaExport === indice;
         const coincideEvaluacionExport = ev => {
-            if (!ev || !esUltimaInspeccionExport) return false;
+            if (!ev || typeof ev !== "object") return false;
+            const uuidEv = String(ev.idInspeccionInterno || ev.inspeccionIdInspeccionInterno || "").trim().toLowerCase();
+            const uuidObjetivo = String(inspeccion.idInspeccionInterno || "").trim().toLowerCase();
+            // La identidad UUID, cuando existe, prevalece sobre cliente, fecha e índice.
+            if (uuidEv) return !!uuidObjetivo && uuidEv === uuidObjetivo;
             const clienteEv = String(ev.inspeccionCliente || ev.cliente || ev.nombreCliente || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase().replace(/\s+/g," ");
             const fechaEv = String(ev.inspeccionFecha || "").slice(0,10);
             const idEv = String(ev.inspeccionIdControl || "").trim().toLowerCase();
             if (nombreClienteExport && clienteEv && nombreClienteExport !== clienteEv) return false;
-            if (nombreClienteExport && clienteEv && fechaInspeccionExport && fechaEv) return nombreClienteExport === clienteEv && fechaInspeccionExport === fechaEv;
-            if (nombreClienteExport && clienteEv && nombreClienteExport === clienteEv) {
-                if (inspeccionKey && idEv && inspeccionKey === idEv) return true;
-                if (ev.inspeccionIndice !== null && ev.inspeccionIndice !== undefined && String(ev.inspeccionIndice).trim() !== "" && Number(ev.inspeccionIndice) === indice) return true;
-                return datosClienteExport.length === 1;
+            // idControl es una referencia directa de la inspección, no depende de que sea la última del cliente.
+            if (inspeccionKey && idEv) return inspeccionKey === idEv;
+            // Para registros históricos sin UUID/idControl, aceptar cliente+fecha solo si la combinación es única.
+            if (nombreClienteExport && clienteEv && fechaInspeccionExport && fechaEv) {
+                if (nombreClienteExport !== clienteEv || fechaInspeccionExport !== fechaEv) return false;
+                const candidatas = datosClienteExport.filter(({x}) =>
+                    String(x.fecha || x.fechaInspeccion || "").slice(0,10) === fechaInspeccionExport &&
+                    (!String(x.tipo || "").trim() || !String(ev.inspeccionTipo || ev.tipo || "").trim() ||
+                     String(x.tipo || "").trim().toLowerCase() === String(ev.inspeccionTipo || ev.tipo || "").trim().toLowerCase())
+                );
+                return candidatas.length === 1 && candidatas[0].i === indice;
             }
-            return !clienteEv && !!(inspeccionKey && idEv && inspeccionKey === idEv);
+            // El índice solo se admite como último recurso si el cliente tiene una sola inspección.
+            return !!(esUltimaInspeccionExport && nombreClienteExport && clienteEv === nombreClienteExport &&
+                datosClienteExport.length === 1 && ev.inspeccionIndice !== null && ev.inspeccionIndice !== undefined &&
+                String(ev.inspeccionIndice).trim() !== "" && Number(ev.inspeccionIndice) === indice);
         };
         const evaluacionVulnerabilidades = (inspeccion.evaluacionVulnerabilidades && coincideEvaluacionExport(inspeccion.evaluacionVulnerabilidades) ? inspeccion.evaluacionVulnerabilidades : null)
             || evaluacionesVulnTodas.slice().reverse().find(coincideEvaluacionExport)
@@ -7304,7 +7353,8 @@ async function exportarInspeccionSeleccionada(opciones = {}) {
             inspeccionCliente: inspeccion.cliente || inspeccion.nombreCliente || inspeccion.razonSocial || evaluacionVulnerabilidades.inspeccionCliente || "",
             inspeccionFecha: fechaInspeccionExport,
             inspeccionTipo: evaluacionVulnerabilidades.inspeccionTipo || inspeccion.tipo || "",
-            inspeccionIdControl: inspeccion.idControl || evaluacionVulnerabilidades.inspeccionIdControl || ""
+            inspeccionIdControl: inspeccion.idControl || evaluacionVulnerabilidades.inspeccionIdControl || "",
+            idInspeccionInterno: inspeccion.idInspeccionInterno || evaluacionVulnerabilidades.idInspeccionInterno || ""
         } : null;
 
         const checklists = obtenerRegistrosDeInspeccion(checklistsTodos, inspeccion, indice);
@@ -11078,6 +11128,57 @@ document.getElementById("objetivo").value =
 
     modal.style.display = "block";
 }
+// LAB07 CAMBIO 04 — Cancelar únicamente INSERT pendientes de la inspección eliminada.
+// No toca operaciones confirmadas ni UPDATE/DELETE: esas requieren conciliación remota.
+function camSyncCancelarAltaPendientePorUuidV1(inspeccion) {
+    const uuid = String(inspeccion?.idInspeccionInterno || "").trim().toLowerCase();
+    if (!uuid) return { cancelled: 0, preserved: 0, reason: "sin_uuid" };
+
+    const queueKey = "tecchnex_cam_inspecciones_sync_queue_v1";
+    const recordsKey = "tecchnex_cam_inspecciones_sync_records_v1";
+    let queue = JSON.parse(localStorage.getItem(queueKey) || "[]");
+    let records = JSON.parse(localStorage.getItem(recordsKey) || "{}");
+    if (!Array.isArray(queue) || !records || typeof records !== "object" || Array.isArray(records)) {
+        throw new Error("La cola o metadata de sincronización no tiene una estructura válida. La eliminación se canceló para proteger la sincronización.");
+    }
+
+    const matching = queue.filter(op =>
+        op && op.record_type === "inspeccion" &&
+        String(op.payload?.idInspeccionInterno || "").trim().toLowerCase() === uuid
+    );
+    const safeToCancel = matching.filter(op =>
+        op.status === "pending" && String(op.operation_type || "").toUpperCase() === "INSERT" &&
+        op.remote_confirmed !== true && Number(op.expected_version || 0) === 0
+    );
+    const preserved = matching.length - safeToCancel.length;
+    const removeIds = new Set(safeToCancel.map(op => String(op.operation_id || "")));
+    const nextQueue = queue.filter(op => !(
+        op && op.record_type === "inspeccion" &&
+        String(op.payload?.idInspeccionInterno || "").trim().toLowerCase() === uuid &&
+        removeIds.has(String(op.operation_id || ""))
+    ));
+
+    const nextRecords = { ...records };
+    const metaKey = `uuid:${uuid}`;
+    const meta = nextRecords[metaKey];
+    // Solo retirar metadata local si no existe versión remota confirmada.
+    if (safeToCancel.length && (!meta || Number(meta.server_version || 0) === 0)) {
+        delete nextRecords[metaKey];
+    }
+
+    const oldQueue = localStorage.getItem(queueKey);
+    const oldRecords = localStorage.getItem(recordsKey);
+    try {
+        localStorage.setItem(queueKey, JSON.stringify(nextQueue));
+        localStorage.setItem(recordsKey, JSON.stringify(nextRecords));
+    } catch (error) {
+        try { if (oldQueue === null) localStorage.removeItem(queueKey); else localStorage.setItem(queueKey, oldQueue); } catch (_) {}
+        try { if (oldRecords === null) localStorage.removeItem(recordsKey); else localStorage.setItem(recordsKey, oldRecords); } catch (_) {}
+        throw error;
+    }
+    return { cancelled: safeToCancel.length, preserved };
+}
+
   function eliminarInspeccion(indice) {
 
     const inspecciones =
@@ -11101,6 +11202,15 @@ document.getElementById("objetivo").value =
     );
 
     if (!confirmar) {
+        return;
+    }
+
+    let conciliacionCola = { cancelled: 0, preserved: 0 };
+    try {
+        conciliacionCola = camSyncCancelarAltaPendientePorUuidV1(inspeccion);
+    } catch (error) {
+        console.error("TECCHNEX: no se pudo conciliar la cola antes de eliminar la inspección.", error);
+        alert(error.message || "No fue posible proteger la cola de sincronización. La inspección no se eliminó.");
         return;
     }
 
@@ -11247,9 +11357,13 @@ document.getElementById("totalHallazgos").textContent =
         "indiceInspeccionSeleccionadaInforme"
     );
 
-    alert(
-        "La inspección fue eliminada correctamente."
-    );
+    const mensajeCola = conciliacionCola.cancelled
+        ? ` Se cancelaron ${conciliacionCola.cancelled} alta(s) pendiente(s) de esta inspección.`
+        : " No se cancelaron operaciones de sincronización.";
+    const mensajePreservadas = conciliacionCola.preserved
+        ? ` Quedaron ${conciliacionCola.preserved} operación(es) que requieren conciliación; no se modificaron.`
+        : "";
+    alert("La inspección fue eliminada correctamente." + mensajeCola + mensajePreservadas);
 
     cerrarClientes();
     abrirClientes();
@@ -20216,6 +20330,215 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
  body.cam-mg-print #camMiGestionInformeContenido>table{margin-bottom:2mm!important}
  @page{size:A4 portrait;margin:10mm}
 }
+
+
+/* ================================================================
+   TECCHNEX CAM — FORMULARIO DE INSPECCIÓN · VISUAL LAB 01
+   CAMBIO 01: presentación visual únicamente.
+   No modificar IDs, nombres, estructura funcional ni eventos.
+   ================================================================ */
+#modalInspeccion {
+    background: rgba(8, 25, 43, .68);
+    backdrop-filter: blur(3px);
+    padding: 18px 10px 28px;
+    box-sizing: border-box;
+}
+#modalInspeccion .modal-contenido {
+    width: min(1120px, calc(100% - 20px));
+    max-width: 1120px;
+    margin: 18px auto;
+    padding: clamp(18px, 3vw, 34px);
+    border: 1px solid #dbe5ef;
+    border-radius: 18px;
+    background: #f8fafc;
+    box-shadow: 0 24px 70px rgba(2, 18, 36, .28);
+}
+#modalInspeccion .modal-cabecera {
+    position: relative;
+    margin: -2px 0 22px;
+    padding: 0 0 18px;
+    border-bottom: 1px solid #dbe5ef;
+    align-items: center;
+}
+#modalInspeccion .modal-cabecera h2 {
+    margin: 0;
+    color: #123b5d;
+    font-size: clamp(21px, 2.5vw, 29px);
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -.35px;
+}
+#modalInspeccion .cerrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 1px solid #d7e1eb;
+    border-radius: 12px;
+    background: #fff;
+    color: #475569;
+    line-height: 1;
+    transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+#modalInspeccion .cerrar:hover {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #123b5d;
+}
+#modalInspeccion #panelModularInspeccionOM22 {
+    border: 1px solid #cbdced !important;
+    border-left: 5px solid #123b5d !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg, #f0f7fc 0%, #ffffff 100%) !important;
+    box-shadow: 0 5px 16px rgba(18, 59, 93, .06);
+}
+#modalInspeccion #panelModularInspeccionOM22 button {
+    min-height: 46px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+#modalInspeccion .seccion {
+    margin: 0 0 18px;
+    padding: clamp(16px, 2.2vw, 24px);
+    border: 1px solid #dce5ee;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(15, 35, 55, .035);
+}
+#modalInspeccion .seccion h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 0 0 13px;
+    border-bottom: 1px solid #e5edf4;
+    color: #123b5d;
+    font-size: 17px;
+    line-height: 1.3;
+    font-weight: 800;
+}
+#modalInspeccion .seccion h3::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 22px;
+    flex: 0 0 5px;
+    border-radius: 5px;
+    background: #16a6c8;
+}
+#modalInspeccion .formulario {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    row-gap: 17px;
+}
+#modalInspeccion .campo {
+    min-width: 0;
+    gap: 2px;
+}
+#modalInspeccion .campo label {
+    margin-bottom: 5px;
+    color: #334155;
+    font-size: 13px;
+    line-height: 1.35;
+    font-weight: 750;
+}
+#modalInspeccion .campo input:not([type="file"]),
+#modalInspeccion .campo select,
+#modalInspeccion .campo textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #fff;
+    color: #172b3d;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.45;
+    transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+}
+#modalInspeccion .campo textarea {
+    min-height: 112px;
+    resize: vertical;
+}
+#modalInspeccion .campo input::placeholder,
+#modalInspeccion .campo textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+#modalInspeccion .campo input:focus,
+#modalInspeccion .campo select:focus,
+#modalInspeccion .campo textarea:focus {
+    outline: none;
+    border-color: #1599bd;
+    background: #fcfeff;
+    box-shadow: 0 0 0 3px rgba(21, 153, 189, .14);
+}
+#modalInspeccion .campo small {
+    color: #64748b !important;
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+#modalInspeccion #listaClientesOM17 {
+    border-color: #cbd5e1 !important;
+    border-radius: 10px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, .025);
+}
+#modalInspeccion .seccion table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+#modalInspeccion .seccion input[type="file"] {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 9px;
+    border: 1px dashed #b8c8d8;
+    border-radius: 9px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 13px;
+}
+@media (max-width: 800px) {
+    #modalInspeccion {
+        padding: 8px 5px 18px;
+    }
+    #modalInspeccion .modal-contenido {
+        width: calc(100% - 8px);
+        margin: 4px auto;
+        padding: 16px 13px;
+        border-radius: 14px;
+    }
+    #modalInspeccion .formulario {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+    }
+    #modalInspeccion .campo.completo {
+        grid-column: auto;
+    }
+    #modalInspeccion .seccion {
+        padding: 16px 13px;
+        margin-bottom: 13px;
+    }
+    #modalInspeccion .seccion h3 {
+        font-size: 16px;
+        margin-bottom: 16px;
+    }
+}
+@media (max-width: 420px) {
+    #modalInspeccion .modal-cabecera h2 {
+        font-size: 19px;
+    }
+    #modalInspeccion .campo input:not([type="file"]),
+    #modalInspeccion .campo select,
+    #modalInspeccion .campo textarea {
+        font-size: 16px;
+    }
+}
+
 </style>
 <div id="camMiGestionOverlay" role="dialog" aria-modal="true" aria-labelledby="camMiGestionTitle">
  <section id="camMiGestionPanel">
@@ -20509,9 +20832,11 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 <script type="module" src="./tecchnex-inspecciones-license-gate.js"></script>
 <script src="./cam-inspecciones-sync-recovery-adapter-v1.js?v=5"></script>
 <script src="./cam-inspecciones-sync-client-v1.js?v=1.38"></script>
+<script src="./cam-inspecciones-remote-viewer-v1.js?v=1.0.0"></script>
 <script src="./cam-inspecciones-export-adapter-v1.js"></script>
 <script src="./cam-inspecciones-export-audit-ui-v1.js"></script>
 <script src="./cam-inspecciones-sync-package-v1-8.js"></script>
+<script src="./cam-inspecciones-sync-reconciliation-v1.js?v=1.1"></script>
 <script src="./cam-inspecciones-sync-package-ui-v1-8.js?v=1.12"></script>
 <!-- FIN puerta comercial LAB -->
 </body>
