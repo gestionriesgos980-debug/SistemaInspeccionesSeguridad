@@ -1,7 +1,0 @@
-TECCHNEX LAB18 — Auditoría y depuración puntual
-Base: TECCHNEX_LAB17_DEPURACION_PILOTO.zip
-Cambio único: retiro de obtenerBlobOriginalMedia(foto), helper sin llamadas ni referencias visibles en el proyecto.
-Conservado: almacenamiento de originalBlob, metadatos originales, exportación/restauración de medios y recuperación desde otras bóvedas.
-No se modificaron las funciones de almacenamiento, respaldo, restauración ni generación de informes.
-Verificación estática: node --check superado en 18 scripts/bloques (incluye 19 bloques inline detectados y archivos JS externos).
-Pendiente: validación funcional del usuario en navegador, especialmente fotografías originales y respaldo/restauración.

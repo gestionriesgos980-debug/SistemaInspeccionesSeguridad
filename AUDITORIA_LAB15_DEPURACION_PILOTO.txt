@@ -1,9 +1,0 @@
-LAB15 — DEPURACIÓN PUNTUAL DEL SEGUIMIENTO HISTÓRICO EXCEL
-
-Base: TECCHNEX_LAB14_DEPURACION_PILOTO.zip (LAB14 validada por el usuario).
-Cambio único: retirada del bloque CAM-DIRECTORIO-02 que contenía SEGUIMIENTO_EXCEL_TECCHNEX, normalizarNombreSeguimientoTECCHNEX() y obtenerSeguimientoClienteTECCHNEX().
-Motivo: el usuario confirmó que el directorio actual es la fuente vigente y reemplaza la antigua base Excel.
-Alcance: solo index.html; no se modifican registros del directorio actual, inspecciones, fotografías, bibliotecas, análisis de riesgos ni generador de informes.
-Comprobación de referencias: los tres símbolos no aparecen fuera del bloque retirado en index.html.
-Validación pendiente: revisión sintáctica y pruebas funcionales por el usuario. Esta versión no se declara estable hasta recibir dicha validación.
-Reversión: conservar LAB14_DEPURACION_PILOTO.zip como copia anterior íntegra.

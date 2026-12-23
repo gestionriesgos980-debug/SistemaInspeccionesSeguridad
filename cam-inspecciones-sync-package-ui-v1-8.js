@@ -9,6 +9,16 @@
  const queueStatus=document.getElementById('camSyncPendingStatusV1');
  function getSyncApi(){return window.TECCHNEXCamInspeccionesSyncClientV1||null;}
  let refreshInProgress=false;
+ let retryButton=null;
+ function ensureRetryButton(){
+  if(retryButton||!queueStatus||!queueStatus.parentElement)return;
+  retryButton=document.createElement('button');retryButton.type='button';retryButton.textContent='Reintentar verificación';
+  retryButton.style.cssText='display:none;margin-top:7px;width:100%;padding:8px;border:1px solid #94a3b8;border-radius:6px;background:#eef6ff;color:#174a70;font-weight:700';
+  retryButton.addEventListener('click',()=>{const api=getSyncApi();const wait=api&&typeof api.getRemoteStatusRetryAfterSeconds==='function'?api.getRemoteStatusRetryAfterSeconds():0;
+   if(wait>0){queueStatus.textContent=`Supabase solicitó esperar ${wait} segundos. No se enviará ninguna inspección.`;return;}
+   if(api&&typeof api.clearRemoteStatusCache==='function')api.clearRemoteStatusCache();refreshPendingQueue();});
+  queueStatus.insertAdjacentElement('afterend',retryButton);
+ }
  async function refreshPendingQueue(){
   if(!queueSelect||!queueSend||refreshInProgress)return;
   const syncApi=getSyncApi();
@@ -23,7 +33,8 @@
    }
    return;
   }
-  refreshInProgress=true;queueSend.disabled=true;queueSend.style.opacity='.55';
+  refreshInProgress=true;queueSend.disabled=true;queueSend.style.opacity='.55';ensureRetryButton();
+  if(retryButton)retryButton.style.display='none';
   if(queueStatus)queueStatus.textContent='Verificando la cola local contra Supabase (solo lectura)…';
   try{
    const items=await syncApi.getPendingInspectionRemoteStatus();
@@ -50,8 +61,10 @@
    };
   }catch(error){
    queueSelect.replaceChildren();const opt=document.createElement('option');opt.value='';opt.textContent='Verificación remota fallida — envío bloqueado';queueSelect.append(opt);
-   queueSend.disabled=true;queueSend.style.opacity='.55';
+   queueSend.disabled=true;queueSend.style.opacity='.55';ensureRetryButton();
+   const api=getSyncApi();const wait=api&&typeof api.getRemoteStatusRetryAfterSeconds==='function'?api.getRemoteStatusRetryAfterSeconds():0;
    if(queueStatus)queueStatus.textContent=(error&&error.message)||'No se pudo verificar Supabase. No se habilitarán envíos.';
+   if(retryButton){retryButton.style.display='block';retryButton.disabled=false;retryButton.textContent=wait>0?`Reintentar después de ${wait} s`:'Reintentar verificación';}
   }finally{refreshInProgress=false;}
  }
  if(queueSelect&&queueSend){
@@ -63,7 +76,7 @@
    queueSend.disabled=true;queueSend.textContent='Preparando y validando…';
    try{await syncApi.sendPendingInspection(selected);queueStatus.textContent='Proceso finalizado. Revisa el resultado de sincronización antes de cerrar el panel.';}
    catch(error){queueStatus.textContent=(error&&error.message?error.message:'No fue posible preparar el envío.')+'\nNo se ha confirmado el envío de esta inspección.';}
-   finally{queueSend.textContent='Preparar y enviar inspección a Supabase';refreshPendingQueue();}
+   finally{queueSend.textContent='Preparar y enviar inspección a Supabase';ensureRetryButton();retryButton.style.display='block';retryButton.disabled=false;retryButton.textContent='Actualizar verificación remota';}
   });
  }
  const input=document.getElementById('camSyncImportJsonV1');

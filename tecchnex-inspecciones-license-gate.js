@@ -29,6 +29,8 @@ const logoutButton = $("tecchnexInspectionsLogoutButton");
 let supabase = null;
 let authSubscription = null;
 let validationBusy = false;
+let validationPromise = null;
+let authorizationRetryNotBefore = 0;
 let lastValidationAt = 0;
 let lastLicenseAuthorized = false;
 
@@ -227,8 +229,7 @@ function normalized(raw) {
 // VALIDACIÓN COMERCIAL DE LA LICENCIA
 // --------------------------------------------------
 
-async function validateLicense({ force = false } = {}) {
-    if (validationBusy) return false;
+async function performLicenseValidation({ force = false } = {}) {
 
     if (!PRODUCT_CODE || !/^[A-Z0-9_-]{2,40}$/.test(PRODUCT_CODE)) {
         showGate(true);
@@ -320,6 +321,13 @@ async function validateLicense({ force = false } = {}) {
                 "La licencia no fue confirmada.";
 
             const httpStatus = Number(error?.context?.status || 0);
+            const retryAfterSeconds = Number(errorBody?.retry_after_seconds || result?.retry_after_seconds || 0);
+            if (httpStatus === 429 || String(code).toUpperCase() === "RATE_LIMIT_EXCEEDED") {
+                const waitSeconds = Math.min(900, Math.max(1, retryAfterSeconds || 60));
+                authorizationRetryNotBefore = Date.now() + waitSeconds * 1000;
+            } else if (httpStatus >= 500) {
+                authorizationRetryNotBefore = Date.now() + 30000;
+            }
             const temporaryFailure = [
                 "LICENSE_CHECK_UNAVAILABLE",
                 "RATE_LIMIT_EXCEEDED",
@@ -338,15 +346,18 @@ async function validateLicense({ force = false } = {}) {
             if (logoutButton) logoutButton.hidden = false;
 
             status(
-                `${message}\nCódigo: ${code}\n${temporaryFailure && lastLicenseAuthorized
-                    ? "La última autorización válida se conserva; puedes reintentar la verificación."
-                    : "Los datos locales se conservan."}`
+                `${message}\nCódigo: ${code}\n${authorizationRetryNotBefore > Date.now()
+                    ? `Para evitar nuevos bloqueos, espera ${Math.ceil((authorizationRetryNotBefore - Date.now()) / 1000)} segundos antes de reintentar.`
+                    : temporaryFailure && lastLicenseAuthorized
+                        ? "La última autorización válida se conserva; puedes reintentar la verificación."
+                        : "Los datos locales se conservan."}`
             );
 
             return false;
         }
 
         lastValidationAt = Date.now();
+        authorizationRetryNotBefore = 0;
         lastLicenseAuthorized = true;
 
         if (retryButton) retryButton.hidden = false;
@@ -376,6 +387,19 @@ async function validateLicense({ force = false } = {}) {
     } finally {
         validationBusy = false;
     }
+}
+
+// Evita solicitudes concurrentes y respeta el Retry-After del servidor.
+async function validateLicense(options = {}) {
+    if (validationPromise) return validationPromise;
+    if (Date.now() < authorizationRetryNotBefore) {
+        const seconds = Math.ceil((authorizationRetryNotBefore - Date.now()) / 1000);
+        status(`Autorización temporalmente limitada. Espera ${seconds} segundos antes de reintentar. No se enviaron datos.`);
+        return lastLicenseAuthorized;
+    }
+    validationPromise = performLicenseValidation(options);
+    try { return await validationPromise; }
+    finally { validationPromise = null; }
 }
 
 // --------------------------------------------------

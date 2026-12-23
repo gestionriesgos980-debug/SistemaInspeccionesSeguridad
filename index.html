@@ -5128,40 +5128,67 @@ function camSyncLeerJsonV1(clave, valorInicial) {
 
 function camSyncRegistrarInspeccionLocalV1(inspeccionActual, inspeccionAnterior = null) {
     if (!inspeccionActual || typeof inspeccionActual !== "object") return false;
-    const idActual = String(inspeccionActual.idControl || "").trim();
-    if (!idActual) throw new Error("La inspección no tiene idControl; no se agregó a la cola.");
 
+    // CAM-SYNC-IDENTIDAD-02: la identidad técnica es el UUID permanente;
+    // idControl queda como referencia documental y no participa en la búsqueda.
+    const identidadInterna = String(inspeccionActual.idInspeccionInterno || "").trim().toLowerCase();
+    const uuidValido = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(identidadInterna);
+    if (!uuidValido) {
+        throw new Error("La inspección no tiene un UUID interno válido. No se creó una operación de sincronización.");
+    }
+
+    const idActual = String(inspeccionActual.idControl || "").trim();
     const registros = camSyncLeerJsonV1(CAM_SYNC_RECORDS_KEY_V1, {});
     const cola = camSyncLeerJsonV1(CAM_SYNC_QUEUE_KEY_V1, []);
     if (!registros || typeof registros !== "object" || Array.isArray(registros) || !Array.isArray(cola)) {
         throw new Error("La estructura local de sincronización no es válida.");
     }
 
-    const idAnterior = String(inspeccionAnterior?.idControl || "").trim();
-    // La clave compuesta permite conservar dos raíces cuando se reutiliza idControl
-    // pero cambia la identidad funcional puesto + fecha.
-    const claveActual = obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionActual);
-    const claveAnterior = inspeccionAnterior
-        ? obtenerClaveInspeccionPuestoFechaTECCHNEX(inspeccionAnterior)
-        : "";
-    const mismaIdentidadFuncional = Boolean(claveActual && claveAnterior && claveActual === claveAnterior);
-    const claveMetaActual = claveActual ? `${idActual}::${claveActual}` : "";
-    const claveMetaAnterior = idAnterior && claveAnterior ? `${idAnterior}::${claveAnterior}` : "";
-    const metaAnterior = (claveMetaAnterior && registros[claveMetaAnterior])
-        || (idAnterior && registros[idAnterior]) || null;
-    const metaActual = (claveMetaActual && registros[claveMetaActual])
-        || registros[idActual] || null;
-    // Nunca heredar metadatos de otra identidad, aunque coincida idControl.
-    const metaReutilizable = mismaIdentidadFuncional ? (metaAnterior || metaActual) : null;
-    const syncId = String(metaReutilizable?.record_sync_id || camSyncUuidV1());
-    const versionServidor = Number(metaReutilizable?.server_version ?? 0);
+    const claveIdentidad = `uuid:${identidadInterna}`;
+    const operacionesIdentidad = cola.filter(op =>
+        op && op.record_type === "inspeccion" &&
+        String(op.payload?.idInspeccionInterno || "").trim().toLowerCase() === identidadInterna &&
+        String(op.record_sync_id || "").trim()
+    );
+    const syncIdsIdentidad = [...new Set(operacionesIdentidad.map(op => String(op.record_sync_id).trim()))];
+    if (syncIdsIdentidad.length > 1) {
+        throw new Error("La misma identidad UUID está asociada a varios registros de sincronización. Se bloqueó el envío para evitar duplicados; requiere conciliación.");
+    }
+
+    // Primero se consulta la clave nueva por UUID. Para datos históricos, solo se
+    // recupera metadata si la cola demuestra la relación exacta UUID ↔ record_sync_id.
+    const syncIdExistente = syncIdsIdentidad[0] || "";
+    let metaExistente = registros[claveIdentidad] || null;
+    if (!metaExistente && syncIdExistente) {
+        metaExistente = Object.values(registros).find(meta =>
+            meta && String(meta.record_sync_id || "").trim() === syncIdExistente
+        ) || null;
+    }
+    if (metaExistente?.record_sync_id && syncIdExistente &&
+        String(metaExistente.record_sync_id).trim() !== syncIdExistente) {
+        throw new Error("La metadata local no coincide con la identidad UUID de la inspección. Se bloqueó la sincronización preventiva.");
+    }
+
+    const syncId = String(metaExistente?.record_sync_id || syncIdExistente || camSyncUuidV1()).trim();
+    const operacionConfirmada = operacionesIdentidad.find(op =>
+        op && (op.remote_confirmed === true || op.status === "completed")
+    ) || null;
+    const versionConfirmada = operacionConfirmada
+        ? Number(operacionConfirmada.remote_version ?? operacionConfirmada.result_version ?? 1)
+        : 0;
+    const versionServidor = Number(metaExistente?.server_version ?? versionConfirmada);
+    if (!Number.isFinite(versionServidor) || versionServidor < 0) {
+        throw new Error("La versión remota registrada no es válida. No se creó una operación.");
+    }
     const tipoOperacion = versionServidor > 0 ? "UPDATE" : "INSERT";
     const versionEsperada = tipoOperacion === "UPDATE" ? versionServidor : null;
 
-    // Si aún no se ha enviado, consolidar los cambios locales en una sola operación pendiente.
+    // Consolidar únicamente una operación pendiente de esta misma identidad UUID.
     const pendiente = cola.find(op => op && op.record_sync_id === syncId && op.status === "pending");
+    const ahora = new Date().toISOString();
     const operacion = {
-        operation_id: camSyncUuidV1(),
+        ...(pendiente || {}),
+        operation_id: pendiente?.operation_id || camSyncUuidV1(),
         record_sync_id: syncId,
         operation_type: tipoOperacion,
         expected_version: versionEsperada,
@@ -5169,38 +5196,24 @@ function camSyncRegistrarInspeccionLocalV1(inspeccionActual, inspeccionAnterior 
         parent_sync_id: null,
         payload: JSON.parse(JSON.stringify(inspeccionActual)),
         status: "pending",
-        created_at: new Date().toISOString(),
-        attempts: 0
+        created_at: pendiente?.created_at || ahora,
+        attempts: Number(pendiente?.attempts || 0)
     };
 
-    let nuevaCola;
-    if (pendiente) {
-        nuevaCola = cola.map(op => op === pendiente ? operacion : op);
-    } else {
-        nuevaCola = [...cola, operacion];
-    }
+    const nuevaCola = pendiente
+        ? cola.map(op => op === pendiente ? operacion : op)
+        : [...cola, operacion];
 
     const meta = {
         record_sync_id: syncId,
         server_version: versionServidor,
-        local_record_id: idActual,
-        updated_at: new Date().toISOString()
+        local_record_id: idActual || identidadInterna,
+        id_inspeccion_interno: identidadInterna,
+        updated_at: ahora
     };
-    const colisionaConOtraIdentidad = Boolean(
-        !mismaIdentidadFuncional && registros[idActual] &&
-        registros[idActual].record_sync_id && registros[idActual].record_sync_id !== syncId
-    );
-    const claveDestinoMeta = colisionaConOtraIdentidad && claveMetaActual
-        ? claveMetaActual
-        : idActual;
-    const nuevosRegistros = { ...registros, [claveDestinoMeta]: meta };
-    // Al cambiar idControl manteniendo identidad, trasladar la referencia y retirar
-    // únicamente la clave anterior de compatibilidad; no borrar otras identidades.
-    if (mismaIdentidadFuncional && idAnterior && idAnterior !== idActual && registros[idAnterior]) {
-        delete nuevosRegistros[idAnterior];
-    }
+    const nuevosRegistros = { ...registros, [claveIdentidad]: meta };
 
-    // Escritura protegida: si una clave falla, se restaura el valor anterior de ambas claves.
+    // Escritura protegida: ante cualquier fallo se restauran ambas claves originales.
     const anteriores = {
         [CAM_SYNC_QUEUE_KEY_V1]: localStorage.getItem(CAM_SYNC_QUEUE_KEY_V1),
         [CAM_SYNC_RECORDS_KEY_V1]: localStorage.getItem(CAM_SYNC_RECORDS_KEY_V1)
@@ -20509,6 +20522,7 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 <script type="module" src="./tecchnex-inspecciones-license-gate.js"></script>
 <script src="./cam-inspecciones-sync-recovery-adapter-v1.js?v=5"></script>
 <script src="./cam-inspecciones-sync-client-v1.js?v=1.38"></script>
+<script src="./cam-inspecciones-remote-viewer-v1.js?v=1.0.0"></script>
 <script src="./cam-inspecciones-export-adapter-v1.js"></script>
 <script src="./cam-inspecciones-export-audit-ui-v1.js"></script>
 <script src="./cam-inspecciones-sync-package-v1-8.js"></script>
