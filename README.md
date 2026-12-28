@@ -62,3 +62,46 @@ El botón “Validar operación (sin escritura)” toma la última operación lo
 - No pulsar `Enviar prueba controlada` sin autorización expresa para esta escritura real. Si la respuesta de red es incierta, no repetir: conservar el mismo `operation_id` y revisar primero el estado en servidor.
 - La prueba se considera completada solo con HTTP 200 y `ok:true`. El registro queda marcado en el payload con `_tecchnex_sync_lab_test_v1: true`; no se elimina automáticamente.
 - `Sincronizar pendientes` sigue siendo el botón general y no debe usarse para esta prueba; usar únicamente `Enviar prueba controlada` después de revisar el registro local y autorizar la escritura.
+
+---
+
+## LAB07 — Auditoría previa a sincronización central automática
+
+Se incorpora `LAB07_AUDITORIA_SINCRONIZACION_CENTRAL.md` con los hallazgos de la revisión del flujo de guardado, exportación, paquete y conciliación de versiones. Esta etapa es solo documental y de auditoría: no cambia el comportamiento funcional de LAB06, no escribe en Supabase y no publica nada. La activación automática queda pendiente hasta integrar de forma verificada el análisis de riesgos y la conciliación de versiones de todos los registros relacionados.
+
+
+## CAMBIO 08Q — caso práctico integral de análisis de riesgos
+- Se incorporó a la guía un caso didáctico de deterioro del cerramiento perimetral que recorre todos los campos de la hoja de trabajo.
+- El caso no fija niveles de probabilidad, impacto ni riesgo: deben seleccionarse con los descriptores y la matriz sectorial aprobados.
+- No se modificaron matrices, cálculos, formularios, almacenamiento, sincronización ni Supabase.
+- Validación visual y funcional en navegador pendiente.
+
+
+## CAMBIO 08R — evaluación y seguimiento del riesgo residual
+- Se incorporó una sección para verificar implementación y eficacia de las medidas antes de reevaluar el riesgo residual.
+- La reevaluación conserva el mismo evento, revisa probabilidad e impacto con la metodología vigente y determina el resultado mediante la matriz sectorial aprobada.
+- No se aplican descuentos automáticos ni se asignan niveles ficticios. La reducción debe estar sustentada en evidencias.
+- No se modificaron matrices, cálculos, formularios, almacenamiento, sincronización ni Supabase.
+- Validación visual y funcional en navegador pendiente.
+
+
+## CAMBIO 08S — Aceptación, escalamiento y responsabilidad frente al riesgo residual
+- La guía incorpora criterios para documentar decisiones de aceptación, rechazo o escalamiento del riesgo residual.
+- La aceptación corresponde a la instancia autorizada; el analista evalúa y recomienda, sin atribuirse facultades.
+- Para riesgos altos y críticos se mantienen las aprobaciones de las partes que correspondan según el nivel y las reglas vigentes. No se introducen umbrales ni autoridades nuevas.
+- No se modificaron matrices, escalas, cálculos, formularios, almacenamiento, sincronización ni Supabase. La validación visual en navegador queda pendiente.
+
+
+## CAMBIO 08T — Revisión y cierre del ciclo de gestión del riesgo
+
+Se incorporó en la Guía Metodológica una sección para la revisión periódica, actualización, trazabilidad y diferenciación entre cierre de acciones y estado del riesgo. No modifica matrices, escalas ni cálculos. La validación en navegador queda pendiente.
+
+
+## Corrección puntual de CSS huérfano en la base 08T
+
+Se trasladó un bloque CSS que estaba después de `</html>` a un elemento `<style>` dentro de `<head>`. No se aplicó consolidación 08U ni se modificó la lógica funcional. Pendiente de validación en navegador.
+
+
+## CAMBIO 08U — Consolidación ligera
+
+Se añadió un resumen compacto de riesgo residual, decisión y seguimiento. Los bloques extensos anteriores se conservaron ocultos para referencia. Base: ZIP 08T con reparación CSS ya validada. Pendiente de validación en navegador.

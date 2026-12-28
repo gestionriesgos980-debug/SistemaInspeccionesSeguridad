@@ -2045,6 +2045,168 @@ header.hero-tecchnex .banner-tecchnex {
 }
 </style>
 
+
+<!-- CAM-VISUAL-07: uniformidad de acceso y ventanas auxiliares. Solo presentación CSS. -->
+<style id="tecchnexVisualCambio07">
+  /* Acceso comercial: identidad visual común TECCHNEX */
+  #tecchnexInspectionsLicenseGate{padding:clamp(12px,3vw,24px);background:radial-gradient(circle at top right,rgba(8,145,178,.13),transparent 34%),linear-gradient(135deg,#f4f8fa,#e7f3f7)}
+  #tecchnexInspectionsLicenseGate .tecchnex-gate-card{width:min(100%,540px);padding:clamp(20px,4vw,32px);border:1px solid #d5e3eb;border-top:5px solid #123b5d;border-radius:18px;box-shadow:0 20px 55px rgba(18,59,93,.16)}
+  #tecchnexInspectionsLicenseGate .tecchnex-gate-eyebrow{letter-spacing:.12em;color:#087f98}
+  #tecchnexInspectionsLicenseGate h1{font-size:clamp(22px,4vw,28px);line-height:1.22;margin:12px 0;color:#123b5d}
+  #tecchnexInspectionsLicenseGate p{font-size:14px;line-height:1.6}
+  #tecchnexInspectionsLicenseGate label{margin:16px 0 7px;font-size:13px;color:#23445b}
+  #tecchnexInspectionsLicenseGate input{min-height:46px;margin-top:7px;padding:12px 14px;border:1px solid #c7d7e1;border-radius:10px;font-size:15px;transition:border-color .16s ease,box-shadow .16s ease}
+  #tecchnexInspectionsLicenseGate input:focus{outline:none;border-color:#0786a3;box-shadow:0 0 0 3px rgba(8,134,163,.14)}
+  #tecchnexInspectionsLicenseGate button{min-height:46px;margin-top:13px;padding:12px 16px;border-radius:10px;font-size:14px;font-weight:800;transition:filter .16s ease,box-shadow .16s ease}
+  #tecchnexInspectionsLoginButton{background:linear-gradient(135deg,#123b5d,#075985);box-shadow:0 5px 14px rgba(18,59,93,.18)}
+  #tecchnexInspectionsLoginButton:hover{filter:brightness(1.08);box-shadow:0 7px 18px rgba(18,59,93,.22)}
+  #tecchnexInspectionsRetryButton,#tecchnexInspectionsLogoutButton{border:1px solid #cbd9e3;background:#edf4f7;color:#123b5d}
+  #tecchnexInspectionsGate button:focus-visible{outline:3px solid rgba(8,134,163,.35);outline-offset:2px}
+  #tecchnexInspectionsStatus{margin-top:14px;padding:10px 12px;border-radius:9px;background:#f8fafc;line-height:1.5}
+  #tecchnexInspectionsNotice{line-height:1.5}
+  #tecchnexInspectionsSessionChip{min-height:44px;padding:7px 9px;border-color:#cbdde7;border-radius:12px}
+  #tecchnexInspectionsSessionLogout{min-height:40px;padding:9px 13px!important;border:1px solid #cbd9e3!important;border-radius:9px!important;font-size:12px}
+
+  /* Ventana auxiliar de análisis de vulnerabilidades */
+  #camVulnOverlay{padding:clamp(7px,2vw,20px);background:rgba(10,31,50,.70);backdrop-filter:blur(3px)}
+  #camVulnPanel{max-width:1080px;border:1px solid #d7e3eb;border-radius:16px;box-shadow:0 24px 70px rgba(2,18,36,.30)}
+  #camVulnPanel header{padding:18px 22px;background:linear-gradient(110deg,#123b5d,#075985)}
+  #camVulnPanel header h2{font-size:clamp(19px,2.5vw,23px);line-height:1.25}
+  #camVulnPanel header > button{flex:0 0 48px;width:48px;height:48px;min-height:48px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font-size:23px;line-height:1}
+  #camVulnPanel header > button:hover{background:rgba(255,255,255,.25)}
+  #camVulnPanel header > button:focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
+  #camVulnPanel .cam-v-body{padding:clamp(12px,2vw,20px);gap:15px}
+  #camVulnPanel input:not([type=radio]):not([type=checkbox]),#camVulnPanel select{min-height:44px;padding:10px 12px;border-radius:9px;border-color:#cbd9e3;font-size:14px}
+  #camVulnPanel textarea{min-height:88px;padding:10px 12px;border-radius:9px;border-color:#cbd9e3;font-size:14px}
+  #camVulnPanel input:focus,#camVulnPanel select:focus,#camVulnPanel textarea:focus{outline:none;border-color:#0786a3;box-shadow:0 0 0 3px rgba(8,134,163,.13)}
+  #camVulnPanel .cam-v-section{border-color:#d5e2eb;border-radius:12px}
+  #camVulnPanel .cam-v-section summary{padding:14px 15px;background:#edf4f8;color:#123b5d}
+  #camVulnPanel .cam-v-actions button{min-height:44px;padding:11px 16px;border-radius:9px}
+  #camVulnPanel .cam-v-actions button:focus-visible{outline:3px solid rgba(8,134,163,.30);outline-offset:2px}
+  @media(max-width:600px){
+    #tecchnexInspectionsLicenseGate{align-items:flex-start;padding:12px}
+    #tecchnexInspectionsLicenseGate .tecchnex-gate-card{margin:auto 0;padding:20px;border-radius:15px}
+    #camVulnOverlay{padding:6px}
+    #camVulnPanel{margin:4px auto;border-radius:13px}
+    #camVulnPanel header{padding:13px 14px}
+    #camVulnPanel .cam-v-body{padding:11px;gap:12px}
+    #camVulnPanel .cam-v-actions button{flex:1 1 145px}
+  }
+</style>
+
+<style id="tecchnex-cam-css-recuperado-08t">
+/* ================================================================
+   TECCHNEX CAM — DIRECTORIO Y FORMULARIO DE CLIENTES
+   VISUAL LAB 01 · CAMBIO 04
+   Presentación únicamente: conserva IDs, estructura funcional,
+   eventos, campos, validaciones y persistencia existentes.
+   ================================================================ */
+#formularioClienteOM16 {
+    margin: 18px 0 20px !important;
+    padding: clamp(16px, 2.4vw, 26px) !important;
+    border: 1px solid #d6e2ec !important;
+    border-radius: 15px !important;
+    background: linear-gradient(145deg, #f4f9fd 0%, #ffffff 72%) !important;
+    box-shadow: 0 8px 24px rgba(18, 59, 93, .08) !important;
+}
+#formularioClienteOM16 #tituloFormularioClienteOM16 {
+    margin: 0 0 19px !important;
+    padding: 0 0 13px !important;
+    border-bottom: 1px solid #dce7f0;
+    color: #123b5d !important;
+    font-size: clamp(19px, 2vw, 23px);
+    line-height: 1.25;
+    font-weight: 800;
+}
+#formularioClienteOM16 > div:not(:last-child) {
+    column-gap: 16px !important;
+    row-gap: 15px !important;
+}
+#formularioClienteOM16 label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+#formularioClienteOM16 input:not([type="hidden"]),
+#formularioClienteOM16 select,
+#formularioClienteOM16 textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 43px;
+    padding: 10px 12px !important;
+    border: 1px solid #cbd8e4 !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    color: #1f2937;
+    font: 400 15px/1.4 Aptos, Arial, sans-serif;
+    box-shadow: inset 0 1px 2px rgba(15, 35, 55, .025);
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+#formularioClienteOM16 textarea {
+    min-height: 88px;
+    resize: vertical;
+}
+#formularioClienteOM16 input:focus,
+#formularioClienteOM16 select:focus,
+#formularioClienteOM16 textarea:focus {
+    outline: none;
+    border-color: #1598bd !important;
+    box-shadow: 0 0 0 3px rgba(22, 166, 200, .14);
+}
+#formularioClienteOM16 small {
+    color: #64748b !important;
+    font-size: 12px;
+    font-weight: 400;
+}
+#formularioClienteOM16 > div:last-child {
+    gap: 10px !important;
+    margin-top: 20px !important;
+    padding-top: 15px;
+    border-top: 1px solid #e2eaf1;
+}
+#formularioClienteOM16 > div:last-child button {
+    min-height: 44px;
+    padding: 11px 18px !important;
+    border-radius: 9px !important;
+    font-size: 14px;
+    font-weight: 700;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+}
+#formularioClienteOM16 > div:last-child button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(15, 35, 55, .10);
+}
+#formularioClienteOM16 > div:last-child button[onclick="guardarClienteOM16()"] {
+    background: #1769aa;
+    color: #fff;
+}
+#formularioClienteOM16 > div:last-child button[onclick="cancelarFormularioClienteOM16()"] {
+    background: #e8eef4 !important;
+    color: #334155;
+}
+@media (max-width: 600px) {
+    #formularioClienteOM16 {
+        padding: 15px !important;
+        border-radius: 12px !important;
+    }
+    #formularioClienteOM16 > div:not(:last-child) {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+    #formularioClienteOM16 > div:last-child {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+    }
+    #formularioClienteOM16 > div:last-child button {
+        width: 100%;
+    }
+}
+</style>
+<style id="tecchnex-guia-08u-archivo">#guia-aceptacion-riesgo-residual-archivo-08u,#guia-revision-actualizacion-cierre-riesgo-archivo-08u,#guia-riesgo-residual-archivo-08u{display:none!important;}</style>
 </head>
 
 <body>
@@ -2149,11 +2311,11 @@ header.hero-tecchnex .banner-tecchnex {
                 </p>
             </div>
 
-            <div class="modulo" onclick="abrirBibliotecaRecomendacionesOM22()">
+            <div class="modulo" onclick="abrirPanelBibliotecasTECCHNEX()">
                 <h3><span class="cam-card-icon-wrap"><img class="cam-card-icon-3d" src="assets/cam-icon-library.png" alt="" aria-hidden="true"></span> Biblioteca</h3>
                 <p>
-                    Consultar la biblioteca de recomendaciones
-                    disponible para los hallazgos.
+                    Acceder por separado a las bibliotecas de hallazgos,
+                    riesgos, lista de chequeo y guía metodológica.
                 </p>
             </div>
 
@@ -3604,29 +3766,57 @@ function vulnObsId(key){return 'camVulnObsLib_'+key.replace(/[^a-zA-Z0-9_-]/g,'_
 function vulnObsRefreshSelect(key,selectedId=''){
  const sel=document.getElementById(vulnObsId(key));if(!sel)return;
  const [gi,qi]=key.split('-').map(Number),group=allSections()[gi],question=group&&group[1][qi];
- const rows=vulnObsReadLibrary().filter(x=>x.sector=== $('camVulnSector').value&&x.categoria===group?.[0]&&x.pregunta===question).sort((a,b)=>String(a.observacion).localeCompare(String(b.observacion),'es'));
- sel.innerHTML='<option value="">Biblioteca de esta pregunta ('+rows.length+')</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.observacion)+'</option>').join('');
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+ const rows=vulnObsReadLibrary().filter(x=>norm(x.sector)===norm($('camVulnSector').value)&&norm(x.categoria)===norm(group?.[0])&&norm(x.pregunta)===norm(question)).sort((a,b)=>String(a.observacion).localeCompare(String(b.observacion),'es'));
+ sel.innerHTML='<option value="">'+(rows.length?'Seleccione una observación guardada ('+rows.length+')':'No hay observaciones guardadas para esta pregunta')+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.observacion)+'</option>').join('');
  if(selectedId)sel.value=selectedId;
 }
 function vulnObsSelect(key){
  const sel=document.getElementById(vulnObsId(key)),ta=document.querySelector('#camVulnPreguntas textarea[data-note="'+key+'"]');
- if(!sel||!ta||!sel.value)return;
- const row=vulnObsReadLibrary().find(x=>x.id===sel.value);if(row){ta.value=row.observacion;state.notes[key]=row.observacion;updateSummary();persistCurrent(false)}
+ if(!sel||!ta)return;
+ if(!sel.value){alert('Seleccione primero una observación de la biblioteca.');sel.focus();return}
+ const row=vulnObsReadLibrary().find(x=>x.id===sel.value);
+ if(row){ta.value=row.observacion;state.notes[key]=row.observacion;updateSummary();persistCurrent(false);ta.focus();ta.scrollIntoView({behavior:'smooth',block:'center'});}
 }
 function vulnObsSaveFromQuestion(key){
  const [gi,qi]=key.split('-').map(Number),group=allSections()[gi],question=group&&group[1][qi];
  const ta=document.querySelector('#camVulnPreguntas textarea[data-note="'+key+'"]'),observacion=String(ta?.value||'').trim();
  if(!observacion){alert('Escriba una observación en esta pregunta antes de guardarla en la biblioteca.');ta?.focus();return}
  const rows=vulnObsReadLibrary(),sector=$('camVulnSector').value;
- const duplicate=rows.find(x=>x.sector===sector&&x.categoria===group[0]&&x.pregunta===question&&String(x.observacion||'').trim().toLocaleLowerCase()===observacion.toLocaleLowerCase());
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+ const duplicate=rows.find(x=>norm(x.sector)===norm(sector)&&norm(x.categoria)===norm(group[0])&&norm(x.pregunta)===norm(question)&&norm(x.observacion)===norm(observacion));
  if(duplicate){vulnObsRefreshSelect(key,duplicate.id);alert('Esta observación ya está guardada para esta pregunta.');return}
  const row={id:'VOBS-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),sector,categoria:group[0],pregunta:question,observacion,fechaCreacion:new Date().toISOString()};rows.push(row);vulnObsWriteLibrary(rows);vulnObsRefreshSelect(key,row.id);alert('Observación guardada en la biblioteca de vulnerabilidades.');
+}
+function vulnObsEditFromQuestion(key){
+ const sel=document.getElementById(vulnObsId(key));
+ const editor=document.getElementById('camVulnObsInlineEditor_'+key);
+ if(!sel||!editor)return;
+ const id=sel.value;
+ if(!id){alert('Seleccione primero una observación guardada para esta pregunta.');sel.focus();return}
+ const rows=vulnObsReadLibrary(),row=rows.find(x=>x.id===id);
+ if(!row){alert('No se encontró la observación seleccionada.');vulnObsRefreshSelect(key);return}
+ editor.style.display='block';
+ editor.innerHTML='<div style="margin:7px 0 10px;padding:12px;border:1px solid #93c5fd;background:#eff6ff;border-radius:8px"><label for="camVulnObsInlineText_'+key+'" style="display:block;font-weight:700;color:#123b5d;margin-bottom:6px">Editar observación guardada para esta pregunta</label><textarea id="camVulnObsInlineText_'+key+'" rows="3" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #94a3b8;border-radius:7px;font:inherit">'+esc(row.observacion||'')+'</textarea><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" data-cancel-inline-vuln="'+key+'" style="padding:8px 11px;border:1px solid #cbd5e1;border-radius:6px;background:#fff">Cancelar</button><button type="button" data-save-inline-vuln="'+key+'" style="padding:8px 11px;border:0;border-radius:6px;background:#167548;color:#fff;font-weight:700">Guardar cambio</button></div></div>';
+ editor.querySelector('[data-cancel-inline-vuln]').onclick=()=>{editor.innerHTML='';editor.style.display='none'};
+ editor.querySelector('[data-save-inline-vuln]').onclick=()=>{
+  const updated=String(editor.querySelector('textarea')?.value||'').trim();
+  if(!updated){alert('La observación no puede quedar vacía.');return}
+  if(rows.some(x=>x.id!==id&&x.sector===row.sector&&x.categoria===row.categoria&&x.pregunta===row.pregunta&&String(x.observacion||'').trim().toLocaleLowerCase()===updated.toLocaleLowerCase())){alert('Ya existe una observación igual para esta pregunta.');return}
+  row.observacion=updated;row.fechaEdicion=new Date().toISOString();
+  vulnObsWriteLibrary(rows);
+  // Refresca el selector y conserva la selección editada; no altera la observación de la evaluación.
+  vulnObsRefreshSelect(key,id);
+  editor.innerHTML='';editor.style.display='none';
+  alert('Observación de la biblioteca actualizada.');
+ };
+ editor.querySelector('textarea')?.focus();
 }
 function vulnObsOpenLibrary(){
  let overlay=document.getElementById('camVulnObsLibraryOverlay');if(overlay)overlay.remove();
  overlay=document.createElement('div');overlay.id='camVulnObsLibraryOverlay';overlay.style.cssText='position:fixed;inset:0;z-index:13000;background:rgba(3,18,32,.68);overflow:auto;padding:16px';
- overlay.innerHTML='<section style="max-width:900px;margin:20px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.3)"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;background:#123b5d;color:#fff"><div><h2 style="margin:0;font-size:20px">Biblioteca de observaciones · Vulnerabilidades</h2><p style="margin:4px 0 0;font-size:12px">Registros independientes por sector, categoría y pregunta.</p></div><button type="button" id="camVulnObsClose" style="background:#ffffff20;color:white;border:1px solid #ffffff70;border-radius:7px;padding:8px 12px">Cerrar ✕</button></header><div style="padding:16px"><input id="camVulnObsSearch" type="search" placeholder="Buscar observación, pregunta o categoría..." style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;margin-bottom:12px"><div id="camVulnObsList"></div></div></section>';
- document.body.appendChild(overlay);document.getElementById('camVulnObsClose').onclick=()=>overlay.remove();document.getElementById('camVulnObsSearch').oninput=vulnObsRenderLibrary;vulnObsRenderLibrary();
+ overlay.innerHTML='<section style="max-width:1200px;width:100%;min-height:calc(100vh - 40px);margin:8px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 18px 55px rgba(0,0,0,.3)"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;background:#123b5d;color:#fff"><div><h2 style="margin:0;font-size:20px">Biblioteca de observaciones · Vulnerabilidades</h2><p style="margin:4px 0 0;font-size:12px">Registros independientes por sector, categoría y pregunta.</p></div><button type="button" id="camVulnObsClose" style="background:#ffffff20;color:white;border:1px solid #ffffff70;border-radius:7px;padding:8px 12px">Cerrar ✕</button></header><div style="padding:16px"><input id="camVulnObsSearch" type="search" placeholder="Buscar observación, pregunta o categoría..." style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;margin-bottom:12px"><div id="camVulnObsList"></div></div></section>';
+ document.body.appendChild(overlay);document.getElementById('camVulnObsClose').onclick=()=>{overlay.remove();abrirPanelBibliotecasTECCHNEX();};document.getElementById('camVulnObsSearch').oninput=vulnObsRenderLibrary;vulnObsRenderLibrary();
 }
 function vulnObsRenderLibrary(){
  const host=document.getElementById('camVulnObsList');if(!host)return;
@@ -3639,12 +3829,18 @@ function vulnObsRenderLibrary(){
 }
 function vulnObsEdit(id){
  const rows=vulnObsReadLibrary(),row=rows.find(x=>x.id===id);if(!row)return;
- const value=prompt('Editar observación de la biblioteca:',row.observacion||'');if(value===null)return;
- const updated=value.trim();if(!updated){alert('La observación no puede quedar vacía.');return}
- if(rows.some(x=>x.id!==id&&x.sector===row.sector&&x.categoria===row.categoria&&x.pregunta===row.pregunta&&String(x.observacion||'').trim().toLocaleLowerCase()===updated.toLocaleLowerCase())){alert('Ya existe una observación igual para esta pregunta.');return}
- row.observacion=updated;row.fechaEdicion=new Date().toISOString();vulnObsWriteLibrary(rows);vulnObsRenderLibrary();
- // Refrescar selectores visibles; no se alteran notas ya diligenciadas en evaluaciones guardadas.
- allSections().forEach((g,gi)=>g[1].forEach((q,qi)=>vulnObsRefreshSelect(gi+'-'+qi)));
+ const host=document.getElementById('camVulnObsList');if(!host)return;
+ const safeId=esc(row.id);
+ host.innerHTML='<div style="border:1px solid #93c5fd;background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:14px"><h3 style="margin:0 0 8px;color:#123b5d">Editar observación</h3><p style="font-size:12px;color:#475569;margin:0 0 8px"><b>Pregunta:</b> '+esc(row.pregunta)+'</p><label for="camVulnObsEditText" style="display:block;font-weight:700;margin-bottom:6px">Observación</label><textarea id="camVulnObsEditText" rows="5" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #94a3b8;border-radius:8px;font:inherit">'+esc(row.observacion||'')+'</textarea><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" id="camVulnObsEditCancel" style="padding:9px 13px;border:1px solid #cbd5e1;border-radius:7px;background:#fff">Cancelar</button><button type="button" id="camVulnObsEditSave" style="padding:9px 13px;border:0;border-radius:7px;background:#167548;color:#fff;font-weight:700">Guardar observación</button></div></div>';
+ document.getElementById('camVulnObsEditCancel').onclick=vulnObsRenderLibrary;
+ document.getElementById('camVulnObsEditSave').onclick=()=>{
+  const updated=String(document.getElementById('camVulnObsEditText')?.value||'').trim();
+  if(!updated){alert('La observación no puede quedar vacía.');return}
+  if(rows.some(x=>x.id!==id&&x.sector===row.sector&&x.categoria===row.categoria&&x.pregunta===row.pregunta&&String(x.observacion||'').trim().toLocaleLowerCase()===updated.toLocaleLowerCase())){alert('Ya existe una observación igual para esta pregunta.');return}
+  row.observacion=updated;row.fechaEdicion=new Date().toISOString();vulnObsWriteLibrary(rows);vulnObsRenderLibrary();
+  allSections().forEach((g,gi)=>g[1].forEach((q,qi)=>vulnObsRefreshSelect(gi+'-'+qi)));
+ };
+ document.getElementById('camVulnObsEditText')?.focus();
 }
 function vulnObsDelete(id){if(!confirm('¿Eliminar esta observación de la biblioteca? Las observaciones ya guardadas en evaluaciones anteriores se conservarán.'))return;vulnObsWriteLibrary(vulnObsReadLibrary().filter(x=>x.id!==id));vulnObsRenderLibrary();allSections().forEach((g,gi)=>g[1].forEach((q,qi)=>vulnObsRefreshSelect(gi+'-'+qi)))}
 const CRITERIOS_VULN={
@@ -3661,11 +3857,13 @@ function render(){
  const sum=document.createElement('summary');sum.textContent=g[0]+' · '+g[1].filter((_,ii)=>state.answers[gi+'-'+ii]).length+'/'+g[1].length+' respondidos';details.appendChild(sum);
  const criterio=document.createElement('div');criterio.className='cam-v-guidance';criterio.style.margin='10px 12px';criterio.innerHTML='<strong>Guía de verificación para el analista:</strong> '+esc(CRITERIOS_VULN[g[0]]||'Observe la condición en el contexto del sector. Compruebe su existencia mediante recorrido, prueba, entrevista o documento y registre evidencia verificable.');details.appendChild(criterio);
  g[1].forEach((q,ii)=>{const key=gi+'-'+ii,item=document.createElement('div');item.className='cam-v-item';
- item.innerHTML='<div class="cam-v-item-title">'+(gi+1)+'.'+(ii+1)+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 5px;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1;min-width:220px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;"><option value="">Biblioteca de esta pregunta (0)</option></select><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:8px 10px;">Guardar observación en biblioteca</button></div><label class="cam-v-note-label" for="camVulnNote_'+key+'">Observación de la condición encontrada</label><small class="cam-v-note-help">Indique ubicación + condición concreta + evidencia disponible. Ejemplo: “En la cámara del acceso norte se observa vegetación que obstruye parcialmente el campo visual”. Evite escribir aquí el riesgo o la solución.</small><textarea id="camVulnNote_'+key+'" rows="3" data-note="'+key+'" placeholder="Describa dónde está la condición, qué encontró y qué evidencia la respalda.">'+esc(state.notes[key]||'')+'</textarea>';
+ item.innerHTML='<div class="cam-v-item-title">'+(gi+1)+'.'+(ii+1)+' '+esc(q)+'</div><div class="cam-v-status">'+[['C','Cumple'],['P','Parcial'],['NC','No cumple'],['NA','No aplica'],['NV','No verificado']].map(([v,l])=>'<label><input type="radio" name="camv-'+key+'" value="'+v+'" '+(state.answers[key]===v?'checked':'')+'> '+l+'</label>').join('')+'</div><label style="display:block;margin:8px 0 4px;font-weight:600;color:#123b5d;font-size:13px;">Responsables de la gestión <span style="color:#b91c1c">*</span></label><div class="cam-v-responsible-options" data-responsible-group="'+key+'">'+RESPONSABLES_GESTION_CATALOGO.map(v=>'<label class="cam-v-responsible-option"><input type="checkbox" data-responsible="'+key+'" value="'+esc(v)+'" '+(normalizarResponsables(state.responsibles[key]).includes(v)?'checked':'')+'> <span>'+esc(v)+'</span></label>').join('')+'</div><small class="cam-v-responsible-help">Puede seleccionar uno o varios responsables. Obligatorio para Parcial / No cumple.</small><div style="margin:10px 0 7px;padding:11px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:8px;"><label for="'+vulnObsId(key)+'" style="display:block;font-weight:800;color:#123b5d;margin-bottom:5px;">CONSULTAR OBSERVACIONES DE LA BIBLIOTECA</label><small style="display:block;color:#475569;margin-bottom:7px;">Seleccione una observación guardada para esta pregunta y pulse “Traer al formulario”.</small><div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;"><select id="'+vulnObsId(key)+'" aria-label="Observaciones guardadas para esta pregunta" style="flex:1 1 260px;min-width:220px;padding:10px;border:1px solid #94a3b8;border-radius:6px;background:#fff;font:inherit;"><option value="">Cargando observaciones de esta pregunta (0)</option></select><button type="button" class="primary" data-use-vuln-obs="'+key+'" style="padding:10px 13px;font-weight:800;">Traer al formulario</button><button type="button" class="secondary" data-edit-vuln-obs-question="'+key+'" style="padding:10px 11px;">Editar guardada</button><button type="button" class="secondary" data-save-vuln-obs="'+key+'" style="padding:10px 11px;">Guardar en biblioteca</button></div></div><div id="camVulnObsInlineEditor_'+key+'" style="display:none"></div></div><label class="cam-v-note-label" for="camVulnNote_'+key+'">Observación de la condición encontrada</label><small class="cam-v-note-help">Indique ubicación + condición concreta + evidencia disponible. Ejemplo: “En la cámara del acceso norte se observa vegetación que obstruye parcialmente el campo visual”. Evite escribir aquí el riesgo o la solución.</small><textarea id="camVulnNote_'+key+'" rows="3" data-note="'+key+'" placeholder="Describa dónde está la condición, qué encontró y qué evidencia la respalda.">'+esc(state.notes[key]||'')+'</textarea>';
  item.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{state.answers[key]=r.value;actualizarGuiaObservacion(item,key);updateSummary();persistCurrent(false)}));
  item.querySelector('textarea').addEventListener('input',e=>{state.notes[key]=e.target.value;actualizarGuiaObservacion(item,key);updateSummary();persistCurrent(false)});
  vulnObsRefreshSelect(key);
  item.querySelector('select[id="'+vulnObsId(key)+'"]').addEventListener('change',()=>vulnObsSelect(key));
+ item.querySelector('[data-use-vuln-obs]').addEventListener('click',()=>vulnObsSelect(key));
+ item.querySelector('[data-edit-vuln-obs-question]').addEventListener('click',()=>vulnObsEditFromQuestion(key));
  item.querySelector('[data-save-vuln-obs]').addEventListener('click',()=>vulnObsSaveFromQuestion(key));
  item.querySelectorAll('input[type="checkbox"][data-responsible="'+key+'"]').forEach(selectorResponsable=>{
   selectorResponsable.addEventListener('change',()=>{
@@ -3764,6 +3962,12 @@ console.info('[TECCHNEX BUILD] TECCHNEX-CAM-INSPECCIONES-V6.2.6-CATALOGO-V61-NUE
 window.CAMVulnerabilidades={
  abrir,cerrar,guardar,nueva,exportarJSON,exportarTexto,
  obtenerSecciones:(nombreSector,version)=>version==='V5'?[...sharedV5,...(sectorV5[nombreSector]||[])]:((version==='V6.1'||version==='V6')&&nombreSector==='Residencial'?residencialAprobadoV61:[...shared,...(sector[nombreSector]||[])]),
+ // CAM-BIBLIOTECA-08E: expone el catálogo que realmente utiliza el formulario activo.
+ obtenerCatalogoBiblioteca:(nombreSector)=>{
+  const sectorNombre=nombreSector||$('camVulnSector').value||'Residencial';
+  const version=String(state.catalogVersion||'V6.1');
+  return {sector:sectorNombre,version,secciones:window.CAMVulnerabilidades.obtenerSecciones(sectorNombre,version)};
+ },
  // Resuelve el catálogo guardado; si falta la versión, compara la cantidad de respuestas
  // válidas con la cantidad de preguntas de cada catálogo. Evita asumir V5 por defecto.
  obtenerSeccionesEvaluacion:(evaluacion)=>{
@@ -8534,6 +8738,673 @@ const datosChecklist = {
         "Tanques y áreas técnicas en condiciones adecuadas"
     ]
 };
+
+// CAM-BIBLIOTECA-08 — Biblioteca independiente de lista de chequeo.
+// Los cambios se guardan como catálogo para nuevas inspecciones; los
+// checklists ya guardados en cada inspección no se modifican.
+const CLAVE_BIBLIOTECA_CHECKLIST_TECCHNEX = "tecchnex_biblioteca_lista_chequeo_v1";
+function cargarBibliotecaChecklistTECCHNEX() {
+    try {
+        const guardada = JSON.parse(localStorage.getItem(CLAVE_BIBLIOTECA_CHECKLIST_TECCHNEX) || "null");
+        if (guardada && typeof guardada === "object" && !Array.isArray(guardada)) {
+            Object.keys(datosChecklist).forEach(area => delete datosChecklist[area]);
+            Object.entries(guardada).forEach(([area, preguntas]) => {
+                if (Array.isArray(preguntas)) datosChecklist[area] = preguntas.filter(p => typeof p === "string" && p.trim());
+            });
+        }
+    } catch (error) {
+        console.warn("No fue posible cargar la biblioteca de chequeo; se conservan las preguntas base.", error);
+    }
+}
+function guardarBibliotecaChecklistTECCHNEX() {
+    // Mantener compatibilidad con el respaldo anterior y persistir el catálogo sectorial vigente.
+    localStorage.setItem(CLAVE_BIBLIOTECA_CHECKLIST_TECCHNEX, JSON.stringify(datosChecklist));
+    const claveVigente = "tecchnex_biblioteca_checklist_" + versionBibliotecaChecklistTECCHNEX + "_" + sectorBibliotecaChecklistTECCHNEX;
+    localStorage.setItem(claveVigente, JSON.stringify(datosChecklist));
+}
+cargarBibliotecaChecklistTECCHNEX();
+
+function abrirPanelBibliotecasTECCHNEX() {
+    document.getElementById("ventanaPanelBibliotecasTECCHNEX")?.remove();
+    const ventana = document.createElement("div");
+    ventana.id = "ventanaPanelBibliotecasTECCHNEX";
+    ventana.style.cssText = "position:fixed;inset:0;z-index:3100;background:rgba(15,23,42,.62);overflow-y:auto;padding:18px;box-sizing:border-box;";
+    ventana.innerHTML = `
+      <section style="max-width:980px;margin:24px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 16px 45px rgba(0,0,0,.28);">
+        <header style="background:#123b5d;color:#fff;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div><h2 style="margin:0;font-size:23px;">📚 Biblioteca TECCHNEX</h2><p style="margin:5px 0 0;opacity:.88;font-size:13px;">Selecciona el contenido que deseas consultar o administrar.</p></div>
+          <button type="button" aria-label="Cerrar biblioteca" onclick="document.getElementById('ventanaPanelBibliotecasTECCHNEX')?.remove()" style="width:44px;height:44px;border:1px solid rgba(255,255,255,.45);border-radius:9px;background:transparent;color:#fff;font-size:27px;cursor:pointer;">×</button>
+        </header>
+        <div class="tecchnex-biblioteca-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:22px;">
+          <button type="button" onclick="document.getElementById('ventanaPanelBibliotecasTECCHNEX')?.remove();abrirBibliotecaRecomendacionesOM22()" style="text-align:left;padding:20px;border:1px solid #cbd5e1;border-top:5px solid #2563eb;border-radius:12px;background:#eff6ff;cursor:pointer;color:#123b5d;min-height:145px;"><span style="font-size:27px;">📋</span><strong style="display:block;font-size:17px;margin:9px 0 5px;">Hallazgos</strong><span style="font-size:13px;color:#475569;">Consultar y administrar hallazgos y recomendaciones.</span></button>
+          <button type="button" onclick="document.getElementById('ventanaPanelBibliotecasTECCHNEX')?.remove();abrirBibliotecaRiesgosOM20()" style="text-align:left;padding:20px;border:1px solid #cbd5e1;border-top:5px solid #d97706;border-radius:12px;background:#fff7ed;cursor:pointer;color:#854d0e;min-height:145px;"><span style="font-size:27px;">⚠️</span><strong style="display:block;font-size:17px;margin:9px 0 5px;">Riesgos</strong><span style="font-size:13px;color:#57534e;">Consultar y administrar riesgos reutilizables.</span></button>
+          <button type="button" onclick="document.getElementById('ventanaPanelBibliotecasTECCHNEX')?.remove();abrirBibliotecaChecklistTECCHNEX()" style="text-align:left;padding:20px;border:1px solid #bbf7d0;border-top:5px solid #16a34a;border-radius:12px;background:#f0fdf4;cursor:pointer;color:#166534;min-height:145px;"><span style="font-size:27px;">☑️</span><strong style="display:block;font-size:17px;margin:9px 0 5px;">Lista de chequeo de vulnerabilidades</strong><span style="font-size:13px;color:#475569;">Consultar y administrar las preguntas del catálogo vigente.</span></button>
+          <button type="button" onclick="mostrarGuiaMetodologicaBibliotecaTECCHNEX()" style="text-align:left;padding:20px;border:1px solid #ddd6fe;border-top:5px solid #7c3aed;border-radius:12px;background:#f5f3ff;cursor:pointer;color:#5b21b6;min-height:145px;"><span style="font-size:27px;">📖</span><strong style="display:block;font-size:17px;margin:9px 0 5px;">Guía metodológica</strong><span style="font-size:13px;color:#475569;">Consultar el estado y alcance de los criterios metodológicos.</span></button>
+        </div>
+      </section>
+      <style>@media(max-width:620px){#ventanaPanelBibliotecasTECCHNEX .tecchnex-biblioteca-grid{grid-template-columns:1fr!important;padding:14px!important;gap:12px!important;}#ventanaPanelBibliotecasTECCHNEX section{margin:4px auto!important;} }</style>`;
+    document.body.appendChild(ventana);
+}
+
+function mostrarGuiaMetodologicaBibliotecaTECCHNEX() {
+    document.getElementById("ventanaGuiaMetodologicaTECCHNEX")?.remove();
+    const ventana = document.createElement("div");
+    ventana.id = "ventanaGuiaMetodologicaTECCHNEX";
+    ventana.style.cssText = "position:fixed;inset:0;z-index:10080;background:rgba(15,23,42,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;";
+    ventana.innerHTML = `
+      <section role="dialog" aria-modal="true" aria-labelledby="tituloGuiaMetodologicaTECCHNEX" style="width:min(1120px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 22px 65px rgba(0,0,0,.3);">
+        <header style="position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;background:#123b5d;color:#fff;border-radius:14px 14px 0 0;">
+          <div><h2 id="tituloGuiaMetodologicaTECCHNEX" style="margin:0;font-size:21px;">📖 Guía metodológica de análisis de vulnerabilidades</h2><p style="margin:5px 0 0;font-size:13px;color:#dbeafe;">Orientación para el analista durante la inspección y evaluación de riesgos.</p></div>
+          <button type="button" onclick="document.getElementById('ventanaGuiaMetodologicaTECCHNEX')?.remove();abrirPanelBibliotecasTECCHNEX();" aria-label="Cerrar guía metodológica" style="flex:0 0 auto;border:1px solid #93c5fd;background:transparent;color:#fff;border-radius:8px;padding:10px 14px;font-size:20px;cursor:pointer;">×</button>
+        </header>
+        <main style="padding:20px 24px 26px;color:#243447;line-height:1.58;">
+          <div style="position:sticky;top:66px;z-index:1;padding:10px;margin:0 0 16px;background:#f8fafc;border:1px solid #dbe4ea;border-radius:9px;">
+            <strong style="display:block;color:#123b5d;font-size:13px;margin:0 0 7px;">Índice de contenidos · seleccione un capítulo</strong>
+            <nav aria-label="Índice de la guía metodológica" style="display:flex;flex-wrap:wrap;gap:6px;">
+              <a href="#capitulo-preparacion" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">1. Preparación</a>
+              <a href="#capitulo-lista" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">2. Lista de chequeo</a>
+              <a href="#capitulo-observacion" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">3. Observaciones</a>
+              <a href="#capitulo-probabilidad" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">4. Probabilidad</a>
+              <a href="#capitulo-impacto" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">5. Impacto</a>
+              <a href="#capitulo-hoja-trabajo" style="padding:6px 9px;background:#dbeafe;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;font-weight:700;">Hoja de trabajo</a>
+              <a href="#capitulo-tratamiento" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">6. Tratamiento</a>
+              <a href="#capitulo-cumplimiento" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">7. Cumplimiento</a>
+              <a href="#capitulo-revision" style="padding:6px 9px;background:#e2e8f0;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;">8. Revisión</a>
+              <a href="#capitulo-ejemplos" style="padding:6px 9px;background:#dbeafe;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;font-weight:700;">Ejemplos</a>
+              <a href="#capitulo-glosario" style="padding:6px 9px;background:#dbeafe;border-radius:6px;color:#123b5d;text-decoration:none;font-size:12px;font-weight:700;">Glosario</a>
+            </nav>
+          </div>
+          <div style="padding:14px 16px;background:#eff6ff;border-left:5px solid #0284c7;border-radius:8px;margin-bottom:18px;">
+            <strong style="color:#123b5d;">Propósito</strong>
+            <p style="margin:5px 0 0;">Orientar la identificación, valoración y documentación de condiciones que puedan comprometer la seguridad de las instalaciones. La guía ayuda a aplicar criterios consistentes; no reemplaza el juicio profesional del analista ni la evidencia observada.</p>
+          </div>
+          <h3 id="capitulo-preparacion" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">1. Preparación de la inspección</h3>
+          <ul style="padding-left:22px;margin-top:6px;">
+            <li>Identifique el cliente, instalación, sector y alcance de la inspección.</li>
+            <li>Revise antecedentes, informes anteriores, incidentes, planos y documentación disponible.</li>
+            <li>Realice recorrido por las áreas y sistemas incluidos en el alcance. Consulte al personal responsable cuando sea necesario.</li>
+            <li>Registre evidencias verificables: ubicación, condición observada, fecha y soporte fotográfico o documental cuando corresponda.</li>
+          </ul>
+          <h3 id="capitulo-lista" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">2. Aplicación de la lista de chequeo</h3>
+          <p>Evalúe cada pregunta de acuerdo con la condición real encontrada. Seleccione una sola respuesta:</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:10px 0 12px;">
+            <div style="padding:10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;"><strong>Cumple</strong><br><small>La condición se encuentra implementada y es verificable.</small></div>
+            <div style="padding:10px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px;"><strong>Parcial</strong><br><small>Existe implementación, pero presenta brechas o cobertura incompleta.</small></div>
+            <div style="padding:10px;border:1px solid #fecaca;background:#fef2f2;border-radius:8px;"><strong>No cumple</strong><br><small>La condición requerida no existe o es insuficiente.</small></div>
+            <div style="padding:10px;border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;"><strong>No aplica</strong><br><small>La pregunta no corresponde a las características de la instalación. Justifique cuando sea necesario.</small></div>
+            <div style="padding:10px;border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;"><strong>No verificado</strong><br><small>No fue posible comprobar la condición durante la inspección. No equivale a cumplimiento.</small></div>
+          </div>
+          <div style="margin:14px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+            <h4 style="margin:0 0 10px;color:#123b5d;font-size:16px;">Cómo diligenciar cada pregunta · paso a paso</h4>
+            <ol style="padding-left:22px;margin:0;">
+              <li style="margin:7px 0;"><strong>Lea la pregunta completa.</strong> Identifique qué elemento, condición o control se debe comprobar y en qué área aplica.</li>
+              <li style="margin:7px 0;"><strong>Verifique en sitio.</strong> Observe directamente, solicite soportes o consulte al responsable. No suponga que una medida existe porque esté mencionada en un documento.</li>
+              <li style="margin:7px 0;"><strong>Seleccione el estado que corresponda.</strong> Use “Cumple” solo si la condición se evidencia; “Parcial” si existe con brechas; “No cumple” si está ausente o es insuficiente; “No aplica” si no corresponde al sitio; y “No verificado” si no fue posible comprobarla.</li>
+              <li style="margin:7px 0;"><strong>Registre la observación.</strong> Describa dónde se encuentra y qué comprobó. Si usa una observación de la biblioteca, tráigala al formulario y ajústela a la situación actual.</li>
+              <li style="margin:7px 0;"><strong>Adjunte evidencia cuando corresponda.</strong> La fotografía o soporte debe permitir reconocer la ubicación o condición descrita. Evite imágenes que no acrediten el hallazgo.</li>
+              <li style="margin:7px 0;"><strong>Revise antes de continuar.</strong> Compruebe que la respuesta, la observación y la evidencia no se contradigan.</li>
+            </ol>
+          </div>
+          <div style="margin:12px 0;padding:12px 14px;border-left:4px solid #d97706;background:#fffbeb;border-radius:7px;">
+            <strong style="color:#92400e;">Errores que debemos evitar</strong>
+            <ul style="margin:6px 0 0;padding-left:20px;">
+              <li>Marcar “Cumple” sin haber verificado la condición.</li>
+              <li>Usar “No aplica” solo porque no se encontró información.</li>
+              <li>Copiar una observación de la biblioteca sin confirmar que describe la instalación inspeccionada.</li>
+              <li>Confundir una condición observada con la consecuencia posible o con la recomendación de mejora.</li>
+              <li>Asignar probabilidad o impacto únicamente a partir de la respuesta seleccionada.</li>
+            </ul>
+          </div>
+          <p><strong>Importante:</strong> una respuesta de lista de chequeo describe el estado de una condición; por sí sola no determina automáticamente el nivel de riesgo.</p>
+          <h3 id="capitulo-observacion" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">3. Registro de la observación</h3>
+          <p>Escriba hechos concretos y verificables. Se recomienda la secuencia:</p>
+          <div style="padding:12px 14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;"><strong>Ubicación + condición encontrada + evidencia disponible.</strong><br><span style="color:#475569;">Ejemplo: “En el tramo norte del cerramiento se observa una altura reducida junto a una estructura externa que facilita el acceso no autorizado”.</span></div>
+          <ul style="padding-left:22px;">
+            <li>Evite redactar conclusiones sin evidencia.</li>
+            <li>No confunda la observación con el riesgo ni con la medida correctiva.</li>
+            <li>Consulte la biblioteca de observaciones para reutilizar textos pertinentes y ajústelos a la condición real de la instalación.</li>
+            <li>La observación reutilizada debe verificarse y actualizarse; no debe copiarse si no describe lo encontrado.</li>
+          </ul>
+          <h3 id="capitulo-probabilidad" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">4. Estimación de la probabilidad</h3>
+          <p>Estime la posibilidad de que el evento de riesgo ocurra dentro de un <strong>horizonte de 12 meses</strong>, considerando las condiciones observadas, antecedentes, exposición, frecuencia, amenazas y desempeño real de las medidas existentes.</p>
+          <p>No asigne la probabilidad únicamente por intuición. Explique brevemente los factores que sustentan la valoración y mantenga el mismo criterio entre preguntas comparables.</p>
+          <div style="margin:14px 0;padding:15px;border:1px solid #bfdbfe;border-radius:10px;background:#f8fbff;">
+            <h4 style="margin:0 0 9px;color:#123b5d;font-size:16px;">Cómo sustentar la probabilidad</h4>
+            <p style="margin:0 0 8px;">Antes de seleccionar el nivel en la matriz vigente, formule el evento de manera concreta: <strong>qué podría ocurrir, dónde y bajo qué condición</strong>. La probabilidad se refiere a ese evento dentro de los próximos 12 meses, no a la gravedad de sus consecuencias.</p>
+            <ol style="padding-left:21px;margin:8px 0;">
+              <li style="margin:6px 0;"><strong>Defina el evento.</strong> Evite expresiones generales como “hay inseguridad”. Describa un suceso evaluable, por ejemplo: “ingreso de una persona no autorizada por el acceso peatonal”.</li>
+              <li style="margin:6px 0;"><strong>Revise antecedentes.</strong> Consulte incidentes, intentos, novedades, reportes y registros disponibles. Diferencie los hechos confirmados de comentarios o información no verificada.</li>
+              <li style="margin:6px 0;"><strong>Analice la exposición.</strong> Considere cuántas veces se presenta la situación, cuánto tiempo permanece expuesta el área y qué tan accesible resulta la condición vulnerable.</li>
+              <li style="margin:6px 0;"><strong>Considere amenazas y entorno.</strong> Revise las circunstancias internas y externas que podrían favorecer el evento, sin asumir que una amenaza ocurrirá necesariamente.</li>
+              <li style="margin:6px 0;"><strong>Verifique los controles existentes.</strong> Compruebe si funcionan, si cubren el punto evaluado y si se aplican de manera constante. La existencia de un control en papel no demuestra por sí sola su eficacia.</li>
+              <li style="margin:6px 0;"><strong>Contraste y registre.</strong> Compare la evidencia con las definiciones de la escala vigente para el sector. Escriba brevemente por qué seleccionó ese nivel.</li>
+            </ol>
+            <div style="padding:11px 12px;border-left:4px solid #0284c7;background:#eff6ff;border-radius:6px;">
+              <strong>Ejemplo orientador · acceso peatonal</strong>
+              <p style="margin:5px 0 0;">Evento: ingreso no autorizado por una puerta que no asegura el cierre. Para estimar la probabilidad, el analista verifica el funcionamiento del cierre, la frecuencia de uso, los registros de novedades, la supervisión y la exposición del acceso. La calificación se asigna comparando esos datos con la escala sectorial; el ejemplo no fija un nivel por sí mismo.</p>
+            </div>
+            <p style="margin:10px 0 0;"><strong>Regla práctica:</strong> si no hay antecedentes, no convierta automáticamente la ausencia de registros en probabilidad baja. Registre la limitación de información y valore las demás evidencias disponibles.</p>
+          </div>
+          <h3 id="capitulo-impacto" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">5. Valoración del impacto</h3>
+          <p>Analice las cinco dimensiones de impacto definidas en la metodología vigente. Para la valoración global se toma como referencia <strong>la dimensión que represente la mayor consecuencia razonablemente sustentada</strong>, evitando que un impacto severo quede oculto por promedios.</p>
+          <p>Documente la razón de la calificación y las personas, operaciones, activos o compromisos que podrían verse afectados, de acuerdo con las dimensiones aplicables.</p>
+          <div style="margin:14px 0;padding:15px;border:1px solid #c7d2fe;border-radius:10px;background:#fafaff;">
+            <h4 style="margin:0 0 9px;color:#123b5d;font-size:16px;">Cómo sustentar el impacto</h4>
+            <p style="margin:0 0 8px;">El impacto responde a una pregunta distinta de la probabilidad: <strong>si el evento ocurre, ¿qué consecuencias podría producir?</strong> No valore únicamente el daño visible en la condición inspeccionada; analice sus posibles efectos sobre las dimensiones establecidas en la metodología vigente.</p>
+            <ol style="padding-left:21px;margin:8px 0;">
+              <li style="margin:6px 0;"><strong>Parta del mismo evento.</strong> Mantenga coherencia con el escenario usado para estimar la probabilidad. No cambie de evento al valorar sus consecuencias.</li>
+              <li style="margin:6px 0;"><strong>Describa consecuencias plausibles.</strong> Identifique qué podría resultar afectado, de qué manera y con qué alcance razonable. Evite escenarios extremos sin sustento.</li>
+              <li style="margin:6px 0;"><strong>Revise cada una de las cinco dimensiones.</strong> Use las definiciones y descriptores de la metodología aprobada para el sector. No omita una dimensión aplicable ni agregue categorías nuevas.</li>
+              <li style="margin:6px 0;"><strong>Compare con la escala vigente.</strong> Asigne a cada dimensión el nivel que corresponda a la consecuencia sustentada, según sus descriptores. Si no existe información suficiente, deje constancia de la incertidumbre en vez de inventar datos.</li>
+              <li style="margin:6px 0;"><strong>Seleccione la mayor consecuencia sustentada.</strong> La valoración global toma la dimensión de mayor impacto razonablemente soportada. No promedie dimensiones ni reduzca el resultado por la presencia de otras consecuencias menores.</li>
+              <li style="margin:6px 0;"><strong>Explique la decisión.</strong> Registre cuál dimensión determinó la valoración y qué evidencia o razonamiento respalda ese resultado.</li>
+            </ol>
+            <div style="padding:11px 12px;border-left:4px solid #6366f1;background:#eef2ff;border-radius:6px;">
+              <strong>Ejemplo orientador · acceso peatonal</strong>
+              <p style="margin:5px 0 0;">Evento: ingreso de una persona no autorizada a través del acceso peatonal cuya puerta no asegura el cierre de manera consistente. Para valorar el impacto, analice las consecuencias plausibles de ese mismo evento en cada una de las cinco dimensiones definidas por la metodología. La calificación final debe corresponder al descriptor de mayor consecuencia que pueda justificarse; no se asigna un nivel automático por la sola existencia de una falla en el mecanismo de cierre.</p>
+            </div>
+            <p style="margin:10px 0 0;"><strong>Importante:</strong> no confunda impacto con probabilidad. Una consecuencia potencialmente grave no demuestra que el evento sea frecuente o probable; de igual forma, un evento frecuente no implica necesariamente el mayor impacto.</p>
+          </div>
+          <div style="margin:12px 0;padding:13px 14px;border:1px solid #dbe4ea;border-radius:9px;background:#f8fafc;">
+            <strong style="color:#123b5d;">Registro mínimo recomendado para cada valoración</strong>
+            <ul style="margin:7px 0 0;padding-left:20px;">
+              <li><strong>Evento:</strong> qué podría ocurrir y dónde.</li>
+              <li><strong>Probabilidad:</strong> nivel seleccionado y evidencia que lo sustenta dentro del horizonte de 12 meses.</li>
+              <li><strong>Impacto:</strong> consecuencias consideradas, dimensión que determina el mayor impacto y justificación.</li>
+              <li><strong>Incertidumbre:</strong> información que no se pudo comprobar y que debe tenerse presente al interpretar la valoración.</li>
+            </ul>
+          </div>
+          <div id="guia-aceptacion-riesgo-residual-archivo-08u" style="margin:14px 0;padding:15px;border:1px solid #2563eb;border-radius:10px;background:#eff6ff;">
+            <h4 style="margin:0 0 8px;color:#123b5d;">Aceptación, escalamiento y responsabilidad frente al riesgo residual</h4>
+            <p style="margin:0 0 10px;color:#475569;">La aceptación del riesgo residual es una decisión expresa de la autoridad competente, tomada después de revisar la valoración vigente, las medidas aplicadas, la evidencia disponible y las consecuencias que permanecen. No equivale a eliminar el riesgo ni sustituye obligaciones legales, contractuales o controles que deban mantenerse.</p>
+            <div style="margin:10px 0;padding:11px 13px;border-left:4px solid #2563eb;background:#fff;border-radius:6px;">
+              <strong>Regla metodológica:</strong> el analista identifica, evalúa y recomienda; no se atribuye por sí mismo la facultad de aceptar el riesgo. La decisión debe corresponder a los responsables y niveles de autorización establecidos en la metodología y acuerdos vigentes para la instalación.
+            </div>
+            <h5 style="margin:12px 0 6px;color:#123b5d;">Criterios para decidir</h5>
+            <ol style="padding-left:22px;margin:6px 0;">
+              <li style="margin:7px 0;"><strong>Confirme la valoración residual.</strong> Verifique que la implementación y eficacia de los controles estén documentadas, que la probabilidad y el impacto hayan sido reevaluados y que el resultado corresponda a la matriz sectorial vigente. Si la eficacia no está comprobada, no presente el riesgo como reducido ni lo cierre por aceptación.</li>
+              <li style="margin:7px 0;"><strong>Determine si procede aceptar o continuar el tratamiento.</strong> Compare el resultado residual con los criterios de aceptación aprobados para la instalación y el sector. Si el riesgo no cumple esos criterios, requiere medidas adicionales o no existe información suficiente para decidir, manténgalo bajo tratamiento y defina acciones, responsable y plazo.</li>
+              <li style="margin:7px 0;"><strong>Verifique la competencia para aceptar.</strong> Identifique quién tiene autoridad según el nivel de riesgo, las responsabilidades contractuales y las reglas aprobadas. El analista puede recomendar; la aceptación corresponde a la instancia autorizada. Para riesgos altos y críticos, obtenga la aceptación de las partes que correspondan según el nivel y las reglas vigentes; no la sustituya por una aprobación unilateral cuando se requiera concurrencia.</li>
+              <li style="margin:7px 0;"><strong>Escale cuando sea necesario.</strong> Remita la decisión a la instancia superior o a las partes autorizadas cuando el riesgo exceda la competencia del responsable, sea alto o crítico conforme a la matriz, persista una consecuencia relevante, fallen los controles, exista desacuerdo o la incertidumbre impida sustentar la aceptación. Registre a quién se escaló, cuándo y cuál fue la respuesta.</li>
+              <li style="margin:7px 0;"><strong>Documente la decisión.</strong> Registre el resultado exacto de la matriz, la justificación, las medidas que permanecen, las condiciones de aceptación, el nombre o cargo de quien decide, las aprobaciones requeridas y la fecha. Si no se autoriza la aceptación, registre la decisión y continúe el tratamiento.</li>
+              <li style="margin:7px 0;"><strong>Mantenga seguimiento.</strong> Asigne responsable, controles que deben continuar, evidencia esperada y fecha de revisión. Reabra la evaluación si cambia la instalación o exposición, aparece un incidente o antecedente relevante, falla un control, vence una condición o se modifica la metodología aplicable.</li>
+            </ol>
+            <h5 style="margin:12px 0 6px;color:#123b5d;">Responsabilidades orientadoras</h5>
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <tbody>
+                  <tr><td style="width:28%;padding:8px;border:1px solid #bfdbfe;background:#dbeafe;"><strong>Analista de riesgos</strong></td><td style="padding:8px;border:1px solid #bfdbfe;background:#fff;">Consolida evidencias, valora el riesgo, explica la incertidumbre y formula una recomendación. No aprueba fuera de sus atribuciones.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #bfdbfe;background:#dbeafe;"><strong>Responsable del tratamiento</strong></td><td style="padding:8px;border:1px solid #bfdbfe;background:#fff;">Ejecuta y conserva los controles, entrega evidencias e informa cambios, fallas o retrasos.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #bfdbfe;background:#dbeafe;"><strong>Instancia autorizada</strong></td><td style="padding:8px;border:1px solid #bfdbfe;background:#fff;">Decide aceptar, rechazar o condicionar la aceptación, dentro de su competencia y con las aprobaciones que correspondan.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #bfdbfe;background:#dbeafe;"><strong>Partes que deben concurrir</strong></td><td style="padding:8px;border:1px solid #bfdbfe;background:#fff;">Cuando las reglas vigentes lo exijan, revisan y dejan constancia de su aceptación conjunta, especialmente para los niveles altos y críticos según el esquema aprobado.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h5 style="margin:12px 0 6px;color:#123b5d;">Registro mínimo de aceptación o escalamiento</h5>
+            <ul style="margin:6px 0 0;padding-left:20px;">
+              <li><strong>Riesgo residual:</strong> evento, ubicación, resultado exacto de la matriz y fecha de reevaluación.</li>
+              <li><strong>Decisión:</strong> aceptado, no aceptado / continúa en tratamiento, o escalado; explicar la razón.</li>
+              <li><strong>Fundamento:</strong> criterios aplicados, consecuencias que permanecen, incertidumbres y controles que deben mantenerse.</li>
+              <li><strong>Autoridad:</strong> nombre o cargo de quien decide, competencia invocada y constancia de las aprobaciones o concurrencias requeridas.</li>
+              <li><strong>Condiciones y seguimiento:</strong> medidas obligatorias, responsable, plazo, fecha de revisión y circunstancias que obligan a reevaluar.</li>
+            </ul>
+            <div style="margin:11px 0 0;padding:10px 12px;border:1px solid #fed7aa;background:#fff7ed;border-radius:7px;">
+              <strong style="color:#9a3412;">Importante:</strong> aceptar un riesgo no significa que sea inocuo, que se haya eliminado ni que puedan suspenderse los controles. La aceptación tampoco autoriza incumplir requisitos legales o contractuales. Si no se identifica claramente la autoridad competente o faltan las aprobaciones exigidas, no registre el riesgo como aceptado: escálelo y mantenga el seguimiento.
+            </div>
+          </div>
+
+<div id="guia-revision-actualizacion-cierre-riesgo-archivo-08u" style="margin:14px 0;padding:15px;border:1px solid #0f766e;border-radius:10px;background:#f0fdfa;">
+  <h4 style="margin:0 0 8px;color:#123b5d;">Revisión periódica, actualización y cierre del ciclo de gestión del riesgo</h4>
+  <p style="margin:0 0 10px;color:#334155;">La gestión del riesgo requiere revisión durante el tiempo. Las condiciones de la instalación, la exposición, los controles y el contexto pueden cambiar. La revisión permite confirmar si el análisis continúa vigente, si requiere actualización o si corresponde cerrar una acción de tratamiento, conservando la trazabilidad del riesgo.</p>
+  <div style="margin:10px 0;padding:11px 13px;border-left:4px solid #0f766e;background:#ffffff;border-radius:6px;">
+    <strong>Regla metodológica:</strong> no elimine ni cierre el registro histórico porque una acción haya terminado. Diferencie el cierre de una actividad o tratamiento del estado del riesgo. Conserve el evento, las valoraciones, las decisiones, las evidencias y las reevaluaciones realizadas.
+  </div>
+  <h5 style="margin:12px 0 6px;color:#123b5d;">Cuándo revisar o actualizar</h5>
+  <ol style="padding-left:22px;margin:0;">
+    <li style="margin:7px 0;"><strong>En la fecha de revisión programada.</strong> Consulte la fecha y frecuencia definidas para el riesgo, el contrato y la instalación. No sustituya los plazos aprobados por una frecuencia general inventada.</li>
+    <li style="margin:7px 0;"><strong>Cuando cambie la instalación o la exposición.</strong> Revise obras, cambios de uso, horarios, ocupación, circulación, activos, procesos, entorno o condiciones que puedan modificar el escenario.</li>
+    <li style="margin:7px 0;"><strong>Después de incidentes o señales relevantes.</strong> Considere incidentes, intentos, novedades, alertas, quejas, fallas y nuevos antecedentes, diferenciando hechos confirmados de información no verificada.</li>
+    <li style="margin:7px 0;"><strong>Cuando un control falle o cambie.</strong> Actualice el análisis si un control deja de funcionar, pierde cobertura, se modifica, vence, no se mantiene o no demuestra la eficacia esperada.</li>
+    <li style="margin:7px 0;"><strong>Cuando cambien los requisitos aplicables.</strong> Verifique cambios en obligaciones legales, contractuales, criterios sectoriales o metodología aprobada que afecten la evaluación o el tratamiento.</li>
+    <li style="margin:7px 0;"><strong>Cuando la información sea insuficiente o contradictoria.</strong> Registre la limitación, solicite verificación y evite presentar como confirmado un dato que no ha sido comprobado.</li>
+  </ol>
+  <h5 style="margin:14px 0 6px;color:#123b5d;">Secuencia de revisión</h5>
+  <ol style="padding-left:22px;margin:0;">
+    <li style="margin:7px 0;"><strong>Recupere el registro vigente.</strong> Identifique el evento, ubicación, condición, evidencia, valoración, controles, responsables, decisiones y última fecha de revisión. Mantenga la trazabilidad con el registro anterior.</li>
+    <li style="margin:7px 0;"><strong>Compruebe qué cambió.</strong> Compare la situación actual con la condición y exposición documentadas. Registre la fecha, fuente y evidencia de cada cambio relevante.</li>
+    <li style="margin:7px 0;"><strong>Determine si se requiere reevaluar.</strong> Si el escenario, la exposición, los controles o los criterios aplicables cambiaron de manera relevante, actualice el análisis. Si no cambiaron, deje constancia de la revisión y de la evidencia consultada.</li>
+    <li style="margin:7px 0;"><strong>Reevalúe sin alterar las reglas.</strong> Cuando proceda, valore nuevamente el mismo evento o documente claramente por qué el escenario cambió y debe formularse uno nuevo. Utilice las escalas y la matriz sectorial vigentes; no invente umbrales ni aplique reducciones automáticas.</li>
+    <li style="margin:7px 0;"><strong>Actualice el tratamiento y las responsabilidades.</strong> Registre medidas pendientes o nuevas, responsable, plazo, evidencia esperada y fecha de verificación. Escale las decisiones que excedan las atribuciones del responsable.</li>
+    <li style="margin:7px 0;"><strong>Registre la conclusión.</strong> Indique si el riesgo continúa bajo tratamiento, queda sujeto a controles y seguimiento, requiere escalamiento o si una acción de tratamiento puede cerrarse por cumplimiento verificado. La aceptación del riesgo, cuando proceda, debe seguir los criterios y autorizaciones vigentes.</li>
+  </ol>
+  <h5 style="margin:14px 0 6px;color:#123b5d;">Diferencia entre cerrar una acción y cerrar un riesgo</h5>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;background:#ffffff;font-size:0.92em;">
+      <tbody>
+        <tr><th style="text-align:left;padding:8px;border:1px solid #cbd5e1;background:#e2e8f0;width:28%;">Cierre de una acción</th><td style="padding:8px;border:1px solid #cbd5e1;">Puede registrarse cuando la actividad fue ejecutada y verificada según el criterio definido. Conserve evidencia de implementación y eficacia. Esto no significa por sí solo que el riesgo desapareció.</td></tr>
+        <tr><th style="text-align:left;padding:8px;border:1px solid #cbd5e1;background:#e2e8f0;">Estado del riesgo</th><td style="padding:8px;border:1px solid #cbd5e1;">Debe mantenerse trazable según su valoración actual, controles remanentes, decisión de aceptación cuando corresponda y seguimiento requerido. No borre el historial ni oculte el riesgo residual.</td></tr>
+        <tr><th style="text-align:left;padding:8px;border:1px solid #cbd5e1;background:#e2e8f0;">Nuevo escenario</th><td style="padding:8px;border:1px solid #cbd5e1;">Si cambian sustancialmente el evento, la ubicación o las condiciones, documente el cambio y genere la evaluación que corresponda, conservando el vínculo con el análisis anterior.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h5 style="margin:14px 0 6px;color:#123b5d;">Registro mínimo de revisión</h5>
+  <ul style="padding-left:22px;margin:0;">
+    <li style="margin:6px 0;"><strong>Identificación:</strong> referencia del riesgo, evento, ubicación y fecha de revisión.</li>
+    <li style="margin:6px 0;"><strong>Responsables:</strong> persona o cargo que revisa y responsables de las acciones.</li>
+    <li style="margin:6px 0;"><strong>Cambios y evidencias:</strong> qué cambió o se confirmó, fuente, fecha y soportes consultados.</li>
+    <li style="margin:6px 0;"><strong>Resultado:</strong> análisis vigente, reevaluación cuando aplique, resultado de matriz y justificación.</li>
+    <li style="margin:6px 0;"><strong>Acciones y decisión:</strong> medidas pendientes, estado de tratamiento, aceptación o escalamiento autorizado y condiciones.</li>
+    <li style="margin:6px 0;"><strong>Próxima revisión:</strong> fecha o condición que la activa y evidencia que deberá verificarse.</li>
+  </ul>
+  <div style="margin:12px 0 0;padding:11px 13px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#92400e;">
+    <strong>Importante:</strong> no cierre un tratamiento únicamente porque se informó que fue realizado. Verifique su ejecución y eficacia. No cierre ni elimine el historial del riesgo por haber concluido una actividad; documente la valoración vigente y mantenga los controles y revisiones que correspondan.
+  </div>
+</div>
+
+
+          <h3 id="capitulo-hoja-trabajo" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">Hoja de trabajo · análisis de un riesgo paso a paso</h3>
+          <p>Utilice esta secuencia como apoyo para documentar un escenario de riesgo. Es una guía de razonamiento y registro: <strong>no reemplaza los campos, escalas, matriz ni validaciones del módulo</strong>. Las calificaciones deben tomarse de la metodología vigente y aplicable al sector.</p>
+          <div style="margin:12px 0;padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+            <h4 style="margin:0 0 10px;color:#123b5d;">Secuencia de análisis</h4>
+            <ol style="padding-left:22px;margin:0;">
+              <li style="margin:7px 0;"><strong>Contexto y ubicación.</strong> Identifique instalación, área, activo o proceso y delimite el punto inspeccionado.</li>
+              <li style="margin:7px 0;"><strong>Condición observada.</strong> Registre únicamente lo comprobado en sitio y la evidencia disponible.</li>
+              <li style="margin:7px 0;"><strong>Evento de riesgo.</strong> Describa qué podría ocurrir como consecuencia de esa condición. Evite confundir la vulnerabilidad con el evento.</li>
+              <li style="margin:7px 0;"><strong>Probabilidad.</strong> Estime la posibilidad de que el evento ocurra en los próximos 12 meses, sustentándola con antecedentes, exposición, amenazas y controles verificados.</li>
+              <li style="margin:7px 0;"><strong>Impacto.</strong> Examine las cinco dimensiones definidas en la metodología sectorial y seleccione la mayor consecuencia sustentada.</li>
+              <li style="margin:7px 0;"><strong>Nivel de riesgo.</strong> Combine probabilidad e impacto con la matriz y los umbrales vigentes. No invente ni adapte valores.</li>
+              <li style="margin:7px 0;"><strong>Tratamiento y seguimiento.</strong> Proponga medidas relacionadas con la causa o condición, defina responsable y plazo, y establezca cómo se comprobará su ejecución.</li>
+            </ol>
+          </div>
+          <div style="margin:14px 0;padding:15px;border:1px solid #bfdbfe;border-radius:10px;background:#f8fbff;">
+            <h4 style="margin:0 0 10px;color:#123b5d;">Ejemplo guiado · acceso peatonal</h4>
+            <p style="margin:0 0 10px;color:#475569;">Ejemplo ilustrativo para comprender la secuencia. No constituye una calificación oficial ni asigna niveles numéricos.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px;">
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>1. Contexto</strong><p style="margin:5px 0 0;">Acceso peatonal principal de una instalación residencial.</p></div>
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>2. Condición observada</strong><p style="margin:5px 0 0;">Durante la inspección se comprueba que la puerta no asegura el cierre de manera consistente. Se registra evidencia de la prueba.</p></div>
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>3. Evento</strong><p style="margin:5px 0 0;">Ingreso de una persona no autorizada a través del acceso peatonal.</p></div>
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>4. Probabilidad</strong><p style="margin:5px 0 0;">Revisar frecuencia de uso, registros de novedades, exposición, supervisión y funcionamiento de controles durante el horizonte de 12 meses. Seleccionar el descriptor que corresponda en la escala vigente.</p></div>
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>5. Impacto</strong><p style="margin:5px 0 0;">Analizar las consecuencias plausibles en cada una de las cinco dimensiones establecidas. La dimensión con mayor consecuencia sustentada determina la valoración global.</p></div>
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>6. Nivel</strong><p style="margin:5px 0 0;">Aplicar la matriz y los umbrales aprobados para el sector. El ejemplo no predetermina un nivel.</p></div>
+              <div style="padding:10px;background:#fff;border:1px solid #dbe4ea;border-radius:8px;"><strong>7. Tratamiento</strong><p style="margin:5px 0 0;">Ajustar o reparar el mecanismo de cierre, verificar su funcionamiento y revisar el control de acceso. Asignar responsable y fecha de seguimiento.</p></div>
+            </div>
+          </div>
+          <div style="margin:14px 0;padding:15px;border:1px solid #0e7490;border-radius:10px;background:#f0fdfa;">
+            <h4 style="margin:0 0 8px;color:#123b5d;">Caso práctico integral · deterioro del cerramiento perimetral</h4>
+            <p style="margin:0 0 10px;color:#475569;"><strong>Ejemplo didáctico:</strong> los hechos descritos son supuestos para enseñar la secuencia de análisis. Antes de usarlo en una instalación real, sustituya cada dato por evidencia comprobada. No constituye una calificación oficial ni reemplaza la escala o matriz sectorial vigente.</p>
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <tbody>
+                  <tr><td style="width:27%;padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>1. Ubicación / área</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Tramo norte del cerramiento perimetral de la instalación.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>2. Condición comprobada</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Durante el recorrido se observa un tramo deteriorado con una abertura que reduce la continuidad de la barrera física. La condición debe describirse con sus dimensiones y ubicación exacta en el registro real.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>3. Evidencia / antecedente</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Fotografía fechada del tramo, anotación de ubicación y resultado de la inspección visual. Consultar el libro de novedades y reportes disponibles; si no hay antecedentes, dejar constancia de que no se encontraron registros, sin asumir por ello probabilidad baja.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>4. Evento de riesgo</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Ingreso de una persona no autorizada a la instalación a través del tramo deteriorado del cerramiento perimetral.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>5. Probabilidad y justificación</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Evaluar la posibilidad de que ese evento ocurra dentro de los próximos 12 meses. Revisar accesibilidad y dimensiones de la abertura, exposición del tramo, frecuencia de rondas, iluminación, vigilancia, cobertura de CCTV y antecedentes confirmados. Seleccionar el descriptor únicamente después de contrastar esos datos con la escala sectorial vigente y registrar la razón. Este ejemplo no asigna un nivel.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>6. Impacto y dimensión determinante</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Partir del mismo evento de ingreso no autorizado. Examinar las cinco dimensiones con sus nombres y descriptores oficiales vigentes para el sector. En cada una, describir la consecuencia plausible y la evidencia o razonamiento que la respalda. Comparar los descriptores y registrar como determinante la dimensión con la mayor consecuencia sustentada. No promediar ni inventar niveles; si falta información, documentar la incertidumbre.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>7. Nivel de riesgo</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Cruzar los niveles de probabilidad e impacto ya seleccionados en la matriz sectorial aplicable. Registrar el resultado que arroje esa matriz. No se incluye un nivel numérico o una banda en este ejemplo porque depende de la escala y los umbrales aprobados para el sector.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>8. Tratamiento / responsable / plazo</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Reparar y reforzar el tramo deteriorado; mientras se ejecuta la reparación, definir una medida temporal de vigilancia compatible con las condiciones de la instalación. Responsable propuesto: área de mantenimiento, con verificación del responsable de seguridad. Plazo ilustrativo: establecer fecha concreta según urgencia, disponibilidad y nivel obtenido; no adoptar este plazo sin evaluación.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>9. Verificación de seguimiento</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Registrar fecha de revisión, fotografía posterior, confirmación de que la abertura fue corregida y comprobación de que la medida temporal fue retirada solo cuando la barrera quedó restablecida. Si persiste una brecha o la reparación no es eficaz, mantener el hallazgo abierto y redefinir el tratamiento.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin:10px 0 0;"><strong>Lectura metodológica:</strong> la condición es el deterioro del cerramiento; el evento es el ingreso no autorizado; la probabilidad estima la posibilidad de ese evento en 12 meses; el impacto analiza sus consecuencias; y el tratamiento actúa sobre la condición y la exposición identificadas.</p>
+          </div>
+          <div id="guia-riesgo-residual-archivo-08u" style="margin:14px 0;padding:15px;border:1px solid #0f766e;border-radius:10px;background:#f0fdfa;">
+            <h4 style="margin:0 0 8px;color:#123b5d;">Evaluación y seguimiento del riesgo residual</h4>
+            <p style="margin:0 0 10px;color:#475569;">El riesgo residual es el riesgo que permanece después de considerar los controles y las medidas de tratamiento aplicables. Su valoración requiere comprobar qué medidas fueron implementadas y si funcionan en las condiciones reales de la instalación. La sola ejecución de una actividad no demuestra que el riesgo haya disminuido.</p>
+            <div style="margin:10px 0;padding:11px 13px;border-left:4px solid #0f766e;background:#fff;border-radius:6px;">
+              <strong>Regla metodológica:</strong> no reduzca automáticamente la probabilidad, el impacto ni el nivel de riesgo por declarar una medida como ejecutada. Primero verifique la implementación y eficacia del control; después reevalúe el mismo evento con la escala y matriz sectorial vigentes.
+            </div>
+            <h5 style="margin:12px 0 6px;color:#123b5d;">Secuencia para valorar el riesgo residual</h5>
+            <ol style="padding-left:22px;margin:6px 0;">
+              <li style="margin:7px 0;"><strong>Conserve el escenario inicial.</strong> Mantenga identificado el mismo evento de riesgo, la ubicación y la condición que dieron origen al análisis. Si el escenario cambió, documente el cambio y determine si corresponde realizar un análisis nuevo.</li>
+              <li style="margin:7px 0;"><strong>Identifique las medidas aplicadas.</strong> Registre qué tratamiento se ejecutó, quién fue responsable, cuándo se realizó y qué control quedó funcionando. Diferencie las acciones terminadas de las pendientes o parciales.</li>
+              <li style="margin:7px 0;"><strong>Compruebe la implementación.</strong> Revise soportes verificables, por ejemplo fotografías fechadas, actas, pruebas de funcionamiento, registros de mantenimiento o inspecciones posteriores. No marque una medida como implementada sin evidencia suficiente.</li>
+              <li style="margin:7px 0;"><strong>Evalúe la eficacia.</strong> Compruebe si el control actúa sobre la condición o exposición identificada, si funciona de forma consistente y si cubre el punto evaluado. Una reparación visual no basta cuando aún no se ha comprobado su funcionamiento.</li>
+              <li style="margin:7px 0;"><strong>Reevalúe la probabilidad.</strong> Estime nuevamente la posibilidad de que ocurra el mismo evento dentro del horizonte metodológico de 12 meses, considerando la condición actual, exposición, antecedentes, amenazas y controles cuya eficacia fue verificada. No aplique descuentos automáticos.</li>
+              <li style="margin:7px 0;"><strong>Reevalúe el impacto.</strong> Analice de nuevo las cinco dimensiones oficiales para el mismo evento y seleccione la mayor consecuencia razonablemente sustentada. No reduzca el impacto solo porque se reparó una vulnerabilidad; modifíquelo únicamente si existe una razón técnica y evidencia de que las consecuencias posibles cambiaron.</li>
+              <li style="margin:7px 0;"><strong>Determine el riesgo residual.</strong> Cruce los nuevos niveles de probabilidad e impacto en la matriz sectorial vigente. Registre el resultado exacto de la matriz y la fecha de reevaluación. No cree fórmulas, bandas ni umbrales adicionales.</li>
+              <li style="margin:7px 0;"><strong>Defina la decisión y el seguimiento.</strong> Registre si el riesgo permanece, disminuyó, aumentó o requiere más tratamiento, sustentando la conclusión. Asigne responsable, plazo y próxima verificación; cualquier aceptación debe cumplir las reglas y autorizaciones vigentes.</li>
+            </ol>
+            <h5 style="margin:13px 0 6px;color:#123b5d;">Ejemplo orientador · cerramiento perimetral reparado</h5>
+            <p style="margin:0 0 9px;color:#475569;">Continuación didáctica del caso anterior. Los hechos son supuestos y deben reemplazarse por evidencias reales; no se asignan niveles ni se predetermina el resultado de la matriz.</p>
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <tbody>
+                  <tr><td style="width:28%;padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>1. Evento que se conserva</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Ingreso de una persona no autorizada a la instalación a través del tramo deteriorado del cerramiento perimetral.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>2. Tratamiento ejecutado</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Se informa que el tramo fue reparado y reforzado. Registrar la fecha, el responsable y el alcance real de la intervención.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>3. Evidencia de implementación</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Fotografías fechadas antes y después, registro de mantenimiento y comprobación física de que la abertura quedó cerrada.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>4. Verificación de eficacia</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Inspeccionar la firmeza y continuidad de la barrera, revisar puntos adyacentes y comprobar que la medida temporal de vigilancia se mantiene hasta confirmar la reparación. Si persiste una abertura o el refuerzo falla, la medida no es eficaz y debe mantenerse el tratamiento abierto.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>5. Nueva probabilidad</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Valorar de nuevo la posibilidad del mismo ingreso no autorizado durante los próximos 12 meses, usando la condición reparada y los controles comprobados. Seleccionar el descriptor de la escala sectorial; no asumir automáticamente que la probabilidad bajó.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>6. Nuevo impacto</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Revisar las cinco dimensiones para el mismo evento. La reparación puede reducir la exposición o posibilidad de ocurrencia, pero no necesariamente cambia las consecuencias si el evento llegara a ocurrir. Justificar cualquier cambio con evidencia.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>7. Resultado residual</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Cruzar los nuevos niveles seleccionados en la matriz sectorial vigente y registrar su resultado. Si no se ha comprobado la eficacia o falta información, dejar constancia de la limitación y no declarar una reducción.</td></tr>
+                  <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#e6fffb;"><strong>8. Seguimiento</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Definir una próxima inspección, responsable y evidencia esperada. Si reaparece el deterioro, cambia la exposición o falla el control, revisar el tratamiento y reevaluar el riesgo.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin:11px 0 0;padding:10px 12px;border:1px solid #fed7aa;background:#fff7ed;border-radius:7px;">
+              <strong style="color:#9a3412;">Importante:</strong> si la medida está pendiente, es parcial o no se ha verificado su eficacia, no presente el riesgo residual como una valoración reducida confirmada. Mantenga visible el estado de la medida y programe la comprobación necesaria.
+            </div>
+            <p style="margin:10px 0 0;"><strong>Registro mínimo recomendado:</strong> evento original, tratamiento aplicado, responsable y fecha, evidencia de implementación, resultado de la prueba de eficacia, nueva probabilidad y justificación, nuevo impacto y dimensión determinante, resultado de la matriz, responsable del seguimiento y fecha de próxima revisión.</p>
+          </div>
+          <div style="margin:14px 0;padding:15px;border:1px solid #dbe4ea;border-radius:10px;background:#fff;">
+            <h4 style="margin:0 0 9px;color:#123b5d;">Plantilla de registro para diligenciar</h4>
+            <p style="margin:0 0 10px;color:#475569;">Puede utilizar esta lista como control antes de guardar el análisis en el módulo.</p>
+            <table style="width:100%;border-collapse:collapse;font-size:13px;">
+              <tbody>
+                <tr><td style="width:31%;padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Ubicación / área</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">________________________________________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Condición comprobada</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">________________________________________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Evidencia / antecedente</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">________________________________________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Evento de riesgo</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">________________________________________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Probabilidad y justificación</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Nivel según escala vigente: __________<br>Justificación: __________________________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Impacto y dimensión determinante</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Nivel según escala vigente: __________<br>Dimensión / consecuencia: ______________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Nivel de riesgo</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">Resultado según matriz sectorial: __________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Tratamiento / responsable / plazo</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">________________________________________</td></tr>
+                <tr><td style="padding:8px;border:1px solid #cbd5e1;background:#f1f5f9;"><strong>Verificación de seguimiento</strong></td><td style="padding:8px;border:1px solid #cbd5e1;">________________________________________</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="padding:11px 13px;border-left:4px solid #0f766e;background:#f0fdfa;border-radius:6px;margin:12px 0;"><strong>Control final:</strong> el evento debe corresponder a la condición observada; la probabilidad debe estar sustentada en el horizonte de 12 meses; el impacto debe reflejar la mayor consecuencia entre las dimensiones aplicables; y el tratamiento debe responder al riesgo identificado.</div>
+          
+<div id="guia-residual-consolidada-08u" style="margin:14px 0;padding:14px;border:1px solid #0f766e;border-radius:10px;background:#f0fdfa;">
+<h4 style="margin:0 0 7px;color:#123b5d;">Riesgo residual: decisión y seguimiento</h4>
+<p style="margin:0 0 8px;">Después de aplicar un tratamiento, el analista debe comprobar su eficacia y reevaluar el riesgo. La ejecución de una acción no significa, por sí sola, que el riesgo haya disminuido o desaparecido.</p>
+<h5 style="margin:9px 0 4px;color:#123b5d;">1. Reevaluación</h5>
+<ul style="margin:0;padding-left:20px;">
+<li>Verifique la implementación y eficacia de los controles mediante evidencias.</li>
+<li>Reevalúe la probabilidad del mismo evento en el horizonte de 12 meses y las cinco dimensiones del impacto.</li>
+<li>Determine el resultado con la matriz sectorial vigente, sin descuentos automáticos ni umbrales inventados.</li>
+</ul>
+<h5 style="margin:9px 0 4px;color:#123b5d;">2. Decisión</h5>
+<ul style="margin:0;padding-left:20px;">
+<li>El analista evalúa y recomienda; la aceptación corresponde a la autoridad competente.</li>
+<li>Si no se cumplen los criterios aprobados o la eficacia no está demostrada, continúe el tratamiento.</li>
+<li>Escale cuando el riesgo exceda las atribuciones del responsable. Para riesgos altos y críticos, obtenga la aceptación de las partes que correspondan según las reglas vigentes.</li>
+<li>Documente resultado, justificación, controles remanentes, decisión, autoridad, aprobaciones y fecha.</li>
+</ul>
+<h5 style="margin:9px 0 4px;color:#123b5d;">3. Revisión y trazabilidad</h5>
+<ul style="margin:0;padding-left:20px;">
+<li>Revise en la fecha programada y ante cambios en la instalación, exposición, controles, requisitos o después de incidentes relevantes.</li>
+<li>Actualice la evaluación cuando cambie el escenario y conserve el vínculo con el registro anterior.</li>
+<li>Registre evidencias, responsables, acciones pendientes y próxima revisión.</li>
+</ul>
+<p style="margin:8px 0 0;padding:8px 10px;background:#fff;border-left:4px solid #0f766e;"><strong>Recuerde:</strong> puede cerrarse una acción cuando su ejecución y verificación estén documentadas; el riesgo y su historial no se eliminan por ese motivo. Mantenga la valoración residual, los controles y el seguimiento que correspondan.</p>
+</div>
+<h3 id="capitulo-tratamiento" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">6. Determinación y tratamiento del riesgo</h3>
+          <ul style="padding-left:22px;">
+            <li>Determine el nivel de riesgo combinando probabilidad e impacto mediante la matriz y las bandas vigentes para el sector evaluado.</li>
+            <li>Utilice los umbrales sectoriales correspondientes; no traslade automáticamente criterios de un sector a otro.</li>
+            <li>Considere la eficacia de los controles como información para el análisis, pero no aplique descuentos automáticos sin sustento metodológico.</li>
+            <li>Proponga medidas concretas, responsables y plazos proporcionales al nivel de riesgo.</li>
+            <li>La aceptación de riesgos altos o críticos requiere decisión expresa y documentada de las partes responsables, conforme al nivel y a las reglas de aceptación aplicables.</li>
+          </ul>
+          <h3 id="capitulo-cumplimiento" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">7. Cumplimiento legal y regulatorio</h3>
+          <p>Revise las obligaciones legales, reglamentarias, contractuales y técnicas relacionadas con la condición evaluada. Registre los incumplimientos como información complementaria relevante para el análisis; el cumplimiento normativo no sustituye la valoración del riesgo.</p>
+          <h3 id="capitulo-revision" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">8. Revisión de calidad antes de cerrar</h3>
+          <ul style="padding-left:22px;">
+            <li>Verifique que las respuestas correspondan a lo observado y que las preguntas “No aplica” o “No verificado” estén justificadas.</li>
+            <li>Compruebe que cada observación indique ubicación y condición concreta.</li>
+            <li>Confirme que la probabilidad, el impacto y el nivel de riesgo tengan sustento.</li>
+            <li>Revise que las recomendaciones respondan a los riesgos identificados y tengan responsables y plazos cuando corresponda.</li>
+            <li>Compruebe que las fotografías y demás evidencias correspondan a la pregunta y a la instalación evaluada.</li>
+          </ul>
+          <h3 id="capitulo-ejemplos" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">9. Ejemplos prácticos de observación</h3>
+          <p>Los siguientes ejemplos ilustran cómo describir hechos. Deben adaptarse a la evidencia de cada instalación; no son diagnósticos automáticos ni respuestas predeterminadas.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;">
+            <article style="padding:12px;border:1px solid #dbe4ea;border-radius:8px;background:#fff;"><strong style="color:#123b5d;">Cerramiento perimetral</strong><p style="margin:6px 0 0;">En el costado oriental se observa un tramo de cerramiento de baja altura junto a una estructura exterior que podría facilitar el acceso al interior.</p></article>
+            <article style="padding:12px;border:1px solid #dbe4ea;border-radius:8px;background:#fff;"><strong style="color:#123b5d;">CCTV</strong><p style="margin:6px 0 0;">La cámara ubicada en el acceso vehicular presenta vegetación que obstruye parcialmente el campo visual del ingreso.</p></article>
+            <article style="padding:12px;border:1px solid #dbe4ea;border-radius:8px;background:#fff;"><strong style="color:#123b5d;">Control de acceso</strong><p style="margin:6px 0 0;">En el acceso peatonal se evidencia que el mecanismo de cierre no asegura el cierre completo de la puerta después del ingreso.</p></article>
+            <article style="padding:12px;border:1px solid #dbe4ea;border-radius:8px;background:#fff;"><strong style="color:#123b5d;">Iluminación</strong><p style="margin:6px 0 0;">En el sendero lateral se identifican luminarias fuera de servicio y zonas con visibilidad reducida durante la noche.</p></article>
+          </div>
+          <h3 id="capitulo-glosario" style="scroll-margin-top:82px;color:#123b5d;margin:22px 0 8px;padding-top:8px;border-bottom:1px solid #e2e8f0;padding-bottom:6px;">10. Glosario técnico</h3>
+          <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:9px;margin:10px 0;">
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Activo</strong></dt><dd style="margin:3px 0 0;">Persona, instalación, información, proceso o recurso que requiere protección.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Amenaza</strong></dt><dd style="margin:3px 0 0;">Circunstancia, actor o evento con capacidad de causar daño.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Vulnerabilidad</strong></dt><dd style="margin:3px 0 0;">Debilidad o condición que puede ser aprovechada o aumentar la exposición frente a una amenaza.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Riesgo</strong></dt><dd style="margin:3px 0 0;">Efecto de la incertidumbre sobre los objetivos, valorado según los criterios de la metodología.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Probabilidad</strong></dt><dd style="margin:3px 0 0;">Estimación de la posibilidad de ocurrencia del evento dentro del horizonte definido.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Impacto</strong></dt><dd style="margin:3px 0 0;">Consecuencia que podría producirse si el evento ocurre.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Control</strong></dt><dd style="margin:3px 0 0;">Medida existente o planificada que modifica el riesgo.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Riesgo residual</strong></dt><dd style="margin:3px 0 0;">Riesgo que permanece después de considerar los controles aplicables.</dd></div>
+            <div style="padding:10px;border:1px solid #dbe4ea;border-radius:8px;"><dt><strong>Tratamiento</strong></dt><dd style="margin:3px 0 0;">Acción para modificar el riesgo, por ejemplo reducirlo, evitarlo, compartirlo o aceptarlo conforme a los criterios aplicables.</dd></div>
+          </dl>
+          <div style="margin:12px 0;padding:12px 14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;">
+            <strong style="color:#9a3412;">Control documental</strong>
+            <p style="margin:5px 0 0;">Versión de esta guía: 1.1 · Estado: propuesta para validación interna · Fecha: 28 de diciembre de 2026.</p>
+            <p style="margin:5px 0 0;font-size:13px;">Los valores numéricos de escalas, bandas y umbrales deben corresponder a la matriz sectorial aprobada en la aplicación. Esta guía no introduce ni reemplaza esos parámetros.</p>
+          </div>
+          <div style="margin-top:20px;padding:13px 15px;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;">
+            <strong style="color:#123b5d;">Criterio rector TECCHNEX</strong>
+            <p style="margin:5px 0 0;">Analizar con objetividad, documentar con evidencia y recomendar acciones proporcionales. La lista de chequeo orienta la inspección; la valoración profesional determina y sustenta el riesgo.</p>
+            <small style="display:block;margin-top:8px;color:#64748b;">Documento de orientación metodológica. Aplicar junto con la matriz, escalas, umbrales sectoriales y procedimientos vigentes aprobados para la versión de la metodología utilizada.</small>
+          </div>
+        </main>
+        <footer style="position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;">
+          <button type="button" onclick="document.getElementById('ventanaGuiaMetodologicaTECCHNEX')?.remove();abrirPanelBibliotecasTECCHNEX();" style="border:0;background:#123b5d;color:#fff;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;">Cerrar guía y volver a Biblioteca</button>
+        </footer>
+      </section>
+      <style>@media(max-width:620px){#ventanaGuiaMetodologicaTECCHNEX main{padding:15px!important;}#ventanaGuiaMetodologicaTECCHNEX header{padding:13px!important;}#ventanaGuiaMetodologicaTECCHNEX header h2{font-size:17px!important;}}</style>`;
+    document.body.appendChild(ventana);
+}
+
+
+// CAM-BIBLIOTECA-08E — Conexión oficial con el catálogo de Análisis de Vulnerabilidades.
+// La biblioteca no accede a variables privadas ni mantiene una copia paralela de preguntas.
+let sectorBibliotecaChecklistTECCHNEX = "Residencial";
+let versionBibliotecaChecklistTECCHNEX = "V6.1";
+
+function sincronizarBibliotecaConChecklistVigenteTECCHNEX(sectorSolicitado) {
+    try {
+        const api = window.CAMVulnerabilidades;
+        if (!api || typeof api.obtenerCatalogoBiblioteca !== "function") {
+            console.error("La interfaz pública de Análisis de Vulnerabilidades no está disponible.");
+            return false;
+        }
+        const selectorAnalisis = document.getElementById("camVulnSector");
+        const sectorActivo = sectorSolicitado ||
+            (selectorAnalisis && selectorAnalisis.value) ||
+            sectorBibliotecaChecklistTECCHNEX ||
+            "Residencial";
+        const catalogo = api.obtenerCatalogoBiblioteca(sectorActivo);
+        if (!catalogo || !Array.isArray(catalogo.secciones) || !catalogo.secciones.length) {
+            console.error("El análisis no devolvió secciones para la biblioteca.");
+            return false;
+        }
+
+        Object.keys(datosChecklist).forEach(area => delete datosChecklist[area]);
+        catalogo.secciones.forEach(([area, preguntas]) => {
+            if (typeof area === "string" && Array.isArray(preguntas)) {
+                // Mantiene la misma referencia de preguntas que utiliza el análisis.
+                datosChecklist[area] = preguntas;
+            }
+        });
+        sectorBibliotecaChecklistTECCHNEX = catalogo.sector;
+        versionBibliotecaChecklistTECCHNEX = catalogo.version;
+        return Object.keys(datosChecklist).length > 0;
+    } catch (error) {
+        console.error("Error conectando Biblioteca con Análisis de Vulnerabilidades:", error);
+        return false;
+    }
+}
+
+function abrirBibliotecaChecklistTECCHNEX() {
+    sincronizarBibliotecaConChecklistVigenteTECCHNEX();
+    document.getElementById("ventanaBibliotecaChecklistTECCHNEX")?.remove();
+    const ventana = document.createElement("div");
+    ventana.id = "ventanaBibliotecaChecklistTECCHNEX";
+    ventana.style.cssText = "position:fixed;inset:0;z-index:3150;background:rgba(15,23,42,.68);overflow-y:auto;padding:12px;box-sizing:border-box;";
+    ventana.innerHTML = `<section style="width:min(1320px,100%);min-height:calc(100vh - 24px);margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 12px 35px rgba(0,0,0,.25);display:flex;flex-direction:column;">
+      <header style="background:#123b5d;color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:2;"><div><h2 style="margin:0;font-size:21px;">☑️ Biblioteca de lista de chequeo de vulnerabilidades</h2><p style="margin:5px 0 0;font-size:12px;opacity:.9;">Preguntas del catálogo vigente de análisis de vulnerabilidades.</p></div><button type="button" onclick="document.getElementById('ventanaBibliotecaChecklistTECCHNEX')?.remove();abrirPanelBibliotecasTECCHNEX()" aria-label="Cerrar biblioteca" style="width:44px;height:44px;border:1px solid #ffffff88;border-radius:8px;background:transparent;color:#fff;font-size:26px;cursor:pointer;flex:0 0 auto;">×</button></header>
+      <div style="padding:18px 20px;flex:1;"><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center;"><select id="sectorBibliotecaChecklistTECCHNEX" onchange="cambiarSectorBibliotecaChecklistTECCHNEX()" aria-label="Seleccionar sector" style="flex:1;min-width:180px;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;"><option value="Residencial">Residencial</option><option value="Comercial">Comercial</option><option value="Educativo">Educativo</option><option value="Industrial">Industrial</option></select><select id="categoriaBibliotecaChecklistTECCHNEX" onchange="renderizarBibliotecaChecklistTECCHNEX()" aria-label="Seleccionar categoría" style="flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;"></select><button type="button" onclick="mostrarEditorCategoriaBibliotecaChecklistTECCHNEX()" style="padding:11px 14px;border:0;border-radius:8px;background:#475569;color:#fff;font-weight:700;cursor:pointer;">＋ Categoría</button><button type="button" onclick="mostrarEditorPreguntaBibliotecaChecklistTECCHNEX()" style="padding:11px 14px;border:0;border-radius:8px;background:#167548;color:#fff;font-weight:700;cursor:pointer;">＋ Pregunta</button></div><div id="editorBibliotecaChecklistTECCHNEX"></div><div id="contenidoBibliotecaChecklistTECCHNEX"></div><p style="font-size:12px;color:#64748b;margin:14px 0 0;">Los cambios afectan el catálogo de nuevas inspecciones. Las respuestas y preguntas guardadas en inspecciones anteriores permanecen intactas.</p></div></section>
+      <style>@media(max-width:620px){#ventanaBibliotecaChecklistTECCHNEX{padding:0!important}#ventanaBibliotecaChecklistTECCHNEX section{min-height:100vh!important;border-radius:0!important}#ventanaBibliotecaChecklistTECCHNEX header{padding:13px!important}#ventanaBibliotecaChecklistTECCHNEX header h2{font-size:17px!important}#ventanaBibliotecaChecklistTECCHNEX section>div{padding:13px!important}}</style>`;
+    document.body.appendChild(ventana);
+    const selectorSector = document.getElementById("sectorBibliotecaChecklistTECCHNEX");
+    if (selectorSector) selectorSector.value = sectorBibliotecaChecklistTECCHNEX;
+    sincronizarBibliotecaConChecklistVigenteTECCHNEX(sectorBibliotecaChecklistTECCHNEX);
+    renderizarBibliotecaChecklistTECCHNEX();
+}
+function cambiarSectorBibliotecaChecklistTECCHNEX() {
+    const sector = document.getElementById("sectorBibliotecaChecklistTECCHNEX")?.value || "Residencial";
+    sincronizarBibliotecaConChecklistVigenteTECCHNEX(sector);
+    cancelarEditorBibliotecaChecklistTECCHNEX();
+    renderizarBibliotecaChecklistTECCHNEX();
+}
+function mostrarEditorCategoriaBibliotecaChecklistTECCHNEX() {
+    const host = document.getElementById("editorBibliotecaChecklistTECCHNEX");
+    if (!host) return;
+    host.innerHTML = `<div style="padding:14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;margin-bottom:14px;"><label for="nuevaCategoriaChecklistTECCHNEX" style="display:block;font-weight:700;color:#123b5d;margin-bottom:7px;">Nombre de la nueva categoría</label><input id="nuevaCategoriaChecklistTECCHNEX" type="text" maxlength="120" placeholder="Escriba el nombre de la categoría" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;"><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;"><button type="button" onclick="cancelarEditorBibliotecaChecklistTECCHNEX()" style="padding:9px 13px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;cursor:pointer;">Cancelar</button><button type="button" onclick="agregarCategoriaBibliotecaChecklistTECCHNEX()" style="padding:9px 13px;border:0;border-radius:7px;background:#167548;color:#fff;font-weight:700;cursor:pointer;">Guardar categoría</button></div></div>`;
+    document.getElementById("nuevaCategoriaChecklistTECCHNEX")?.focus();
+}
+function mostrarEditorPreguntaBibliotecaChecklistTECCHNEX(indice = null) {
+    const area = document.getElementById("categoriaBibliotecaChecklistTECCHNEX")?.value;
+    if (!area) return alert("Selecciona una categoría.");
+    const actual = indice === null ? "" : (datosChecklist[area]?.[indice] || "");
+    const host = document.getElementById("editorBibliotecaChecklistTECCHNEX");
+    if (!host) return;
+    host.innerHTML = `<div style="padding:14px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;margin-bottom:14px;"><label for="textoPreguntaChecklistTECCHNEX" style="display:block;font-weight:700;color:#123b5d;margin-bottom:7px;">${indice === null ? "Nueva pregunta" : "Editar pregunta"} · ${escaparTextoOM12(area)}</label><textarea id="textoPreguntaChecklistTECCHNEX" rows="3" maxlength="1000" placeholder="Escriba la pregunta o aspecto que se evaluará" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;resize:vertical;">${escaparTextoOM12(actual)}</textarea><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;"><button type="button" onclick="cancelarEditorBibliotecaChecklistTECCHNEX()" style="padding:9px 13px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;cursor:pointer;">Cancelar</button><button type="button" onclick="guardarPreguntaBibliotecaChecklistTECCHNEX(${indice === null ? "null" : indice})" style="padding:9px 13px;border:0;border-radius:7px;background:#167548;color:#fff;font-weight:700;cursor:pointer;">Guardar pregunta</button></div></div>`;
+    document.getElementById("textoPreguntaChecklistTECCHNEX")?.focus();
+}
+function cancelarEditorBibliotecaChecklistTECCHNEX() {
+    const host = document.getElementById("editorBibliotecaChecklistTECCHNEX");
+    if (host) host.innerHTML = "";
+}
+function renderizarBibliotecaChecklistTECCHNEX() {
+    const select = document.getElementById("categoriaBibliotecaChecklistTECCHNEX");
+    const cont = document.getElementById("contenidoBibliotecaChecklistTECCHNEX");
+    if (!select || !cont) return;
+    const areas = Object.keys(datosChecklist);
+    const actual = select.value;
+    select.innerHTML = areas.map(a => `<option value="${escaparTextoOM12(a)}">${escaparTextoOM12(a)}</option>`).join("");
+    if (areas.includes(actual)) select.value = actual;
+    const area = select.value;
+    const preguntas = datosChecklist[area] || [];
+    cont.innerHTML = `<div style="margin-bottom:12px;color:#475569;font-size:14px;">Categoría: <strong>${escaparTextoOM12(area || "Sin categoría")}</strong> · ${preguntas.length} preguntas</div>` + (preguntas.length ? preguntas.map((q,i)=>`<article style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #dbe3ea;border-radius:9px;margin-bottom:9px;background:#f8fafc;"><span style="flex:1 1 360px;min-width:0;line-height:1.5;overflow-wrap:anywhere;"><strong style="color:#64748b;margin-right:5px;">${i+1}.</strong>${escaparTextoOM12(q)}</span><span style="display:flex;gap:7px;flex:0 0 auto;flex-wrap:wrap;"><button type="button" onclick="mostrarEditorObservacionesPreguntaBibliotecaTECCHNEX(${i})" style="padding:8px 11px;border:0;border-radius:6px;background:#0e7490;color:#fff;cursor:pointer;font-weight:600;">Observaciones</button><button type="button" onclick="mostrarEditorPreguntaBibliotecaChecklistTECCHNEX(${i})" style="padding:8px 11px;border:0;border-radius:6px;background:#f59e0b;color:#fff;cursor:pointer;font-weight:600;">Editar</button><button type="button" onclick="eliminarPreguntaBibliotecaChecklistTECCHNEX(${i})" style="padding:8px 11px;border:0;border-radius:6px;background:#b91c1c;color:#fff;cursor:pointer;font-weight:600;">Eliminar</button></span><div id="observacionesPreguntaBibliotecaTECCHNEX_${i}" style="display:none;flex:1 0 100%;width:100%;min-width:0;max-width:100%;box-sizing:border-box;order:3;margin-top:10px;"></div></article>`).join("") : `<p style="padding:20px;text-align:center;color:#64748b;background:#f8fafc;border-radius:8px;">Esta categoría aún no tiene preguntas.</p>`);
+}
+// CAM-BIBLIOTECA-08G — Campo de observaciones visible desde cada pregunta del catálogo.
+// Una sola clave compartida por la biblioteca y el formulario de análisis.
+const CLAVE_OBSERVACIONES_VULN_BIB = "tecchnex_biblioteca_observaciones_vulnerabilidades_v1";
+function normalizarClaveObservacionVulnTECCHNEX(valor) {
+    return String(valor ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+}
+function leerObservacionesPreguntaBibliotecaTECCHNEX() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(CLAVE_OBSERVACIONES_VULN_BIB) || "[]");
+        return Array.isArray(datos) ? datos : [];
+    } catch (error) { return []; }
+}
+function escribirObservacionesPreguntaBibliotecaTECCHNEX(datos) {
+    localStorage.setItem(CLAVE_OBSERVACIONES_VULN_BIB, JSON.stringify(datos));
+}
+function mostrarEditorObservacionesPreguntaBibliotecaTECCHNEX(indice) {
+    const area = document.getElementById("categoriaBibliotecaChecklistTECCHNEX")?.value;
+    const pregunta = datosChecklist[area]?.[indice];
+    const host = document.getElementById("observacionesPreguntaBibliotecaTECCHNEX_" + indice);
+    if (!area || !pregunta || !host) return;
+    const sector = document.getElementById("sectorBibliotecaChecklistTECCHNEX")?.value || "Residencial";
+    const registros = leerObservacionesPreguntaBibliotecaTECCHNEX().filter(x =>
+        normalizarClaveObservacionVulnTECCHNEX(x.sector) === normalizarClaveObservacionVulnTECCHNEX(sector) &&
+        normalizarClaveObservacionVulnTECCHNEX(x.categoria) === normalizarClaveObservacionVulnTECCHNEX(area) &&
+        normalizarClaveObservacionVulnTECCHNEX(x.pregunta) === normalizarClaveObservacionVulnTECCHNEX(pregunta)
+    );
+    host.style.display = "block";
+    host.style.flex = "1 0 100%";
+    host.style.width = "100%";
+    host.style.minWidth = "0";
+    host.style.maxWidth = "100%";
+    host.style.boxSizing = "border-box";
+    host.innerHTML = `<section style="display:block;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;padding:13px;border:1px solid #bae6fd;background:#f0f9ff;border-radius:9px;">
+      <h3 style="margin:0 0 8px;color:#123b5d;font-size:15px;">Observaciones de esta pregunta</h3>
+      <label for="nuevaObservacionPreguntaBibliotecaTECCHNEX_${indice}" style="display:block;font-weight:700;margin-bottom:5px;">Nueva observación</label>
+      <textarea id="nuevaObservacionPreguntaBibliotecaTECCHNEX_${indice}" rows="3" placeholder="Escriba una observación que pueda reutilizarse en futuras evaluaciones..." style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;"></textarea>
+      <div style="display:flex;justify-content:flex-end;margin:8px 0 12px;"><button type="button" onclick="guardarNuevaObservacionPreguntaBibliotecaTECCHNEX(${indice})" style="padding:9px 13px;border:0;border-radius:7px;background:#167548;color:white;font-weight:700;">Guardar observación</button></div>
+      <div style="font-weight:700;margin-bottom:7px;">Observaciones almacenadas (${registros.length})</div>
+      ${registros.length ? registros.map(x=>`<div style="padding:10px;margin:7px 0;border:1px solid #dbe4ea;border-radius:7px;background:white;"><div style="white-space:pre-wrap;line-height:1.45;">${escaparTextoOM12(x.observacion)}</div><div style="display:flex;justify-content:flex-end;gap:7px;margin-top:8px;"><button type="button" onclick="editarObservacionPreguntaBibliotecaTECCHNEX('${escaparTextoOM12(x.id)}',${indice})" style="padding:7px 10px;border:0;border-radius:6px;background:#f59e0b;color:white;">Editar</button><button type="button" onclick="eliminarObservacionPreguntaBibliotecaTECCHNEX('${escaparTextoOM12(x.id)}',${indice})" style="padding:7px 10px;border:0;border-radius:6px;background:#b91c1c;color:white;">Eliminar</button></div></div>`).join("") : `<p style="color:#64748b;margin:5px 0;">Todavía no hay observaciones guardadas para esta pregunta.</p>`}
+    </section>`;
+}
+function guardarNuevaObservacionPreguntaBibliotecaTECCHNEX(indice) {
+    const area = document.getElementById("categoriaBibliotecaChecklistTECCHNEX")?.value;
+    const pregunta = datosChecklist[area]?.[indice];
+    const campo = document.getElementById("nuevaObservacionPreguntaBibliotecaTECCHNEX_" + indice);
+    const observacion = String(campo?.value || "").trim();
+    if (!observacion) return alert("Escriba la observación antes de guardarla.");
+    const sector = document.getElementById("sectorBibliotecaChecklistTECCHNEX")?.value || "Residencial";
+    const registros = leerObservacionesPreguntaBibliotecaTECCHNEX();
+    const duplicada = registros.some(x =>
+        normalizarClaveObservacionVulnTECCHNEX(x.sector) === normalizarClaveObservacionVulnTECCHNEX(sector) &&
+        normalizarClaveObservacionVulnTECCHNEX(x.categoria) === normalizarClaveObservacionVulnTECCHNEX(area) &&
+        normalizarClaveObservacionVulnTECCHNEX(x.pregunta) === normalizarClaveObservacionVulnTECCHNEX(pregunta) &&
+        normalizarClaveObservacionVulnTECCHNEX(x.observacion) === normalizarClaveObservacionVulnTECCHNEX(observacion)
+    );
+    if (duplicada) return alert("Esta observación ya está guardada para esta pregunta.");
+    registros.push({id:"VOBS-BIB-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7),sector,categoria:area,pregunta,observacion,fechaCreacion:new Date().toISOString()});
+    escribirObservacionesPreguntaBibliotecaTECCHNEX(registros);
+    mostrarEditorObservacionesPreguntaBibliotecaTECCHNEX(indice);
+}
+function editarObservacionPreguntaBibliotecaTECCHNEX(id, indice) {
+    const registros = leerObservacionesPreguntaBibliotecaTECCHNEX();
+    const fila = registros.find(x => x.id === id);
+    const host = document.getElementById("observacionesPreguntaBibliotecaTECCHNEX_" + indice);
+    if (!fila || !host) return alert("No se encontró la observación.");
+    host.innerHTML = `<section style="padding:13px;border:1px solid #93c5fd;background:#eff6ff;border-radius:9px;">
+      <h3 style="margin:0 0 8px;color:#123b5d;font-size:15px;">Editar observación almacenada</h3>
+      <textarea id="editarObservacionPreguntaBibliotecaTECCHNEX_${indice}" rows="3" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;">${escaparTextoOM12(fila.observacion)}</textarea>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" onclick="mostrarEditorObservacionesPreguntaBibliotecaTECCHNEX(${indice})" style="padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:white;">Cancelar</button>
+        <button type="button" onclick="guardarEdicionObservacionPreguntaBibliotecaTECCHNEX('${escaparTextoOM12(id)}',${indice})" style="padding:8px 12px;border:0;border-radius:6px;background:#167548;color:white;font-weight:700;">Guardar cambio</button>
+      </div>
+    </section>`;
+}
+function guardarEdicionObservacionPreguntaBibliotecaTECCHNEX(id, indice) {
+    const registros = leerObservacionesPreguntaBibliotecaTECCHNEX();
+    const fila = registros.find(x => x.id === id);
+    const texto = String(document.getElementById("editarObservacionPreguntaBibliotecaTECCHNEX_" + indice)?.value || "").trim();
+    if (!fila) return alert("No se encontró la observación.");
+    if (!texto) return alert("La observación no puede quedar vacía.");
+    fila.observacion = texto;
+    fila.fechaEdicion = new Date().toISOString();
+    escribirObservacionesPreguntaBibliotecaTECCHNEX(registros);
+    mostrarEditorObservacionesPreguntaBibliotecaTECCHNEX(indice);
+}
+function eliminarObservacionPreguntaBibliotecaTECCHNEX(id, indice) {
+    if (!confirm("¿Eliminar esta observación de la biblioteca?")) return;
+    escribirObservacionesPreguntaBibliotecaTECCHNEX(leerObservacionesPreguntaBibliotecaTECCHNEX().filter(x => x.id !== id));
+    mostrarEditorObservacionesPreguntaBibliotecaTECCHNEX(indice);
+}
+
+function agregarCategoriaBibliotecaChecklistTECCHNEX() {
+    const campo = document.getElementById("nuevaCategoriaChecklistTECCHNEX");
+    const limpio = String(campo?.value || "").trim();
+    if (!limpio) return alert("Escribe un nombre para la categoría.");
+    if (Object.keys(datosChecklist).some(a => a.toLowerCase() === limpio.toLowerCase())) return alert("Esa categoría ya existe.");
+    datosChecklist[limpio] = [];
+    guardarBibliotecaChecklistTECCHNEX();
+    cancelarEditorBibliotecaChecklistTECCHNEX();
+    renderizarBibliotecaChecklistTECCHNEX();
+    document.getElementById("categoriaBibliotecaChecklistTECCHNEX").value = limpio;
+    renderizarBibliotecaChecklistTECCHNEX();
+}
+function guardarPreguntaBibliotecaChecklistTECCHNEX(indice) {
+    const area = document.getElementById("categoriaBibliotecaChecklistTECCHNEX")?.value;
+    const campo = document.getElementById("textoPreguntaChecklistTECCHNEX");
+    const pregunta = String(campo?.value || "").trim();
+    if (!area || !Array.isArray(datosChecklist[area])) return alert("Selecciona una categoría válida.");
+    if (!pregunta) return alert("La pregunta no puede quedar vacía.");
+    if (indice === null) datosChecklist[area].push(pregunta);
+    else if (Number.isInteger(indice) && indice >= 0 && indice < datosChecklist[area].length) datosChecklist[area][indice] = pregunta;
+    else return alert("No se encontró la pregunta que deseas editar.");
+    guardarBibliotecaChecklistTECCHNEX();
+    cancelarEditorBibliotecaChecklistTECCHNEX();
+    renderizarBibliotecaChecklistTECCHNEX();
+}
+function eliminarPreguntaBibliotecaChecklistTECCHNEX(indice) {
+    const area = document.getElementById("categoriaBibliotecaChecklistTECCHNEX")?.value;
+    const pregunta = datosChecklist[area]?.[indice];
+    if (pregunta === undefined || !confirm("¿Eliminar esta pregunta del catálogo? Las inspecciones anteriores no se modificarán.")) return;
+    datosChecklist[area].splice(indice,1);
+    guardarBibliotecaChecklistTECCHNEX();
+    renderizarBibliotecaChecklistTECCHNEX();
+}
+
 // =====================================================
 // FUNCIÓN: MATRIZ DE RIESGOS DEL CLIENTE
 // OBJETIVO: Abrir la matriz de riesgos asociada
@@ -20106,6 +20977,28 @@ if ("serviceWorker" in navigator) {
 #camAgendaPanel label{display:block;font-size:13px;font-weight:700;margin:0 0 5px} .cam-ag-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cam-ag-wide{grid-column:1/-1}
 .cam-ag-btn{border:0;border-radius:6px;padding:9px 13px;cursor:pointer;font-weight:700;background:#123b5d;color:white}.cam-ag-btn.secondary{background:#e2e8f0;color:#123b5d}.cam-ag-btn.danger{background:#b91c1c}.cam-ag-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}.cam-ag-table th,.cam-ag-table td{padding:9px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}.cam-ag-table th{background:#eff6ff}.cam-ag-status{display:inline-block;border-radius:12px;padding:3px 8px;background:#dbeafe;color:#1d4ed8}.cam-ag-actions{display:flex;gap:5px;flex-wrap:wrap}.cam-ag-small{font-size:12px;padding:6px 8px}
 @media(max-width:760px){#camAgendaOverlay{padding:8px}#camAgendaPanel{padding:13px}.cam-ag-grid{grid-template-columns:1fr 1fr}.cam-ag-table{display:block;overflow-x:auto}}@media(max-width:480px){.cam-ag-grid{grid-template-columns:1fr}}
+
+/* CAM-VISUAL-AGENDA-01: uniformidad visual con formularios TECCHNEX aprobados.
+   Solo presentación; no altera estructura, identificadores ni lógica de agenda. */
+#camAgendaPanel{border:1px solid #dbe5ef;border-radius:16px;box-shadow:0 20px 56px rgba(15,23,42,.20);padding:26px}
+#camAgendaPanel h2{font-size:clamp(21px,2.2vw,28px);font-weight:800;letter-spacing:-.02em}
+#camAgendaPanel label{color:#243b53;font-size:13px;letter-spacing:.01em;margin-bottom:7px}
+#camAgendaPanel input,#camAgendaPanel select,#camAgendaPanel textarea{min-height:42px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;transition:border-color .16s ease,box-shadow .16s ease}
+#camAgendaPanel textarea{min-height:76px;resize:vertical}
+#camAgendaPanel input:focus,#camAgendaPanel select:focus,#camAgendaPanel textarea:focus{outline:none;border-color:#0891b2;box-shadow:0 0 0 3px rgba(8,145,178,.14)}
+#camAgendaPanel .cam-ag-btn{min-height:42px;padding:10px 16px;border-radius:9px;font-size:13px;transition:filter .15s ease,transform .15s ease,box-shadow .15s ease}
+#camAgendaPanel .cam-ag-btn:hover{filter:brightness(1.06);box-shadow:0 3px 10px rgba(15,23,42,.12)}
+#camAgendaPanel .cam-ag-btn:focus-visible{outline:3px solid rgba(8,145,178,.35);outline-offset:2px}
+#camAgendaPanel .cam-ag-btn.secondary{border:1px solid #cbd5e1;background:#f1f5f9}
+#camAgendaPanel > div:first-child{padding-bottom:15px;border-bottom:1px solid #e2e8f0}
+#camAgendaPanel .cam-ag-table{border-collapse:separate;border-spacing:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
+#camAgendaPanel .cam-ag-table th{background:#eaf3f9;color:#123b5d;font-weight:800}
+#camAgendaPanel .cam-ag-table th,#camAgendaPanel .cam-ag-table td{padding:11px 12px}
+#camAgendaPanel .cam-ag-table tbody tr:nth-child(even){background:#f8fafc}
+#camAgendaPanel .cam-ag-table tbody tr:hover{background:#f0f9ff}
+#camAgendaPanel button[onclick="CAMAgenda.cerrar()"]{min-width:112px;min-height:48px;padding:12px 18px;border:1px solid #b8c8d8;border-radius:10px;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 7px rgba(15,23,42,.10)}
+@media(max-width:760px){#camAgendaOverlay{padding:10px}#camAgendaPanel{padding:17px;border-radius:13px}#camAgendaPanel > div:first-child{align-items:flex-start!important}#camAgendaPanel button[onclick="CAMAgenda.cerrar()"]{min-width:112px;min-height:48px}}
+@media(max-width:480px){#camAgendaPanel{padding:14px}#camAgendaPanel > div:first-child{gap:10px!important}#camAgendaPanel button[onclick="CAMAgenda.cerrar()"]{width:100%;min-height:48px}}
 </style>
 <div id="camAgendaOverlay" role="dialog" aria-modal="true" aria-labelledby="camAgendaTitle">
  <section id="camAgendaPanel">
@@ -20539,6 +21432,29 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
     }
 }
 
+
+/* CAM-MI-GESTION-VISUAL-06: uniformidad visual; solo presentación. */
+#camMiGestionOverlay{background:rgba(8,25,43,.68);backdrop-filter:blur(3px);padding:18px 10px 28px;box-sizing:border-box}
+#camMiGestionPanel{width:min(1180px,calc(100% - 20px));box-sizing:border-box;margin:18px auto;padding:clamp(18px,3vw,30px);border:1px solid #dbe5ef;border-radius:18px;background:#f8fafc;box-shadow:0 24px 70px rgba(2,18,36,.28)}
+#camMiGestionPanel h2{font-size:clamp(22px,2.5vw,29px);font-weight:800;letter-spacing:-.35px;margin:0;color:#123b5d}
+#camMiGestionPanel h3,#camMiGestionPanel h4{color:#123b5d}
+#camMiGestionPanel .cam-mg-kpi,#camMiGestionPanel .cam-mg-process,#camMiGestionPanel .cam-mg-form{border-radius:12px}
+#camMiGestionPanel .cam-mg-form{background:#fff;border-color:#dbe5ef;padding:16px;gap:12px}
+#camMiGestionPanel .cam-mg-form label,#camMiGestionPanel .cam-mg-process-grid label{font-size:13px;color:#334155;line-height:1.35}
+#camMiGestionPanel .cam-mg-form input,#camMiGestionPanel .cam-mg-form select,#camMiGestionPanel .cam-mg-form textarea,#camMiGestionPanel .cam-mg-process-grid input,#camMiGestionPanel .cam-mg-process-grid select,#camMiGestionPanel .cam-mg-process-grid textarea{box-sizing:border-box;min-height:42px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172033;font-size:14px;transition:border-color .16s ease,box-shadow .16s ease}
+#camMiGestionPanel .cam-mg-form textarea,#camMiGestionPanel .cam-mg-process-grid textarea{min-height:88px;resize:vertical}
+#camMiGestionPanel .cam-mg-form input:focus,#camMiGestionPanel .cam-mg-form select:focus,#camMiGestionPanel .cam-mg-form textarea:focus,#camMiGestionPanel .cam-mg-process-grid input:focus,#camMiGestionPanel .cam-mg-process-grid select:focus,#camMiGestionPanel .cam-mg-process-grid textarea:focus{outline:none;border-color:#1686b8;box-shadow:0 0 0 3px rgba(22,134,184,.14)}
+#camMiGestionPanel .cam-mg-btn{min-height:42px;padding:10px 16px;border-radius:9px;font-size:13px;line-height:1.25;transition:filter .16s ease,transform .16s ease,box-shadow .16s ease}
+#camMiGestionPanel .cam-mg-btn:hover{filter:brightness(1.06);box-shadow:0 3px 10px rgba(18,59,93,.14)}
+#camMiGestionPanel .cam-mg-btn:focus-visible{outline:3px solid rgba(22,134,184,.35);outline-offset:2px}
+/* Botón superior Cerrar: área táctil cómoda y visible, conservando onclick original. */
+#camMiGestionPanel > div:first-child > button.cam-mg-btn.alt{min-width:112px;min-height:48px;padding:12px 18px;border:1px solid #b8c9d9;border-radius:11px;background:#e8eef5;color:#123b5d;font-size:14px;font-weight:800}
+#camMiGestionPanel > div:first-child > button.cam-mg-btn.alt:hover{background:#dbeafe;border-color:#93c5fd}
+#camMiGestionPanel .cam-mg-table-wrap{border-color:#dbe5ef;border-radius:11px;background:#fff}
+#camMiGestionPanel .cam-mg-table th{background:#eaf1f7;color:#123b5d;padding:12px}
+#camMiGestionPanel .cam-mg-table td{padding:11px 12px}
+@media(max-width:760px){#camMiGestionOverlay{padding:7px}#camMiGestionPanel{width:100%;padding:15px;margin:3px auto;border-radius:14px}#camMiGestionPanel > div:first-child > button.cam-mg-btn.alt{min-width:112px;min-height:48px}}
+@media(max-width:420px){#camMiGestionPanel .cam-mg-form{gap:10px;padding:12px}#camMiGestionPanel .cam-mg-btn{min-height:44px}}
 </style>
 <div id="camMiGestionOverlay" role="dialog" aria-modal="true" aria-labelledby="camMiGestionTitle">
  <section id="camMiGestionPanel">
@@ -20839,5 +21755,162 @@ function TECCHNEX_UI_VOLVER_INICIO_TRAS_GUARDAR(referencia, modo = "contenedor")
 <script src="./cam-inspecciones-sync-reconciliation-v1.js?v=1.1"></script>
 <script src="./cam-inspecciones-sync-package-ui-v1-8.js?v=1.12"></script>
 <!-- FIN puerta comercial LAB -->
+
+
+<style id="cam-hallazgos-visual-lab01-cambio-01">
+/* TECCHNEX CAM — HALLAZGOS · VISUAL LAB 01 · CAMBIO 01
+   Presentación CSS únicamente; conserva estructura, IDs, eventos,
+   fotografías, recomendaciones, seguimiento y persistencia. */
+#ventanaHallazgos{align-items:flex-start;justify-content:center;padding:18px 10px 28px;box-sizing:border-box;background:rgba(8,25,43,.68);backdrop-filter:blur(3px)}
+#ventanaHallazgos .modal-contenido{width:min(1040px,calc(100% - 20px));max-width:1040px;margin:18px auto;padding:clamp(18px,3vw,34px);box-sizing:border-box;border:1px solid #dbe5ef;border-radius:18px;background:#f8fafc;box-shadow:0 24px 70px rgba(2,18,36,.28)}
+#ventanaHallazgos .modal-encabezado{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:0 0 17px;border-bottom:1px solid #dbe5ef}
+#ventanaHallazgos .modal-encabezado h2{margin:0;color:#123b5d;font-size:clamp(21px,2.5vw,28px);line-height:1.22;font-weight:800;letter-spacing:-.3px}
+#ventanaHallazgos .modal-encabezado button{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #d7e1eb;border-radius:12px;background:#fff;color:#475569;font-size:21px;transition:background .18s ease,border-color .18s ease,color .18s ease}
+#ventanaHallazgos .modal-encabezado button:hover{background:#eff6ff;border-color:#93c5fd;color:#123b5d}
+#ventanaHallazgos .modal-subtitulo{margin:0 0 24px;color:#64748b;font-size:14px;line-height:1.6}
+#ventanaHallazgos>.modal-contenido>label,#ventanaHallazgos #panelSeguimientoVulnerabilidad label{display:block;margin:16px 0 6px;color:#334155;font-size:13px;line-height:1.4;font-weight:750}
+#ventanaHallazgos input:not([type="file"]),#ventanaHallazgos select,#ventanaHallazgos textarea{box-sizing:border-box;width:100%;min-width:0;min-height:45px;margin:0 0 12px;padding:11px 13px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#172b3d;font-family:inherit;font-size:14px;line-height:1.45;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease}
+#ventanaHallazgos textarea{min-height:104px;resize:vertical}
+#ventanaHallazgos input:not([type="file"])::placeholder,#ventanaHallazgos textarea::placeholder{color:#94a3b8;opacity:1}
+#ventanaHallazgos input:not([type="file"]):focus,#ventanaHallazgos select:focus,#ventanaHallazgos textarea:focus{outline:none;border-color:#1599bd;background:#fcfeff;box-shadow:0 0 0 3px rgba(21,153,189,.14)}
+#ventanaHallazgos>.modal-contenido>button[onclick*="abrirBibliotecaRecomendaciones"]{min-height:42px;padding:10px 15px!important;border:0!important;border-radius:9px!important;background:#123b5d!important;box-shadow:0 3px 8px rgba(18,59,93,.14);font-weight:700}
+#ventanaHallazgos #panelRecomendacionesOM12{padding:12px;border:1px solid #dce5ee;border-radius:10px;background:#fff;line-height:1.5}
+#ventanaHallazgos #panelSeguimientoVulnerabilidad{border:1px solid #cbdced!important;border-left:5px solid #16a6c8!important;border-radius:13px!important;background:linear-gradient(135deg,#f0f7fc 0%,#fff 100%)!important}
+#ventanaHallazgos #panelSeguimientoVulnerabilidad h3{font-size:17px;font-weight:800}
+#ventanaHallazgos #panelSeguimientoVulnerabilidad input[type="file"]{box-sizing:border-box;width:100%;max-width:100%;padding:9px;border:1px dashed #b8c8d8;border-radius:9px;background:#fff}
+#ventanaHallazgos .botones-modal{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #e2e8f0}
+#ventanaHallazgos .botones-modal button,#ventanaHallazgos #panelSeguimientoVulnerabilidad button{min-height:44px;padding:10px 17px;border-radius:9px;font-weight:750}
+#ventanaHallazgos .botones-modal .boton-guardar{border:1px solid #087f8c;background:#087f8c;box-shadow:0 3px 8px rgba(8,127,140,.16)}
+#ventanaHallazgos .botones-modal .boton-cancelar{border:1px solid #cbd5e1;background:#fff;color:#475569}
+#ventanaHallazgos #panelHallazgosRegistrados{margin-top:22px!important;border:1px solid #cbdced!important;border-radius:12px!important;background:#fff;box-shadow:0 3px 12px rgba(15,35,55,.035)}
+#ventanaHallazgos #panelHallazgosRegistrados>summary{padding:15px 16px!important;background:#eef5fa!important;color:#123b5d!important;font-weight:800!important}
+#ventanaHallazgos #listaHallazgosRegistrados{padding:14px!important}
+@media(max-width:800px){#ventanaHallazgos{padding:8px 5px 18px}#ventanaHallazgos .modal-contenido{width:calc(100% - 8px);margin:4px auto;padding:16px 13px;border-radius:14px}#ventanaHallazgos .modal-encabezado{align-items:flex-start;gap:10px}#ventanaHallazgos .modal-encabezado h2{font-size:20px}#ventanaHallazgos .botones-modal{justify-content:stretch}#ventanaHallazgos .botones-modal button{flex:1 1 145px}}
+@media(max-width:480px){#ventanaHallazgos .modal-contenido{padding:14px 11px}#ventanaHallazgos .modal-subtitulo{font-size:13px}#ventanaHallazgos .botones-modal button{flex-basis:100%}}
+
+
+/* CAM-MATRIZ-VISUAL-LAB01-CAMBIO-03 — Uniformidad visual y cierre accesible. */
+#ventanaMatrizRiesgos {
+    align-items: flex-start;
+    justify-content: center;
+    padding: 18px 10px 28px;
+    box-sizing: border-box;
+    background: rgba(8, 25, 43, .68);
+    backdrop-filter: blur(3px);
+}
+#ventanaMatrizRiesgos > .modal-contenido {
+    width: min(1120px, calc(100% - 20px));
+    max-width: 1120px;
+    margin: 18px auto;
+    padding: clamp(18px, 3vw, 34px);
+    box-sizing: border-box;
+    border: 1px solid #dbe5ef;
+    border-radius: 18px;
+    background: #f8fafc;
+    box-shadow: 0 24px 70px rgba(2, 18, 36, .28);
+}
+#ventanaMatrizRiesgos .modal-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0 0 18px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #dbe5ef;
+}
+#ventanaMatrizRiesgos .modal-encabezado h2 {
+    margin: 0;
+    color: #123b5d;
+    font-size: clamp(21px, 2.5vw, 28px);
+    line-height: 1.25;
+    font-weight: 800;
+}
+/* Área táctil ampliada: más fácil de localizar y pulsar en móvil/tableta. */
+#ventanaMatrizRiesgos .modal-encabezado > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 48px;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid #cbd8e5;
+    border-radius: 12px;
+    background: #fff;
+    color: #123b5d;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 7px rgba(18, 59, 93, .08);
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+#ventanaMatrizRiesgos .modal-encabezado > button:hover,
+#ventanaMatrizRiesgos .modal-encabezado > button:focus-visible {
+    background: #eaf4fa;
+    border-color: #78b6d2;
+    outline: 3px solid rgba(22, 166, 200, .18);
+    outline-offset: 2px;
+}
+#ventanaMatrizRiesgos .modal-subtitulo {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+#ventanaMatrizRiesgos #listaRiesgos > div {
+    border-radius: 12px;
+}
+#ventanaMatrizRiesgos .botones-modal {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 17px;
+    border-top: 1px solid #e2e8f0;
+}
+#ventanaMatrizRiesgos .botones-modal button {
+    min-height: 46px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-weight: 750;
+}
+#ventanaMatrizRiesgos .botones-modal .boton-guardar {
+    background: #087f8c;
+    border: 1px solid #087f8c;
+    box-shadow: 0 3px 8px rgba(8, 127, 140, .16);
+}
+#ventanaMatrizRiesgos .botones-modal .boton-cancelar {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+}
+@media (max-width: 800px) {
+    #ventanaMatrizRiesgos { padding: 8px 5px 18px; }
+    #ventanaMatrizRiesgos > .modal-contenido {
+        width: calc(100% - 8px);
+        margin: 4px auto;
+        padding: 16px 13px;
+        border-radius: 14px;
+    }
+    #ventanaMatrizRiesgos .modal-encabezado { gap: 10px; }
+    #ventanaMatrizRiesgos .modal-encabezado > button {
+        flex-basis: 48px;
+        width: 48px;
+        min-width: 48px;
+        height: 48px;
+    }
+    #ventanaMatrizRiesgos .botones-modal { justify-content: stretch; }
+    #ventanaMatrizRiesgos .botones-modal button { flex: 1 1 145px; }
+}
+@media (max-width: 480px) {
+    #ventanaMatrizRiesgos > .modal-contenido { padding: 14px 11px; }
+    #ventanaMatrizRiesgos .modal-encabezado h2 { font-size: 19px; }
+    #ventanaMatrizRiesgos .botones-modal button { flex-basis: 100%; }
+}
+</style>
+
 </body>
 </html>
